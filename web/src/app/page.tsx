@@ -3,16 +3,7 @@ import { Wordmark } from "@/components/ui/Wordmark";
 import { HeroRipple } from "@/components/home/HeroRipple";
 import { Story } from "@/components/story/Story";
 import { Reveal } from "@/components/ui/Reveal";
-import { EvidenceChip } from "@/components/ui/Evidence";
-import type { Evidence } from "@/lib/vireon";
-
-const RECORD_ROWS: { record: string; shows: string; ev: Evidence }[] = [
-  { record: "Meeting minutes", shows: "Who was in the room, and who wasn’t", ev: { kind: "measured", text: "26 Oct meeting notes" } },
-  { record: "Report dates", shows: "Which numbers leadership watches are stale", ev: { kind: "measured", text: "dashboard, 19 Oct" } },
-  { record: "Pay plan and standing rules", shows: "What people are paid for, what fires by default", ev: { kind: "rule", text: "2027 pay plan" } },
-  { record: "Customer emails and contracts", shows: "How customers answered before, and when they renew", ev: { kind: "contract", text: "renews 4 Dec" } },
-  { record: "No record at all", shows: "Becomes a dated question for whoever owns it", ev: { kind: "guess", text: "ask the distributor by 4 Dec" } },
-];
+import { RecordsFlow } from "@/components/home/RecordsFlow";
 
 export default function Home() {
   return (
@@ -37,11 +28,10 @@ export default function Home() {
         <HeroRipple className="-mx-2 aspect-square w-[calc(100%+1rem)] max-w-[720px] sm:mx-auto sm:w-full lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center" />
         <div className="relative z-10 lg:row-start-2 lg:self-start">
           <p className="max-w-[34ch] text-xl leading-snug text-ash-700 animate-rise [animation-delay:480ms] md:text-2xl">
-            AI agents play your customers, distributors, rivals and your own company, each <span className="font-semibold text-inside">learned from your records</span>. See how they respond to a strategic move, round by round, before you commit.
+            AI agents play your customers, distributors, rivals and your own company, each <span className="font-semibold text-inside">learned from your records</span>. See how they respond, round by round, before you commit.
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-4 animate-rise [animation-delay:620ms]">
             <Link href="/demo" className="bg-ink px-6 py-4 text-lg font-semibold text-paper transition-colors hover:bg-inside">Play the Vireon case →</Link>
-            <a href="#problem" className="px-2 py-4 text-lg font-medium underline underline-offset-4">See how it works</a>
           </div>
         </div>
       </header>
@@ -60,19 +50,7 @@ export default function Home() {
             </p>
           </div>
           <div className="reveal-fade bg-paper p-6 text-ink [--d:200ms] md:p-8">
-            <p className="text-lg font-semibold text-ash-700">What the AI reads, and how it labels each answer</p>
-            <ul className="mt-4">
-              {RECORD_ROWS.map((r) => (
-                <li key={r.record} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 gap-y-1 border-t border-line py-3.5">
-                  <div className="min-w-0">
-                    <p className="text-xl leading-tight font-semibold">{r.record}</p>
-                    <p className="text-lg leading-snug text-ash-700">{r.shows}</p>
-                  </div>
-                  <EvidenceChip ev={r.ev} big />
-                </li>
-              ))}
-            </ul>
-            <p className="mt-3 border-t border-line pt-3 text-lg text-ash-700">Examples from the worked case: Vireon, a fictional pump maker.</p>
+            <RecordsFlow />
           </div>
         </div>
       </Reveal>
@@ -84,7 +62,6 @@ export default function Home() {
           <p className="display reveal-fade text-[clamp(2.4rem,4vw,3.8rem)]">Why trust it</p>
           <div className="reveal-fade [--d:120ms]">
             <p className="text-2xl leading-snug md:text-[1.75rem]">Before any verdict, Undertow replays your team&rsquo;s last real decision using only what you knew that day, and shows what it would have caught.</p>
-            <p className="mt-5 text-xl text-ash-700">Not just pumps: the same rehearsal works for a supermarket cutting prices on 500 staples.</p>
           </div>
         </div>
       </Reveal>
@@ -92,7 +69,7 @@ export default function Home() {
       <Reveal className="border-t border-ink bg-ink text-paper" label="Open the demo">
         <Link href="/demo" className="group block">
           <div className="mx-auto max-w-[1500px] px-4 py-14 md:px-10 md:py-24">
-            <p className="reveal-fade label text-paper/60">The demo · simulated data</p>
+            <p className="reveal-fade label text-paper/60">Simulated data</p>
             <p className="display mt-6 text-[clamp(3.4rem,10vw,10rem)] [overflow-y:clip]">
               <span className="reveal-rise block transition-transform duration-500 group-hover:translate-x-4">Play the</span>
               <span className="reveal-rise block transition-transform duration-500 [--d:100ms] group-hover:translate-x-8">Vireon case →</span>
@@ -106,7 +83,7 @@ export default function Home() {
 
       <footer className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-4 px-4 py-8 text-base text-ash-500 md:px-10">
         <Wordmark />
-        <span>Hackathon prototype. All companies and figures are fictional.</span>
+        <span>Simulated data. All companies are fictional.</span>
       </footer>
     </main>
   );

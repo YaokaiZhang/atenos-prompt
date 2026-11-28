@@ -14,7 +14,6 @@ export function CheckFlow({ p }: { p: number }) {
           <li key={c.kind} className="border-b border-line py-4" style={{ opacity: 0.75 + 0.25 * t, transform: `translateY(${(1 - t) * 10}px)` }}>
             <p className="text-2xl leading-tight font-semibold">
               <span className={key ? "text-break" : ""}>{c.label}</span>
-              <span className="text-xl font-normal text-ash-700"> · {c.means.toLowerCase()}</span>
             </p>
             <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5">
               <span className={`text-xl leading-snug ${key ? "font-semibold text-break" : "text-inside"}`}>{c.title}</span>

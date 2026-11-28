@@ -12,7 +12,7 @@ const ROW = 132;
 const ORD = ["1st", "2nd", "3rd"];
 const TONE = { break: "text-break", settle: "text-settle", maybe: "text-[#865800]", ash: "text-ash-700" } as const;
 
-export function RankingFlip({ stage, onStage, factsShown = 4, ruleShown = true, fromCheck = false, instant = false }: { stage: 0 | 1 | 2; onStage?: (s: 0 | 1 | 2) => void; factsShown?: number; ruleShown?: boolean; fromCheck?: boolean; instant?: boolean }) {
+export function RankingFlip({ stage, onStage, factsShown = 4, ruleShown = true, instant = false }: { stage: 0 | 1 | 2; onStage?: (s: 0 | 1 | 2) => void; factsShown?: number; ruleShown?: boolean; fromCheck?: boolean; instant?: boolean }) {
   const st = RANK_STAGES[stage];
   const prev = stage > 0 ? RANK_STAGES[stage - 1] : null;
   // while rows swap places, the ones going down step aside (right, faded, underneath) so cards never sit on top of each other
@@ -37,7 +37,6 @@ export function RankingFlip({ stage, onStage, factsShown = 4, ruleShown = true, 
         {/* stage strip: buttons where the reader can switch views, a plain progress line where it plays by itself */}
         {onStage ? (
           <div>
-            <p className="mb-2 text-lg font-semibold text-ash-700">Show the ranking:</p>
             <div className="grid grid-cols-3 gap-2" role="group" aria-label="Show the ranking">
               {RANK_STAGES.map((s, i) => {
                 const on = i === stage;
@@ -104,7 +103,7 @@ export function RankingFlip({ stage, onStage, factsShown = 4, ruleShown = true, 
                   return (
                     <span key={`m-${stage}-${k}`} className={`${instant ? "" : "log-in"} shrink-0 text-right`} style={{ animationDelay: "900ms" }}>
                       {d !== 0 && <span className={`block text-xl font-semibold ${d > 0 ? "text-break" : "text-settle"}`}>{d > 0 ? "▼ Down" : "▲ Up"} {Math.abs(d)} {Math.abs(d) === 1 ? "place" : "places"}</span>}
-                      <span className="block text-lg text-ash-700">{d === 0 ? "Same as on paper" : `Was ${ORD[paper]} on paper`}</span>
+                      {d !== 0 && <span className="block text-lg text-ash-700">Was {ORD[paper]} on paper</span>}
                     </span>
                   );
                 })()}
@@ -118,21 +117,18 @@ export function RankingFlip({ stage, onStage, factsShown = 4, ruleShown = true, 
       <div className="min-w-0">
         {stage === 0 && (
           <div key="s0" className="log-in">
-            <p className="text-lg font-semibold text-ash-700">Ranked on the market case alone</p>
-            <p className="display mt-3 text-[clamp(2.4rem,3.6vw,3.4rem)]">On paper, Southeast Asia wins.</p>
-            <p className="mt-4 max-w-[34ch] text-xl text-ash-700">{fromCheck ? "Now play it through the company that would run it, with the pay plan problem from step 1 included." : "Now play it through the company that would have to run it."}</p>
+            <p className="display text-[clamp(2.4rem,3.6vw,3.4rem)]">On paper, Southeast Asia wins.</p>
           </div>
         )}
         {stage >= 1 && (
           <div key="s1">
             {stage === 2 && ruleShown && (
               <div className="log-in mb-6 border-2 border-settle bg-settle-soft p-5">
-                <p className="text-lg font-semibold text-settle">One change inside the company</p>
-                <p className="display mt-2 text-[clamp(2rem,2.8vw,2.6rem)]">{THE_RULE.text}</p>
+                <p className="display text-[clamp(2rem,2.8vw,2.6rem)]">{THE_RULE.text}</p>
                 <p className="mt-2 text-lg text-ash-700">{THE_RULE.detail}</p>
               </div>
             )}
-            <p className={`text-lg font-semibold ${stage === 2 ? "text-ash-700" : "text-break"}`}>{stage === 2 ? "What the change fixes in the 2027 pay plan" : fromCheck ? "Why it drops: the pay plan problem found in step 1" : "Why it drops: the 2027 pay plan"}</p>
+            <p className={`text-lg font-semibold ${stage === 2 ? "text-ash-700" : "text-break"}`}>{stage === 2 ? "What the change fixes" : "Why it drops: the 2027 pay plan"}</p>
             <ul className="mt-3">
               {PAY_FACTS.map((f, i) => (
                 <li key={f.k} className="grid grid-cols-[9rem_1fr] items-baseline gap-4 border-t border-line py-3 transition-all duration-500"

@@ -1,5 +1,5 @@
 "use client";
-import { CHECKS, CHECK_LINE, type CheckKind } from "@/lib/vireon";
+import { CHECKS, type CheckKind } from "@/lib/vireon";
 import { SourceChip } from "@/components/ui/Source";
 import { useEffect, useRef, useState } from "react";
 import { Streamed, Working, useScript } from "@/lib/stream";
@@ -50,15 +50,13 @@ export function Check({ onRehearse }: { onRehearse: () => void }) {
   return (
     <section ref={ref} id="check" className="scroll-mt-2 border-t border-ink/80" aria-label="Step 1: check the records">
       <div className="mx-auto max-w-[1500px] px-4 pt-6 pb-8 md:px-10">
-        <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-3">
-          <p className="label text-ash-700">Step 1 · Check the records</p>
+        <div className="flex flex-wrap items-center gap-x-10 gap-y-3">
           <Flow at={1} />
         </div>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-x-10 gap-y-2">
           <h2 className="display text-[clamp(2.4rem,3.6vw,3.4rem)]">
             {complete ? <>Your records disagree in <span className="text-break">{CHECKS.length}</span> places</> : "Checking your records against each other"}
           </h2>
-          <p className="max-w-[30ch] pb-1 text-xl leading-snug font-semibold">{CHECK_LINE}</p>
         </div>
 
         <ul className="mt-5 grid gap-4 lg:grid-cols-4">
@@ -89,7 +87,7 @@ export function Check({ onRehearse }: { onRehearse: () => void }) {
                     </div>
                     <div className="mt-3 flex flex-wrap gap-1.5">{c.sources.map((x) => <SourceChip key={x} text={x} />)}</div>
                     <p className={`mt-auto pt-3 text-lg ${key ? "font-semibold text-break" : "text-ash-700"}`}>
-                      → What it costs shows in round {c.round}: {ROUND_NAME[c.round]}.
+                      → Costs show in round {c.round}: {ROUND_NAME[c.round]}
                     </p>
                   </div>
                 )}
@@ -98,8 +96,7 @@ export function Check({ onRehearse }: { onRehearse: () => void }) {
           })}
         </ul>
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
-          <p className="text-xl text-ash-700">{complete ? "Next, the move plays out round by round, with these four problems included." : "The AI reads each record, then cites it."}</p>
+        <div className="mt-5 flex flex-wrap items-center justify-end gap-4">
           <div className="flex items-center gap-4">
             {!complete && run && <button onClick={() => setAll(true)} className="px-2 py-3 text-lg font-medium underline underline-offset-4">Show all four now</button>}
             <button onClick={() => { setAll(true); onRehearse(); }} className="bg-inside px-6 py-3.5 text-lg font-semibold text-paper hover:bg-ink">Step 2: rehearse it in rounds →</button>

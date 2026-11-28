@@ -22,18 +22,17 @@ export default function DemoPage() {
       <section className="border-t border-ink/70 bg-ink text-paper" aria-label="Why trust the verdict">
         <div className="mx-auto grid max-w-[1500px] gap-8 px-4 py-14 md:px-10 md:py-20 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:items-center">
           <div>
-            <p className="label text-paper/60">Why trust the verdict</p>
-            <p className="display mt-4 text-[clamp(2.6rem,5vw,4.6rem)]">First, it replays a decision you already made</p>
+            <p className="display text-[clamp(2.6rem,5vw,4.6rem)]">First, it replays a decision you already made</p>
           </div>
           <p className="text-2xl leading-snug text-paper/80 md:text-[1.75rem]">
-            Before any verdict, Undertow replays the team&rsquo;s last real decision using only what they knew that day, then scores what it would have caught against what actually happened.
+            Using only what the team knew that day, then scoring what it would have caught.
           </p>
         </div>
       </section>
 
       <footer className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-4 border-t border-ink/70 px-4 py-8 text-base text-ash-500 md:px-10">
         <Wordmark />
-        <span>Simulated data. Vireon and every name here are fictional.</span>
+        <span>Simulated data. All names are fictional.</span>
       </footer>
     </main>
   );

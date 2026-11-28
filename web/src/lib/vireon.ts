@@ -171,7 +171,7 @@ export const THE_RULE = {
   window: "It is the only chance to change pay until December 2027.",
 };
 
-/* ---------- fixes, played back as moves ---------- */
+/* ---------- fixes, each rehearsed again ---------- */
 
 export type FixVerdict = "settles" | "spirals" | "reopens" | "conditional";
 

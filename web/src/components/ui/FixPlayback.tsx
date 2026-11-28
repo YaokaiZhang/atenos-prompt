@@ -3,7 +3,7 @@ import type { Fix } from "@/lib/vireon";
 import { EvidenceChip } from "./Evidence";
 
 /**
- * One fix, played back as a new move. Steps appear one by one (`shown`);
+ * One fix, rehearsed again: the parties react to it. Steps appear one by one (`shown`);
  * the ship-date fix also has a Dec–Mar timeline where the break marker
  * first appears in March, then jumps forward to 18 Dec.
  */
@@ -42,7 +42,7 @@ function Timeline({ shown }: { shown: number }) {
 export function FixPlayback({ fix, shown, verdict, n }: { fix: Fix; shown: number; verdict: boolean; n?: number }) {
   return (
     <div>
-      <p className="label text-inside">{n ? `Fix ${n} · ` : ""}played as a new move · {verdict ? "done" : `step ${Math.max(1, shown)} of ${fix.steps.length}`}</p>
+      <p className="label text-inside">{n ? `Fix ${n} · ` : ""}{verdict ? "done" : `step ${Math.max(1, shown)} of ${fix.steps.length}`}</p>
       <p className="display mt-2 text-[clamp(2rem,3vw,2.8rem)]">{fix.title}</p>
       {fix.timeline && shown > 0 && <div className="log-in mt-6"><Timeline shown={shown} /></div>}
       <ol className="mt-4 flex flex-col gap-2.5">

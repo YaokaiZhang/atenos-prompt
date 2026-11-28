@@ -127,14 +127,14 @@ export function Demo() {
     <div>
       {/* The worked example: what goes in */}
       <section className="mx-auto max-w-[1500px] px-4 pt-1 pb-5 md:px-10">
-        <p className="text-lg font-semibold text-ash-700">A worked example with a fictional company: Vireon, a pump maker with a plant in Brno. All data is simulated.</p>
+        <p className="label text-ash-700">Vireon, a fictional pump maker · simulated data</p>
         <div className="mt-3 grid gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-10">
           <div>
             <p className="text-lg font-semibold text-ash-700">The move</p>
             <h1 className="display mt-1 text-[clamp(2.6rem,4.2vw,4rem)]">{MOVE.title}</h1>
           </div>
           <div>
-            <p className="mb-2 text-lg font-semibold text-ash-700">Three options to compare</p>
+            <p className="mb-2 text-lg font-semibold text-ash-700">Three options</p>
             <div className="flex gap-2">
               {(["A", "B", "C"] as const).map((k) => (
                 <div key={k} className="flex-1 border-2 border-ink bg-card px-3 py-2">
@@ -146,9 +146,8 @@ export function Demo() {
           </div>
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line pt-3">
-          <span className="text-lg font-semibold">Records the AI read:</span>
+          <span className="text-lg font-semibold">Records read:</span>
           {RECORDS.map((r) => <SourceChip key={r} text={r} />)}
-          <span className="text-lg text-ash-700">From these, AI agents learn how each party has responded before.</span>
         </div>
       </section>
 
@@ -203,7 +202,7 @@ export function Demo() {
                 <span className="flex items-center gap-2"><span className="inline-block h-3.5 w-3.5 rounded-full border-2 border-dashed border-ash-500" />Not at the 26 Oct meeting</span>
               </div>
               <div className="mt-5 border-t border-ink/70 pt-4">
-                <p className="text-lg font-semibold text-ash-700">Blind spots: problems nobody in the room saw</p>
+                <p className="text-lg font-semibold text-ash-700">Blind spots</p>
                 <ul className="mt-2 flex flex-col gap-1.5">
                   {ALL_BREAKS.filter((id) => found.has(id)).map((id) => (
                     <li key={id} className={`log-in flex items-baseline gap-3 text-lg leading-snug ${id === "B5" ? "font-semibold text-break" : "text-ink"}`}>
@@ -211,9 +210,6 @@ export function Demo() {
                       <span>{BREAK_TEXT[id]}</span>
                     </li>
                   ))}
-                  {found.size < ALL_BREAKS.length && (
-                    <li className="text-lg text-ash-700">{found.size === 0 ? "Found as the rounds play." : `${ALL_BREAKS.length - found.size} more in later rounds.`}</li>
-                  )}
                 </ul>
               </div>
             </div>
@@ -223,10 +219,9 @@ export function Demo() {
                 <div className="flex h-full flex-col justify-center border-2 border-ink/70 bg-card p-6 md:p-10">
                   <p className="label text-ash-700">Step 2 · Rehearse</p>
                   <p className="display mt-4 text-[clamp(2.4rem,4.5vw,4rem)]">Five rounds,<br />on the real calendar</p>
-                  <p className="mt-5 max-w-[40ch] text-xl text-ash-700">From the US tariff in October to the December pay review. In each round, AI agents play every party. Each one reacts to the round before. The four problems from step 1 are part of the picture. A <span className="font-semibold text-break">blind spot</span> is a problem nobody in the room saw coming.</p>
+                  <p className="mt-5 max-w-[40ch] text-xl text-ash-700">From the October tariff to the December pay review.</p>
                   <div className="mt-8 flex flex-wrap items-center gap-4">
                     <button onClick={next} className="bg-inside px-6 py-4 text-lg font-semibold text-paper hover:bg-ink">Start round 1 →</button>
-                    <span className="text-lg text-ash-700">Go at your own pace: Next, or the ← → keys.</span>
                   </div>
                 </div>
               ) : (
@@ -245,8 +240,7 @@ export function Demo() {
               <a href="#check" className="inline-flex items-center gap-3 border-2 border-break bg-break-soft px-3 py-1.5 text-lg font-semibold text-break hover:bg-paper">
                 <span>Found in step 1: {CHECKS[0].title.toLowerCase()}.</span>
               </a>
-              <p className="label mt-4 text-break">The key result</p>
-              <h2 className="display mt-3 text-[clamp(2.8rem,5vw,4.8rem)]">
+              <h2 className="display mt-5 text-[clamp(2.8rem,5vw,4.8rem)]">
                 {flipStage === 0 ? "How the options rank" : flipStage === 1 ? <>A drops to last. <span className="text-break">Its team is paid to grow the US.</span></> : <>One pay change. <span className="text-settle">A is first again.</span></>}
               </h2>
             </div>
@@ -254,7 +248,7 @@ export function Demo() {
               {flip < 2 ? (
                 <button onClick={() => { setInstant(false); setFlip(2); setFacts(4); setFlipPlayed(true); }} disabled={flip === 0}
                   className="bg-settle px-6 py-4 text-lg font-semibold text-paper hover:bg-ink disabled:opacity-40">
-                  Try one change: sign a pay change at the December review
+                  Try one change: a pay change in December
                 </button>
               ) : (
                 <button onClick={() => { setInstant(false); setFlip(1); setFacts(4); }} className="border-2 border-ink px-5 py-3.5 text-lg font-semibold hover:bg-paper">Undo the change</button>
@@ -296,8 +290,8 @@ type SegLike = { phase: "hidden" | "status" | "streaming" | "done"; chars: numbe
 /** One round, generated as you watch: each party is read, then writes its answer at reading speed. Then it holds. */
 function RoundCard({ round, last, onRanking, instant, onDone }: { round: Round; last: boolean; onRanking: () => void; instant: boolean; onDone: () => void }) {
   const lanes = [
-    { key: "outside", label: "Outside the company: customers and the distributor", items: round.outside },
-    { key: "inside", label: "Inside the company: how Vireon actually behaves", items: round.inside },
+    { key: "outside", label: "Outside", items: round.outside },
+    { key: "inside", label: "Inside Vireon", items: round.inside },
   ] as const;
   const ordered = (round.order === "out-in" ? lanes : [lanes[1], lanes[0]]).filter((l) => l.items.length > 0);
   const items = ordered.flatMap((l) => l.items);
@@ -316,7 +310,6 @@ function RoundCard({ round, last, onRanking, instant, onDone }: { round: Round; 
       <div className={`border-b-2 pb-4 ${round.key ? "border-break" : "border-ink"}`}>
         <p className={`label ${round.key ? "text-break" : "text-ash-700"}`}>Round {round.n} of {ROUNDS.length} · {round.date}</p>
         <p className={`display mt-2 text-[clamp(2.4rem,3.6vw,3.4rem)] ${round.key ? "text-break" : ""}`}>{round.title}</p>
-        <p className="mt-2 text-lg text-ash-700">{round.flow}</p>
       </div>
       {ordered.map((l) => {
         const first = n;
@@ -331,14 +324,14 @@ function RoundCard({ round, last, onRanking, instant, onDone }: { round: Round; 
           </div>
         );
       })}
-      {res.phase === "status" && <Working text="Comparing this round with the four problems from step 1" />}
+      {res.phase === "status" && <Working text="Checking against step 1" />}
       {(res.phase === "streaming" || res.phase === "done") && (
         <div ref={resRef} className={`scroll-mb-6 border-2 p-4 ${round.key ? "border-break bg-break-soft" : "border-break/60"}`}>
           <p className="text-lg font-semibold text-break">Blind spot found</p>
           <p className={`mt-1 font-semibold text-break ${round.key ? "display text-[clamp(2rem,3vw,2.8rem)]" : "text-xl"}`}><Streamed text={brk.text} s={res} /></p>
           {res.phase === "done" && CHECK_BY_BREAK[brk.id] && (
             <p className={`log-in mt-2 text-lg ${round.key ? "font-semibold text-ink" : "text-ash-700"}`}>
-              {round.key ? "This is what the pay plan problem from step 1 costs." : `Step 1 flagged this as a ${CHECK_BY_BREAK[brk.id].label.toLowerCase()}.`}
+              {round.key ? "The cost of the pay plan problem from step 1." : `Flagged in step 1: ${CHECK_BY_BREAK[brk.id].label.toLowerCase()}.`}
             </p>
           )}
           {res.phase === "done" && last && <button onClick={onRanking} className="log-in mt-4 bg-break px-5 py-3 text-lg font-semibold text-paper hover:bg-ink">See what it does to the ranking ↓</button>}
