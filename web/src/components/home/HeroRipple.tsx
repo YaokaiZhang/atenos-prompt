@@ -25,7 +25,7 @@ const LIT: { inside: number[]; outside: number[]; hot: number[]; ask: number[] }
   { inside: [3, 5], outside: [2], hot: [3], ask: [] },
 ];
 
-const CAPTIONS = ["Round 1 · the world reacts", "Round 2 · your company reacts", "Round 3 · a blind spot inside"];
+const CAPTIONS = ["Round 1: the world reacts", "Round 2: your company responds", "Round 3: a hidden problem inside"];
 
 const pos = (i: number, n: number, r: number, off = -90) => {
   const a = ((off + (360 / n) * i) * Math.PI) / 180;
@@ -127,11 +127,12 @@ export function HeroRipple({ className = "" }: { className?: string }) {
 
           {OUTSIDE.map((name, i) => {
             const a = pos(i, 6, R_OUT, -60);
+            const side = Math.abs(a.x - C) > R_OUT - 5;
             const fill = ask.has(i) ? "var(--color-maybe)" : litOut.has(i) ? "var(--color-ink)" : "var(--color-card)";
             return (
               <g key={name}>
                 <rect x={a.x - 11} y={a.y - 11} width={22} height={22} fill={fill} stroke={ask.has(i) ? "var(--color-maybe)" : "var(--color-ink)"} strokeWidth={2} style={{ transition: "fill 300ms" }} />
-                <text x={narrow ? a.x : a.x + (a.x > C + 5 ? 24 : a.x < C - 5 ? -24 : 0)} y={narrow ? a.y + (a.y > C ? 50 : -24) : a.y + (Math.abs(a.x - C) < 5 ? (a.y > C ? 42 : -24) : 7)} textAnchor={narrow ? "middle" : a.x > C + 5 ? "start" : a.x < C - 5 ? "end" : "middle"} fontSize={22 * fs} fontWeight={560} fill="var(--color-ink)" style={{ fontStretch: "80%" }}>{name}</text>
+                <text x={narrow || side ? a.x : a.x + (a.x > C + 5 ? 24 : a.x < C - 5 ? -24 : 0)} y={narrow ? a.y + (a.y > C ? 50 : -24) : side ? a.y - 24 : a.y + (Math.abs(a.x - C) < 5 ? (a.y > C ? 42 : -24) : 7)} textAnchor={narrow || side ? "middle" : a.x > C + 5 ? "start" : a.x < C - 5 ? "end" : "middle"} fontSize={22 * fs} fontWeight={560} fill="var(--color-ink)" style={{ fontStretch: "80%" }}>{name}</text>
               </g>
             );
           })}
@@ -163,18 +164,18 @@ export function HeroRipple({ className = "" }: { className?: string }) {
           })()}
           {payHot && (() => {
             const a = pos(3, 6, R_IN), f = 22 * fs;
-            const w = f * 0.6 * 15 + 24;
+            const w = f * 0.6 * 19 + 24;
             return (
               <g className="log-in">
                 <rect x={C - w / 2} y={a.y + 40 * fs} width={w} height={f + 16} rx={3} fill="var(--color-break)" />
-                <text x={C} y={a.y + 40 * fs + f + 2} textAnchor="middle" fontSize={f} fontWeight={700} fill="var(--color-paper)" style={{ letterSpacing: "0.02em" }}>Pay: blind spot</text>
+                <text x={C} y={a.y + 40 * fs + f + 2} textAnchor="middle" fontSize={f} fontWeight={700} fill="var(--color-paper)" style={{ letterSpacing: "0.02em" }}>Pay: hidden problem</text>
               </g>
             );
           })()}
 
-          <circle cx={C} cy={C} r={38} fill="var(--color-ink)" />
-          <text x={C} y={C + 2} textAnchor="middle" fontSize={17} fontWeight={700} fill="var(--color-paper)" style={{ fontStretch: "70%", letterSpacing: "0.04em" }}>MOVE</text>
-          <text x={C} y={C + 21} textAnchor="middle" className="svg-label" fontSize={13} fill="var(--color-paper)" opacity={0.75}>{done ? "3 rounds" : `round ${round + 1}`}</text>
+          <circle cx={C} cy={C} r={50} fill="var(--color-ink)" />
+          <text x={C} y={C} textAnchor="middle" fontSize={22} fontWeight={700} fill="var(--color-paper)" style={{ fontStretch: "70%", letterSpacing: "0.04em" }}>MOVE</text>
+          <text x={C} y={C + 24} textAnchor="middle" className="svg-label" fontSize={15} fill="var(--color-paper)" opacity={0.85}>{done ? "3 rounds" : `round ${round + 1}`}</text>
         </g>
       </svg>
 

@@ -100,9 +100,9 @@ export function Ring({
         );
       })}
 
-      <circle cx={C} cy={C} r={40} fill="var(--color-ink)" />
-      <text x={C} y={C - 2} textAnchor="middle" fontSize={20} fontWeight={700} fill="var(--color-paper)" style={{ fontStretch: "70%", letterSpacing: "0.04em" }}>MOVE</text>
-      <text x={C} y={C + 22} textAnchor="middle" className="svg-label" fontSize={15} fill="var(--color-paper)" opacity={0.75}>{round === 0 ? "" : `round ${round}`}</text>
+      <circle cx={C} cy={C} r={50} fill="var(--color-ink)" />
+      <text x={C} y={C - 4} textAnchor="middle" fontSize={24} fontWeight={700} fill="var(--color-paper)" style={{ fontStretch: "70%", letterSpacing: "0.04em" }}>MOVE</text>
+      <text x={C} y={C + 24} textAnchor="middle" className="svg-label" fontSize={16} fill="var(--color-paper)" opacity={0.85}>{round === 0 ? "" : `round ${round}`}</text>
     </svg>
   );
 }

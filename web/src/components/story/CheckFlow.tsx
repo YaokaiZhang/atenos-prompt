@@ -11,7 +11,7 @@ export function CheckFlow({ p }: { p: number }) {
         const t = ease(span(p, 0.03 + i * 0.17, 0.2 + i * 0.17));
         const key = c.kind === "contradiction";
         return (
-          <li key={c.kind} className="border-b border-line py-4" style={{ opacity: 0.1 + 0.9 * t, transform: `translateY(${(1 - t) * 10}px)` }}>
+          <li key={c.kind} className="border-b border-line py-4" style={{ opacity: 0.75 + 0.25 * t, transform: `translateY(${(1 - t) * 10}px)` }}>
             <p className="text-2xl leading-tight font-semibold">
               <span className={key ? "text-break" : ""}>{c.label}</span>
               <span className="text-xl font-normal text-ash-700"> · {c.means.toLowerCase()}</span>

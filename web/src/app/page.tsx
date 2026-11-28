@@ -3,6 +3,16 @@ import { Wordmark } from "@/components/ui/Wordmark";
 import { HeroRipple } from "@/components/home/HeroRipple";
 import { Story } from "@/components/story/Story";
 import { Reveal } from "@/components/ui/Reveal";
+import { EvidenceChip } from "@/components/ui/Evidence";
+import type { Evidence } from "@/lib/vireon";
+
+const RECORD_ROWS: { record: string; shows: string; ev: Evidence }[] = [
+  { record: "Meeting minutes", shows: "Who was in the room, and who wasn’t", ev: { kind: "measured", text: "26 Oct meeting notes" } },
+  { record: "Report dates", shows: "Which numbers leadership watches are stale", ev: { kind: "measured", text: "dashboard, 19 Oct" } },
+  { record: "Pay plan and standing rules", shows: "What people are paid for, what fires by default", ev: { kind: "rule", text: "2027 pay plan" } },
+  { record: "Customer emails and contracts", shows: "How customers answered before, and when they renew", ev: { kind: "contract", text: "renews 4 Dec" } },
+  { record: "No record at all", shows: "Becomes a dated question for whoever owns it", ev: { kind: "guess", text: "ask the distributor by 4 Dec" } },
+];
 
 export default function Home() {
   return (
@@ -27,7 +37,7 @@ export default function Home() {
         <HeroRipple className="-mx-2 aspect-square w-[calc(100%+1rem)] max-w-[720px] sm:mx-auto sm:w-full lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center" />
         <div className="relative z-10 lg:row-start-2 lg:self-start">
           <p className="max-w-[34ch] text-xl leading-snug text-ash-700 animate-rise [animation-delay:480ms] md:text-2xl">
-            See how customers, distributors, rivals and <span className="font-semibold text-inside">your own company</span> will respond to a strategic move, round by round, before you commit.
+            AI agents play your customers, distributors, rivals and <span className="font-semibold text-inside">your own company</span>, each learned from your records. See how they respond to a strategic move, round by round, before you commit.
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-4 animate-rise [animation-delay:620ms]">
             <Link href="/demo" className="bg-ink px-6 py-4 text-lg font-semibold text-paper transition-colors hover:bg-inside">Play the Vireon case →</Link>
@@ -36,31 +46,34 @@ export default function Home() {
         </div>
       </header>
 
-      <Reveal className="border-t border-ink/80 bg-ink text-paper" label="The key insight">
+      <Reveal className="border-t border-ink/80 bg-ink text-paper" label="Learned from your records">
         <div className="mx-auto grid max-w-[1500px] gap-12 px-4 py-14 md:px-10 md:py-20 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:items-center lg:gap-16">
           <div>
             <p className="display text-[clamp(2.8rem,5.4vw,5.6rem)] [overflow-y:clip]">
-              <span className="reveal-rise block">Most tools play</span>
-              <span className="reveal-rise block [--d:60ms]">the outsiders.</span>
-              <span className="reveal-rise block text-[#9aa5ff] [--d:120ms]">We play you too.</span>
+              <span className="reveal-rise block">Other tools guess</span>
+              <span className="reveal-rise block [--d:60ms]">how people react.</span>
+              <span className="reveal-rise block text-[#9aa5ff] [--d:120ms]">Undertow reads</span>
+              <span className="reveal-rise block text-[#9aa5ff] [--d:180ms]">your records.</span>
             </p>
-            <p className="reveal-fade mt-8 max-w-[30ch] text-2xl leading-snug text-paper/75 [--d:300ms] md:text-3xl">
-              Who was in the room, how stale the reports are, which rules fire, what people are paid for.
+            <p className="reveal-fade mt-8 max-w-[34ch] text-2xl leading-snug text-paper/80 [--d:300ms] md:text-[1.75rem]">
+              Every party, your own company most of all, is learned from what it actually did. Every answer shows its record, or says &ldquo;guess&rdquo;.
             </p>
           </div>
-          <ol className="flex flex-col">
-            {[
-              { k: "33", t: "days Vireon’s growth decision has been open.", c: "text-paper" },
-              { k: "368", t: "real weekly hours at the plant. The dashboard still says 410.", c: "text-[#9aa5ff]" },
-              { k: "4 Dec", t: "Services’ rule renews Brindlemoor at list price.", c: "text-[#9aa5ff]" },
-              { k: "60%", t: "of the proposal author’s bonus is on US growth.", c: "text-[#ff9b80]" },
-            ].map((r, i) => (
-              <li key={r.k} className="reveal-fade grid grid-cols-[7.5rem_1fr] items-baseline gap-5 border-t border-paper/20 py-5 sm:grid-cols-[10rem_1fr]" style={{ ["--d" as string]: `${200 + i * 160}ms` }}>
-                <span className={`figure text-5xl sm:text-6xl ${r.c}`}>{r.k}</span>
-                <span className="text-xl leading-snug text-paper/80 md:text-[1.35rem]">{r.t}</span>
-              </li>
-            ))}
-          </ol>
+          <div className="reveal-fade bg-paper p-6 text-ink [--d:200ms] md:p-8">
+            <p className="text-lg font-semibold text-ash-700">What the AI reads, and how it labels each answer</p>
+            <ul className="mt-4">
+              {RECORD_ROWS.map((r) => (
+                <li key={r.record} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 gap-y-1 border-t border-line py-3.5">
+                  <div className="min-w-0">
+                    <p className="text-xl leading-tight font-semibold">{r.record}</p>
+                    <p className="text-lg leading-snug text-ash-700">{r.shows}</p>
+                  </div>
+                  <EvidenceChip ev={r.ev} big />
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 border-t border-line pt-3 text-lg text-ash-700">Examples from the worked case: Vireon, a fictional pump maker.</p>
+          </div>
         </div>
       </Reveal>
 

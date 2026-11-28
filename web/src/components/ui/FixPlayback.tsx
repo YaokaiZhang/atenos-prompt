@@ -22,7 +22,7 @@ function Timeline({ shown }: { shown: number }) {
   const breakAt = shown >= 4 ? AT.brind : AT.march;
   const breakOn = shown >= 3;
   return (
-    <div className="relative mt-2 mb-10 h-28">
+    <div className="relative mt-1 mb-8 h-28">
       <div className="absolute top-14 right-0 left-0 h-[3px] bg-ink" />
       {["Dec", "Jan", "Feb", "Mar"].map((m, i) => (
         <span key={m} className="absolute top-[4.6rem] label text-ash-700" style={{ left: `${i * 25}%` }}>{m}</span>
@@ -39,13 +39,13 @@ function Timeline({ shown }: { shown: number }) {
   );
 }
 
-export function FixPlayback({ fix, shown, verdict }: { fix: Fix; shown: number; verdict: boolean }) {
+export function FixPlayback({ fix, shown, verdict, n }: { fix: Fix; shown: number; verdict: boolean; n?: number }) {
   return (
     <div>
-      <p className="label text-inside">Fix to test · played as a new move</p>
-      <p className="display mt-2 text-[clamp(2.2rem,3.4vw,3.2rem)]">{fix.title}</p>
+      <p className="label text-inside">{n ? `Fix ${n} · ` : ""}played as a new move · {verdict ? "done" : `step ${Math.max(1, shown)} of ${fix.steps.length}`}</p>
+      <p className="display mt-2 text-[clamp(2rem,3vw,2.8rem)]">{fix.title}</p>
       {fix.timeline && shown > 0 && <div className="log-in mt-6"><Timeline shown={shown} /></div>}
-      <ol className="mt-6 flex flex-col gap-3">
+      <ol className="mt-4 flex flex-col gap-2.5">
         {fix.steps.slice(0, shown).map((s) => (
           <li key={s.text} className={`log-in border-l-4 py-1 pl-4 ${TONE[s.tone ?? "ink"]}`}>
             <p className="text-xl leading-snug font-semibold">{s.text}</p>
@@ -53,7 +53,7 @@ export function FixPlayback({ fix, shown, verdict }: { fix: Fix; shown: number; 
           </li>
         ))}
       </ol>
-      {verdict && <p className={`display stamp mt-8 text-[clamp(3rem,5vw,4.6rem)] ${VERDICT[fix.verdict]}`}>{fix.verdictText}</p>}
+      {verdict && <p className={`display stamp mt-6 text-[clamp(2.6rem,4vw,3.8rem)] ${VERDICT[fix.verdict]}`}>{fix.verdictText}</p>}
     </div>
   );
 }

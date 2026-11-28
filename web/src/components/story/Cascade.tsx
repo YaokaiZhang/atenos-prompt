@@ -7,9 +7,9 @@ import { ease, span } from "@/lib/motion";
  */
 
 const ROWS = [
-  { kind: "Outside", assume: "Customers will accept it", record: "4 customers ask for price protection on €2.3M" },
-  { kind: "Inside", assume: "The plant is on track", record: "The dashboard says 410 hours a week. The real figure is 368" },
-  { kind: "Inside", assume: "Everyone carries it out", record: "The heads of operations and services weren't in the room" },
+  { kind: "Outside", assume: "Customers will accept it", record: "Four customers ask for price protection on €2.3M of orders." },
+  { kind: "Inside", assume: "The plant is on track", record: "The dashboard says 410 hours a week. The real figure is 368." },
+  { kind: "Inside", assume: "Everyone carries it out", record: "The heads of operations and services weren't in the room." },
 ];
 
 export function Cascade({ p }: { p: number }) {

@@ -8,13 +8,13 @@ const TONE = { break: "text-break", settle: "text-settle", maybe: "text-[#865800
 export function OptionsTable({ p = 1 }: { p?: number }) {
   return (
     <div className="overflow-hidden">
-      <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_4.5rem] gap-5 border-b-2 border-ink pb-3 label text-ash-700">
-        <span>Option</span><span>Pay unchanged</span><span>Pay change signed</span><span>Last date to act</span><span className="text-right">Open qs</span>
+      <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_7rem] gap-5 border-b-2 border-ink pb-3 label text-ash-700">
+        <span>Option</span><span>If pay stays the same</span><span>If the pay change is signed</span><span>Last date to act</span><span className="text-right">Open questions</span>
       </div>
       {OPTIONS_TABLE.map((o, i) => {
         const t = ease(span(p, 0.05 + i * 0.2, 0.3 + i * 0.2));
         return (
-          <div key={o.key} className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_4.5rem] items-start gap-5 border-b border-line py-5" style={{ opacity: 0.1 + 0.9 * t }}>
+          <div key={o.key} className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_7rem] items-start gap-5 border-b border-line py-5" style={{ opacity: 0.75 + 0.25 * t }}>
             <div className="flex items-start gap-4">
               <span className="figure text-5xl">{o.key}</span>
               <div>

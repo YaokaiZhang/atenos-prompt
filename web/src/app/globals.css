@@ -132,3 +132,11 @@ body {
 .spin-slow { animation: spin 60s linear infinite; }
 .spin-slow-rev { animation: spin 40s linear infinite reverse; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* Autoplay: a thin bar fills while a round holds. */
+.autoplay-bar { animation-name: autoplay-bar; animation-timing-function: linear; animation-fill-mode: both; }
+@keyframes autoplay-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Generated text: a blinking caret while it streams. */
+.caret { animation: caret 900ms steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
