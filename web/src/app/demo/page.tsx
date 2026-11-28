@@ -32,7 +32,6 @@ export default function DemoPage() {
 
       <footer className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-4 border-t border-ink/70 px-4 py-8 text-base text-ash-500 md:px-10">
         <Wordmark />
-        <span>Simulated data. All names are fictional.</span>
       </footer>
     </main>
   );
