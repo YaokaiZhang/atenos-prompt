@@ -1,5 +1,6 @@
 "use client";
-import { CAST, type ActorId, type Carry, type EvidenceKind, type Reaction } from "@/lib/vireon";
+import { actor, type ActorId, type Carry, type Reaction } from "@/lib/vireon";
+import { GROUPS, nm } from "./Records";
 
 export const CARRY_COLOR: Record<Carry, string> = {
   "on-time": "var(--color-settle)",
@@ -11,79 +12,46 @@ export const CARRY_COLOR: Record<Carry, string> = {
 export const TONE_COLOR = { calm: "var(--color-ink)", ask: "var(--color-maybe)", angry: "var(--color-break)" } as const;
 export const reactionColor = (r: Reaction) => (r.carry ? CARRY_COLOR[r.carry] : TONE_COLOR[r.tone ?? "calm"]);
 
-const PIP: Record<EvidenceKind, string> = {
-  measured: "bg-ink",
-  contract: "border-[1.5px] border-inside",
-  rule: "bg-inside",
-  past: "bg-ash-300",
-  guess: "border-[1.5px] border-dashed border-maybe bg-maybe-soft",
-};
-
-/** One small square per thing the agent learned, shaded by how solid the record is. */
-export function Pips({ kinds }: { kinds: EvidenceKind[] }) {
-  return (
-    <span className="flex gap-[3px]" aria-hidden>
-      {kinds.map((k, i) => <span key={i} className={`h-2.5 w-2.5 ${PIP[k]}`} />)}
-    </span>
-  );
-}
-
-/**
- * The cast: every agent in the run, inside Vireon and outside, each with the
- * number of records it was built from. It lights up as each party reacts.
- */
+/** Everyone in the rehearsal, by type, with how many records each was learned from. Lights up as people react. */
 export function Roster({ now, earlier, active, onOpen }: {
-  /** Reactions shown so far in this round. */
   now: Map<ActorId, Reaction>;
-  /** Agents that reacted in an earlier round. */
   earlier: Set<ActorId>;
-  /** The agent writing right now. */
   active: ActorId | null;
   onOpen: (id: ActorId) => void;
 }) {
-  const groups = [
-    { key: "inside", label: "Inside Vireon", list: CAST.filter((a) => a.side === "inside") },
-    { key: "outside", label: "Outside", list: CAST.filter((a) => a.side === "outside") },
-  ] as const;
   return (
     <div>
-      <div className="flex items-baseline justify-between border-b-2 border-ink pb-2">
-        <p className="text-lg font-semibold">Cast · {CAST.length} agents</p>
-        <p className="font-mono text-[13px] text-ash-500">records</p>
-      </div>
-      {groups.map((g) => (
-        <div key={g.key} className="mt-3">
-          <p className={`mb-1 font-mono text-[13px] tracking-wide uppercase ${g.key === "inside" ? "text-inside" : "text-ash-700"}`}>{g.label} · {g.list.length}</p>
-          <ul>
-            {g.list.map((a) => {
-              const r = now.get(a.id);
-              const on = active === a.id;
-              const col = r ? reactionColor(r) : undefined;
-              return (
-                <li key={a.id}>
-                  <button type="button" onClick={() => onOpen(a.id)}
-                    className={`group grid w-full grid-cols-[12px_minmax(0,1fr)_auto_1.8rem] items-center gap-x-2.5 border-l-[3px] py-[4px] pr-1 pl-2 text-left transition-colors duration-300 ${on ? "border-inside bg-inside-soft" : r ? "border-transparent bg-mist/70" : "border-transparent hover:bg-mist"}`}>
-                    <span aria-hidden className={`h-2.5 w-2.5 rounded-full transition-colors duration-300 ${on ? "animate-pulse-dot bg-inside" : ""}`}
-                      style={on ? undefined : r ? { background: col } : earlier.has(a.id) ? { border: "2px solid var(--color-ash-500)" } : { border: "1.5px solid var(--color-line)" }} />
-                    <span className="flex min-w-0 items-baseline gap-2">
-                      <span className={`shrink-0 text-[15.5px] leading-tight font-semibold ${a.side === "inside" ? "text-inside" : "text-ink"}`}>{a.name}</span>
-                      <span className="truncate text-[13px] leading-tight text-ash-500">{a.kind}</span>
-                    </span>
-                    <Pips kinds={a.learned.map((l) => l.kind)} />
-                    <span className="text-right font-mono text-[14px] text-ash-700 group-hover:text-inside">{a.records.length}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ))}
-      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-2 text-[13.5px] text-ash-700">
-        <span className="flex items-center gap-1.5"><Pips kinds={["measured"]} />measured</span>
-        <span className="flex items-center gap-1.5"><Pips kinds={["contract"]} />contract</span>
-        <span className="flex items-center gap-1.5"><Pips kinds={["rule"]} />rule</span>
-        <span className="flex items-center gap-1.5"><Pips kinds={["past"]} />past case</span>
-        <span className="flex items-center gap-1.5"><Pips kinds={["guess"]} />guess</span>
+      <p className="flex items-baseline justify-between text-[15px] text-ash-500">
+        <span className="font-semibold text-ink">Who&rsquo;s in it</span>
+        <span>records</span>
+      </p>
+      <div className="mt-3 flex flex-col gap-3">
+        {GROUPS.map((g, gi) => (
+          <div key={g.label} className={`grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-2 ${gi === 4 ? "border-t border-line pt-3" : ""}`}>
+            <p className={`pt-[3px] text-[13px] ${g.inside ? "text-inside" : "text-ash-500"}`}>{g.label}</p>
+            <ul>
+              {g.ids.map((id) => {
+                const a = actor(id);
+                const r = now.get(id);
+                const on = active === id;
+                return (
+                  <li key={id}>
+                    <button type="button" onClick={() => onOpen(id)} title={`Open ${nm(id)}`}
+                      className={`group flex w-full items-center gap-2 rounded px-1.5 py-[3px] text-left transition-colors duration-300 ${on ? "bg-inside-soft" : r ? "bg-mist" : "hover:bg-mist"}`}>
+                      <span aria-hidden className={`h-2 w-2 shrink-0 rounded-full transition-colors duration-300 ${on ? "animate-pulse-dot bg-inside" : ""}`}
+                        style={on ? undefined : r ? { background: reactionColor(r) } : earlier.has(id) ? { background: "var(--color-ash-300)" } : { border: "1.5px solid var(--color-line)" }} />
+                      <span className={`min-w-0 flex-1 truncate text-[15px] leading-tight ${r || on ? "font-semibold" : ""}`}>{nm(id)}</span>
+                      <span className="flex items-center gap-1 text-[12.5px] text-ash-500 group-hover:text-inside">
+                        <svg viewBox="0 0 12 14" className="h-3 w-2.5" aria-hidden><path d="M1 1h7l3 3v9H1z" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg>
+                        {a.records.length}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
       </div>
     </div>
   );

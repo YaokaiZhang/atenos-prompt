@@ -1,30 +1,48 @@
 "use client";
-import { EVIDENCE_LABEL, RECORDS, type Evidence, type EvidenceKind, type RecordId, type RecordOrigin } from "@/lib/vireon";
+import { RECORDS, actor, type ActorId, type Evidence, type RecordId, type RecordOrigin } from "@/lib/vireon";
 
-/** Opens an agent's profile, optionally with one record highlighted. */
+/** Opens a person's profile, optionally with one record highlighted. */
 export type OpenRecord = (rec: RecordId) => void;
 
-export const KIND_STYLE: Record<EvidenceKind, string> = {
-  measured: "border-ink text-ink",
-  contract: "border-inside text-inside",
-  rule: "border-inside bg-inside text-paper",
-  past: "border-ash-500 text-ash-700",
-  guess: "border-dashed border-maybe bg-maybe-soft text-[#865800]",
+/** Plain names for the records, as a person would say them. The file name stays on hover. */
+export const REC_NAME: Record<RecordId, string> = {
+  min1026: "Tariff meeting notes", dash: "Leadership dashboard", hours: "Plant hours log", proposal: "SE Asia proposal",
+  comp: "2027 pay plan", ltip: "Share plan terms", paycom: "Board calendar", crmtasks: "Sales task list",
+  crm2024: "2024 price-rise cases", discounts: "Q4 discount report", finmemo: "Finance memo, 2025", cycle: "Deal-time report",
+  svcrules: "Services rulebook", svclog: "Service log 2025", poland: "Poland launch review", exits: "Exit interviews",
+  wc: "Works council notes", castings: "2023 move: who left", notice: "Labour agreement", rebates: "Distributor rebates",
+  emails4: "4 customer emails", orders: "Open orders", brind24: "Brindlemoor email, 2024", brindk: "Brindlemoor contract",
+  rushmsa: "Rushholt contract", harbor24: "Distributor email, 2024", harbork: "Distributor contract", harborlist: "Distributor's accounts",
+  lotusmou: "Partner agreement", lotusmail: "Partner emails", tariff: "US duty notice", fir26: "Trade press, 2026",
+  fir23: "Trade press, 2023", kpr: "Kesterline press release", kpl: "Kesterline price list", kar: "Kesterline annual report",
+  tanjong: "Tender awards", gaz24: "2024 valve rule", upbspeech: "Regulator speech",
 };
+export const recName = (id: RecordId) => REC_NAME[id] ?? RECORDS[id].file;
 
-/** The label every answer carries: measured, contract, company rule, past case, guess. */
-export function KindTag({ kind }: { kind: EvidenceKind }) {
-  return (
-    <span className={`inline-block shrink-0 border px-1.5 py-px font-mono text-[12.5px] leading-[1.35] font-medium tracking-wide uppercase ${KIND_STYLE[kind]}`}>
-      {EVIDENCE_LABEL[kind]}
-    </span>
-  );
-}
+/** Shorter display names for a few people. */
+const NAME: Partial<Record<ActorId, string>> = {
+  harbor: "Harbor Ridge", upb: "Procurement Board", partner: "Lotus Basin", kest: "Kesterline", staff: "Brno staff",
+  plant: "Plant manager", board: "Pay committee", sellers: "US sales team", quiet: "7 other customers",
+  press: "Trade press", evp: "Head of services", coo: "Head of operations",
+};
+export const nm = (id: ActorId) => NAME[id] ?? actor(id).name;
 
-export const ORIGIN_LABEL: Record<RecordOrigin, string> = { internal: "Vireon records", customer: "Customer, distributor and partner records", public: "Public records" };
-export const ORIGIN_SHORT: Record<RecordOrigin, string> = { internal: "Vireon's own", customer: "emails and contracts", public: "public sources" };
+/** Everyone in the rehearsal, by type. */
+export const GROUPS: { label: string; inside: boolean; ids: ActorId[] }[] = [
+  { label: "Leadership", inside: true, ids: ["ceo", "cfo", "board"] },
+  { label: "Sales team", inside: true, ids: ["cco", "sdir", "sellers"] },
+  { label: "Operations", inside: true, ids: ["coo", "plant", "evp"] },
+  { label: "Employees", inside: true, ids: ["staff"] },
+  { label: "Customers", inside: false, ids: ["asking", "brindle", "rush", "quiet"] },
+  { label: "Distributor", inside: false, ids: ["harbor"] },
+  { label: "Partner", inside: false, ids: ["partner"] },
+  { label: "Competitors", inside: false, ids: ["kest", "tanjong"] },
+  { label: "Regulator", inside: false, ids: ["upb"] },
+  { label: "Press", inside: false, ids: ["press"] },
+];
+export const groupOf = (id: ActorId) => GROUPS.find((g) => g.ids.includes(id))?.label ?? "";
 
-/** A file icon; public records get a globe so they read differently at a glance. */
+/** A file icon; public records get a globe. */
 export function DocIcon({ origin, className = "" }: { origin: RecordOrigin; className?: string }) {
   if (origin === "public") {
     return (
@@ -42,47 +60,36 @@ export function DocIcon({ origin, className = "" }: { origin: RecordOrigin; clas
   );
 }
 
-/** A record's file name, clickable to open it. */
-export function FileChip({ id, onOpen, quiet = false }: { id: RecordId; onOpen?: OpenRecord; quiet?: boolean }) {
+/** A record, as a small chip. Hover shows the file and the quoted lines; click opens it. */
+export function FileChip({ id, onOpen, note }: { id: RecordId; onOpen?: OpenRecord; note?: string }) {
   const d = RECORDS[id];
-  const body = (
-    <>
-      <DocIcon origin={d.origin} />
-      <span className="truncate">{d.file}</span>
-    </>
-  );
-  const cls = `inline-flex max-w-full items-center gap-1.5 font-mono text-[13.5px] ${quiet ? "text-ash-500" : "text-ash-700"}`;
-  if (!onOpen) return <span className={cls}>{body}</span>;
+  const tip = `${d.file} · ${d.date}\n${note ? note + "\n" : ""}“${d.excerpt}”`;
+  const cls = "inline-flex max-w-full items-center gap-1.5 rounded-full bg-mist px-2.5 py-0.5 text-[13.5px] text-ash-700";
+  const body = <><DocIcon origin={d.origin} /><span className="truncate">{recName(id)}</span></>;
+  if (!onOpen) return <span className={cls} title={tip}>{body}</span>;
   return (
-    <button type="button" onClick={() => onOpen(id)} className={`${cls} underline decoration-line underline-offset-[3px] hover:text-inside hover:decoration-inside`}>
+    <button type="button" onClick={() => onOpen(id)} title={tip} className={`${cls} transition-colors hover:bg-inside-soft hover:text-inside`}>
       {body}
     </button>
   );
 }
 
-/** What an answer rests on: its label, the line learned, and the record with the quoted lines. */
-export function Cite({ ev, rec, also, q, onOpen, owner }: { ev: Evidence; rec?: RecordId; also?: RecordId; q?: string; onOpen?: OpenRecord; owner?: string }) {
-  const d = rec ? RECORDS[rec] : null;
-  const guess = ev.kind === "guess";
+/** No record to go on: the answer is a guess, and becomes a question. */
+export function GuessChip({ text }: { text?: string }) {
   return (
-    <div className={`mt-2 border-l-2 py-0.5 pl-3 ${guess ? "border-dashed border-maybe" : "border-line"}`}>
-      <p className="flex items-baseline gap-2 text-[15px] leading-snug">
-        <KindTag kind={ev.kind} />
-        <span className={guess ? "font-medium text-[#865800]" : "text-ash-700"}>{ev.text}</span>
-      </p>
-      {d && (
-        <p className="mt-1 line-clamp-2 font-mono text-[13px] leading-snug text-ash-500">
-          <span className="mr-2 inline-block max-w-full align-bottom"><FileChip id={rec!} onOpen={onOpen} /></span>
-          {q ?? d.excerpt}
-        </p>
-      )}
-      {also && (
-        <p className="mt-0.5 line-clamp-2 font-mono text-[13px] leading-snug text-ash-500">
-          <span className="mr-2 inline-block max-w-full align-bottom"><FileChip id={also} onOpen={onOpen} /></span>
-          {RECORDS[also].excerpt}
-        </p>
-      )}
-      {guess && owner && <p className="mt-1 font-mono text-[13px] text-ash-500">No record found · becomes a question for the {owner}</p>}
-    </div>
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-maybe bg-maybe-soft px-2.5 py-0.5 text-[13.5px] font-medium text-[#865800]" title="No record found. This becomes an open question.">
+      Guess{text ? <span className="font-normal">· {text}</span> : null}
+    </span>
+  );
+}
+
+/** Where an answer comes from: a record chip, or a guess chip. */
+export function Source({ ev, rec, also, onOpen }: { ev?: Evidence; rec?: RecordId; also?: RecordId; onOpen?: OpenRecord }) {
+  if (ev?.kind === "guess" || !rec) return <GuessChip text={ev?.text} />;
+  return (
+    <span className="inline-flex flex-wrap gap-1.5">
+      <FileChip id={rec} onOpen={onOpen} note={ev?.text} />
+      {also && <FileChip id={also} onOpen={onOpen} />}
+    </span>
   );
 }

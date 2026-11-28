@@ -274,71 +274,71 @@ export const ROUNDS: Round[] = [
   {
     n: 1, title: "A US tariff", tab: "US tariff", tabDate: "21 Oct", date: "21–26 Oct", tag: "records",
     items: [
-      { who: "tariff", text: "A new US duty hits Vireon's imported pumps.", tone: "angry", date: "21 Oct", ev: { kind: "measured", text: "Duty notice, effective 21 Oct." }, rec: "tariff" },
-      { who: "press", text: "Names Vireon among the European makers hit hardest, with no US assembly.", tone: "calm", date: "24 Oct", ev: { kind: "measured", text: "Article, 24 Oct." }, rec: "fir26" },
-      { who: "ceo", text: "I met the CFO and both sales heads. We decided to hold our list prices.", carry: "on-time", date: "26 Oct", ev: { kind: "measured", text: "Minutes list four people present." }, rec: "min1026" },
-      { who: "coo", text: "I own the ship dates, but I wasn't in that meeting.", carry: "not-at-all", ev: { kind: "measured", text: "Not on the minutes' list of those present." }, rec: "min1026" },
-      { who: "evp", text: "I own the renewals, and I wasn't there either.", carry: "not-at-all", ev: { kind: "measured", text: "Not on the minutes' list of those present." }, rec: "min1026" },
+      { who: "tariff", text: "New US duty on imported pumps.", tone: "angry", date: "21 Oct", ev: { kind: "measured", text: "Duty notice, effective 21 Oct." }, rec: "tariff" },
+      { who: "press", text: "Names Vireon among the hardest hit.", tone: "calm", date: "24 Oct", ev: { kind: "measured", text: "Article, 24 Oct." }, rec: "fir26" },
+      { who: "ceo", text: "Four of us met. We held list prices.", carry: "on-time", date: "26 Oct", ev: { kind: "measured", text: "Minutes list four people present." }, rec: "min1026" },
+      { who: "coo", text: "I own ship dates. I wasn't in the room.", carry: "not-at-all", ev: { kind: "measured", text: "Not on the minutes' list of those present." }, rec: "min1026" },
+      { who: "evp", text: "I own renewals. I wasn't there either.", carry: "not-at-all", ev: { kind: "measured", text: "Not on the minutes' list of those present." }, rec: "min1026" },
     ],
     chains: [[
       { who: "tariff", text: "Duty takes effect" },
       { who: "ceo", text: "Decides with four people" },
       { who: "coo", text: "Ship dates and renewals not told" },
     ]],
-    breaks: [{ id: "B1", text: "The people who own ship dates and renewals were left out of the tariff decision." }],
+    breaks: [{ id: "B1", text: "Ship-date and renewal owners were left out." }],
   },
   {
     n: 2, title: "Four customers ask for a deal", tab: "Customers ask", tabDate: "22 Oct", date: "22 Oct – 26 Nov", tag: "records",
     items: [
-      { who: "asking", text: "We hold €2.3M of the €6.2M in open US orders. We are asking for price protection.", tone: "ask", date: "22 Oct", ev: { kind: "measured", text: "Four emails, 22 Oct. Open orders: €2.3M of €6.2M." }, rec: "emails4", from: 1, fromWho: "tariff" },
-      { who: "sdir", text: "The requests are sitting with my team. Our follow-up is 29 days overdue.", carry: "late", ev: { kind: "measured", text: "Due 29 Oct, still open." }, rec: "crmtasks" },
-      { who: "cco", text: "We haven't answered. In practice, that means no protection.", carry: "not-at-all", ev: { kind: "past", text: "In 2024, 3 of 5 requests closed with no reply." }, rec: "crm2024" },
-      { who: "harbor", text: "We also sell to seven of your other customers. Whatever these four get, they will hear about.", tone: "calm", ev: { kind: "past", text: "Passed the 2024 rebate terms on within 6 days." }, rec: "harbor24" },
+      { who: "asking", text: "Hold our prices on €2.3M of orders.", tone: "ask", date: "22 Oct", ev: { kind: "measured", text: "Four emails, 22 Oct. Open orders: €2.3M of €6.2M." }, rec: "emails4", from: 1, fromWho: "tariff" },
+      { who: "sdir", text: "Their requests are 29 days overdue.", carry: "late", ev: { kind: "measured", text: "Due 29 Oct, still open." }, rec: "crmtasks" },
+      { who: "cco", text: "No answer means no deal.", carry: "not-at-all", ev: { kind: "past", text: "In 2024, 3 of 5 requests closed with no reply." }, rec: "crm2024" },
+      { who: "harbor", text: "Seven more of your customers will hear about it.", tone: "calm", ev: { kind: "past", text: "Passed the 2024 rebate terms on within 6 days." }, rec: "harbor24" },
     ],
     chains: [[
       { who: "asking", text: "Ask for protection on €2.3M" },
       { who: "sdir", text: "No reply in 29 days" },
       { who: "harbor", text: "Seven more customers watching" },
     ]],
-    breaks: [{ id: "B2", text: "€2.3M of customer requests are going unanswered." }],
+    breaks: [{ id: "B2", text: "€2.3M of requests unanswered." }],
   },
   {
     n: 3, title: "The plant", tab: "The plant", tabDate: "Nov", date: "November", tag: "records",
     items: [
-      { who: "coo", text: "Two plant workers left. Our weekly US assembly hours fell to 372, then 368.", carry: "partly", ev: { kind: "measured", text: "Weekly hours, weeks 46 and 47." }, rec: "hours" },
-      { who: "staff", text: "Both October leavers said the line's future was unclear. The works council asked if Brno assembly is in the growth plan.", tone: "ask", date: "12 Nov", ev: { kind: "measured", text: "Council minutes, 12 Nov." }, rec: "wc" },
-      { who: "ceo", text: "My dashboard still shows 410 hours. That figure is from 19 Oct.", carry: "late", ev: { kind: "measured", text: "Dashboard, 19 Oct." }, rec: "dash" },
+      { who: "coo", text: "Two workers left. US hours fell to 368 a week.", carry: "partly", ev: { kind: "measured", text: "Weekly hours, weeks 46 and 47." }, rec: "hours" },
+      { who: "staff", text: "Is Brno part of the growth plan?", tone: "ask", date: "12 Nov", ev: { kind: "measured", text: "Council minutes, 12 Nov." }, rec: "wc" },
+      { who: "ceo", text: "My dashboard still says 410 hours.", carry: "late", ev: { kind: "measured", text: "Dashboard, 19 Oct." }, rec: "dash" },
     ],
     chains: [[
       { who: "staff", text: "Two assemblers leave" },
       { who: "plant", text: "410 → 368 hours a week" },
       { who: "ceo", text: "Dashboard still says 410" },
     ]],
-    breaks: [{ id: "B3", text: "Nobody connects the late ship dates to the customers asking for a deal." }],
+    breaks: [{ id: "B3", text: "Nobody links late shipments to unhappy customers." }],
   },
   {
     n: 4, title: "Renewals", tab: "Renewals", tabDate: "4 Dec", date: "4 and 20 Dec", tag: "rehearsed",
     items: [
-      { who: "evp", text: "Our standing rule is to renew at full list price. So Brindlemoor and Rushholt renew at list.", carry: "opposite", ev: { kind: "rule", text: "§3.2 Renew at the current list price." }, rec: "svcrules" },
-      { who: "brindle", text: "We asked for a better price and heard nothing. Then we got a full-price renewal. We sign it, as in 2024.", tone: "angry", date: "4 Dec", ev: { kind: "past", text: "In 2024, asked within 9 days and renewed anyway." }, rec: "brind24", from: 2, fromWho: "sdir" },
-      { who: "rush", text: "Same for us: no answer, then full price.", tone: "angry", date: "20 Dec", ev: { kind: "contract", text: "Renews at list unless agreed 30 days before." }, rec: "rushmsa" },
+      { who: "evp", text: "Our rule: renew at full price.", carry: "opposite", ev: { kind: "rule", text: "§3.2 Renew at the current list price." }, rec: "svcrules" },
+      { who: "brindle", text: "No answer, then full price. We sign, angry.", tone: "angry", date: "4 Dec", ev: { kind: "past", text: "In 2024, asked within 9 days and renewed anyway." }, rec: "brind24", from: 2, fromWho: "sdir" },
+      { who: "rush", text: "Same for us.", tone: "angry", date: "20 Dec", ev: { kind: "contract", text: "Renews at list unless agreed 30 days before." }, rec: "rushmsa" },
     ],
     chains: [[
       { who: "evp", text: "Renews at list" },
       { who: "brindle", text: "Angry, but signs" },
       { who: "rush", text: "Same, two weeks later" },
     ]],
-    breaks: [{ id: "B4", text: "Two teams give the same customers two different answers." }],
+    breaks: [{ id: "B4", text: "Same customers, two different answers." }],
   },
   {
     n: 5, title: "The December pay review", tab: "Pay review", tabDate: "Dec", date: "December", tag: "rehearsed", key: true,
     items: [
-      { who: "board", text: "We meet once a year. What we sign now runs to December 2027.", tone: "calm", ev: { kind: "rule", text: "One pay meeting a year, in December." }, rec: "paycom" },
-      { who: "sdir", text: "I wrote the Southeast Asia plan. But 60% of my bonus depends on US growth.", carry: "opposite", ev: { kind: "rule", text: "Bonus weight on US growth: 60%." }, rec: "comp", q: "Row 14 · Sales Director · bonus weight: US revenue growth 60%" },
-      { who: "cco", text: "Our higher commission is paid only on North American sales.", carry: "opposite", ev: { kind: "rule", text: "The accelerator counts North America only." }, rec: "comp", q: "Row 22 · Accelerator 1.5× · regions: North America" },
-      { who: "ceo", text: "Executive shares vest only if the Americas reach 25% of revenue. Southeast Asia doesn't count.", carry: "opposite", ev: { kind: "rule", text: "Vesting needs the Americas at 25% of revenue." }, rec: "ltip" },
-      { who: "sellers", text: "Our bonus pays on US growth. To hit it by year end, we discount.", carry: "opposite", ev: { kind: "measured", text: "Q4 2025: discounts rose from 6% to 11%." }, rec: "discounts" },
-      { who: "cfo", text: "US margins slip, so discounts above 8% need my approval again. Every deal waits for me.", carry: "late", ev: { kind: "past", text: "Same rule in Jan 2025: deals took 12 days longer." }, rec: "finmemo" },
+      { who: "board", text: "We meet once a year. This runs to Dec 2027.", tone: "calm", ev: { kind: "rule", text: "One pay meeting a year, in December." }, rec: "paycom" },
+      { who: "sdir", text: "I wrote the plan. 60% of my bonus is US growth.", carry: "opposite", ev: { kind: "rule", text: "Bonus weight on US growth: 60%." }, rec: "comp", q: "Row 14 · Sales Director · bonus weight: US revenue growth 60%" },
+      { who: "cco", text: "Top commission pays on US sales only.", carry: "opposite", ev: { kind: "rule", text: "The accelerator counts North America only." }, rec: "comp", q: "Row 22 · Accelerator 1.5× · regions: North America" },
+      { who: "ceo", text: "Our shares vest on Americas revenue. Asia doesn't count.", carry: "opposite", ev: { kind: "rule", text: "Vesting needs the Americas at 25% of revenue." }, rec: "ltip" },
+      { who: "sellers", text: "We're paid on US growth, so we discount.", carry: "opposite", ev: { kind: "measured", text: "Q4 2025: discounts rose from 6% to 11%." }, rec: "discounts" },
+      { who: "cfo", text: "Discounts over 8% need my sign-off again. Deals wait.", carry: "late", ev: { kind: "past", text: "Same rule in Jan 2025: deals took 12 days longer." }, rec: "finmemo" },
     ],
     chains: [[
       { who: "board", text: "Signs a plan that pays for US growth" },
@@ -346,16 +346,16 @@ export const ROUNDS: Round[] = [
       { who: "cfo", text: "Approval above 8%" },
       { who: "partner", text: "Every deal slows, Southeast Asia too" },
     ]],
-    breaks: [{ id: "B5", text: "The Southeast Asia plan would be run by people who are paid to grow the US." }],
+    breaks: [{ id: "B5", text: "The plan is run by people paid to grow the US." }],
   },
   {
     n: 6, title: "Launch in Southeast Asia", tab: "SE Asia launch", tabDate: "Jan 2027", date: "Jan – Feb 2027", tag: "rehearsed",
     items: [
-      { who: "partner", text: "Utility tenders need a price in 5 working days. Vireon takes 16.", tone: "ask", date: "11 Jan", ev: { kind: "measured", text: "9 leads; Vireon's median reply took 16 days." }, rec: "lotusmail", from: 5, fromWho: "cfo" },
-      { who: "kest", text: "Vireon comes in 8% under our list. We match it within a week.", tone: "angry", date: "18 Jan", ev: { kind: "past", text: "Matched the last two cuts in 6 and 8 days." }, rec: "kpr", also: "kpl" },
-      { who: "tanjong", text: "We bid 12% under both on the first two utility tenders.", tone: "angry", date: "Feb", ev: { kind: "past", text: "4 of 6 tenders won 10–14% under foreign bids." }, rec: "tanjong" },
-      { who: "upb", text: "Two foreign entrants in a year. We publish a draft rule: 40% local content in public tenders from 2028.", tone: "angry", date: "Feb", ev: { kind: "past", text: "One case: valves, 2024, 14 months after entry." }, rec: "gaz24" },
-      { who: "press", text: "Reports that Vireon is weighing Asian assembly to meet the rule.", tone: "calm", date: "Feb", ev: { kind: "past", text: "Reported the 2023 move within 3 days." }, rec: "fir23" },
+      { who: "partner", text: "Tenders need a price in 5 days. Vireon takes 16.", tone: "ask", date: "11 Jan", ev: { kind: "measured", text: "9 leads; Vireon's median reply took 16 days." }, rec: "lotusmail", from: 5, fromWho: "cfo" },
+      { who: "kest", text: "Vireon is 8% under us. We match within a week.", tone: "angry", date: "18 Jan", ev: { kind: "past", text: "Matched the last two cuts in 6 and 8 days." }, rec: "kpr", also: "kpl" },
+      { who: "tanjong", text: "We bid 12% under both.", tone: "angry", date: "Feb", ev: { kind: "past", text: "4 of 6 tenders won 10–14% under foreign bids." }, rec: "tanjong" },
+      { who: "upb", text: "Draft rule: 40% local content from 2028.", tone: "angry", date: "Feb", ev: { kind: "past", text: "One case: valves, 2024, 14 months after entry." }, rec: "gaz24" },
+      { who: "press", text: "Vireon weighs Asian assembly.", tone: "calm", date: "Feb", ev: { kind: "past", text: "Reported the 2023 move within 3 days." }, rec: "fir23" },
     ],
     chains: [
       [
@@ -370,19 +370,19 @@ export const ROUNDS: Round[] = [
       ],
     ],
     breaks: [
-      { id: "B6", text: "Rivals answer in a week. Vireon takes 16 days to price a lead." },
-      { id: "B7", text: "A draft rule would need local assembly by 2028. The plan doesn't cover it." },
+      { id: "B6", text: "Rivals react in a week. Vireon takes 16 days." },
+      { id: "B7", text: "A 2028 local-assembly rule isn't in the plan." },
     ],
   },
   {
-    n: 7, title: "The launch pulls from home", tab: "Home pays", tabDate: "Mar 2027", date: "Feb – Mar 2027", tag: "rehearsed",
+    n: 7, title: "Strain at home", tab: "Strain at home", tabDate: "Mar 2027", date: "Feb – Mar 2027", tag: "rehearsed",
     items: [
-      { who: "coo", text: "We send 3 of our 9 senior field engineers to commission the first sites.", carry: "partly", date: "Feb", ev: { kind: "past", text: "Same in the 2025 Poland launch." }, rec: "poland", from: 6, fromWho: "partner", q: "3 of 9 senior field engineers on site for 10 weeks." },
-      { who: "plant", text: "Launch units take about 40 hours a week. US assembly drops to about 330.", carry: "partly", date: "Feb", ev: { kind: "past", text: "Poland 2025: about 40 hours a week for 6 weeks." }, rec: "poland", from: 3, fromWho: "coo", q: "Launch units took ~40 assembly h/week for 6 weeks." },
-      { who: "evp", text: "Home service response goes from 2 days to about 6. Renewals start to slip.", carry: "late", date: "Mar", ev: { kind: "past", text: "2025: 2.1 → 5.8 days; renewals 91% → 84%." }, rec: "svclog" },
-      { who: "brindle", text: "Our March order is late, the second in a year. Our contract lets us add a second source. We ask Kesterline.", tone: "angry", date: "Mar", ev: { kind: "contract", text: "§5.4 Second source after two late deliveries." }, rec: "brindk", from: 4, fromWho: "brindle" },
-      { who: "quiet", text: "Some of us ask the distributor for Kesterline quotes too.", tone: "ask", date: "Mar", ev: { kind: "guess", text: "No record. Ask the Head of sales by 18 Dec." } },
-      { who: "staff", text: "Two senior engineers resign after the press reports. Their teams start looking, as in 2023.", carry: "opposite", date: "Mar", ev: { kind: "past", text: "2023: 4 of 6 left in 10 weeks; 7 followed." }, rec: "castings", from: 6, fromWho: "press" },
+      { who: "coo", text: "We send 3 of 9 senior engineers to the launch.", carry: "partly", date: "Feb", ev: { kind: "past", text: "Same in the 2025 Poland launch." }, rec: "poland", from: 6, fromWho: "partner", q: "3 of 9 senior field engineers on site for 10 weeks." },
+      { who: "plant", text: "Launch takes 40 h a week. US hours drop to 330.", carry: "partly", date: "Feb", ev: { kind: "past", text: "Poland 2025: about 40 hours a week for 6 weeks." }, rec: "poland", from: 3, fromWho: "coo", q: "Launch units took ~40 assembly h/week for 6 weeks." },
+      { who: "evp", text: "Service slows from 2 to 6 days. Renewals slip.", carry: "late", date: "Mar", ev: { kind: "past", text: "2025: 2.1 → 5.8 days; renewals 91% → 84%." }, rec: "svclog" },
+      { who: "brindle", text: "Second late order. We ask Kesterline to quote.", tone: "angry", date: "Mar", ev: { kind: "contract", text: "§5.4 Second source after two late deliveries." }, rec: "brindk", from: 4, fromWho: "brindle" },
+      { who: "quiet", text: "Some of us ask for Kesterline quotes too.", tone: "ask", date: "Mar", ev: { kind: "guess", text: "Ask Head of sales by 18 Dec" } },
+      { who: "staff", text: "Two senior engineers resign. Others start looking.", carry: "opposite", date: "Mar", ev: { kind: "past", text: "2023: 4 of 6 left in 10 weeks; 7 followed." }, rec: "castings", from: 6, fromWho: "press" },
     ],
     chains: [
       [
@@ -396,7 +396,7 @@ export const ROUNDS: Round[] = [
         { who: "coo", text: "The skills the launch needs leave" },
       ],
     ],
-    breaks: [{ id: "B8", text: "The launch pulls the engineers home renewals depend on, so the revenue funding the move shrinks." }],
+    breaks: [{ id: "B8", text: "The launch drains the engineers home revenue needs." }],
   },
 ];
 
@@ -412,12 +412,12 @@ export const EVIDENCE_MIX = (() => {
 /* ---------- open questions: every guess, dated, with an owner ---------- */
 
 export const OPEN_QUESTIONS: { q: string; owner: string; by: string; options: OptionKey[]; from: string }[] = [
-  { q: "Will the distributor's seven other customers ask for the same price protection?", owner: "Head of sales", by: "4 Dec", options: ["A", "B", "C"], from: "Fix 2" },
-  { q: "Will the distributor take a fixed fee instead of its rebate?", owner: "Head of sales", by: "4 Dec", options: ["A", "C"], from: "Fix 4" },
-  { q: "Would the seven other customers follow Brindlemoor to a rival?", owner: "Head of sales", by: "18 Dec", options: ["A", "B", "C"], from: "Round 7" },
-  { q: "Will the local partner do final assembly if the 40% rule passes?", owner: "CEO", by: "15 Jan", options: ["A", "C"], from: "Round 6" },
-  { q: "Will senior Brno engineers stay if US assembly is announced?", owner: "Head of operations", by: "15 Jan", options: ["B"], from: "Round 7" },
-  { q: "Can the plant staff the March orders, with 6–8 weeks' notice?", owner: "Head of operations", by: "29 Jan", options: ["B", "C"], from: "Fix 1" },
+  { q: "Will the 7 other customers ask for the same deal?", owner: "Head of sales", by: "4 Dec", options: ["A", "B", "C"], from: "Fix 2" },
+  { q: "Will the distributor take a flat fee?", owner: "Head of sales", by: "4 Dec", options: ["A", "C"], from: "Fix 4" },
+  { q: "Would the 7 follow Brindlemoor to a rival?", owner: "Head of sales", by: "18 Dec", options: ["A", "B", "C"], from: "Round 7" },
+  { q: "Will the partner assemble locally if the rule passes?", owner: "CEO", by: "15 Jan", options: ["A", "C"], from: "Round 6" },
+  { q: "Will senior Brno engineers stay?", owner: "Head of operations", by: "15 Jan", options: ["B"], from: "Round 7" },
+  { q: "Can the plant staff the March orders?", owner: "Head of operations", by: "29 Jan", options: ["B", "C"], from: "Fix 1" },
 ];
 
 /* ---------- the ranking flip ---------- */

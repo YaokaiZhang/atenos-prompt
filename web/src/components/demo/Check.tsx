@@ -1,56 +1,46 @@
 "use client";
-import { CHECKS, RECORDS, SOURCES, SOURCE_FILES, type CheckKind } from "@/lib/vireon";
-import { useEffect, useRef, useState } from "react";
+import { CHECKS, SOURCES, SOURCE_FILES, type CheckKind } from "@/lib/vireon";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Streamed, Working, useScript } from "@/lib/stream";
-import { DocIcon, FileChip, ORIGIN_LABEL, type OpenRecord } from "./Records";
+import { DocIcon, FileChip, recName, type OpenRecord } from "./Records";
 
-const ROUND_NAME: Record<number, string> = { 1: "the US tariff", 2: "the customers", 3: "the plant", 4: "the renewals", 5: "the pay review" };
-
-const KIND_TONE: Record<CheckKind, string> = {
-  contradiction: "text-break",
-  stale: "text-[#865800]",
-  collision: "text-[#865800]",
-  owner: "text-inside",
+/** Each conflict, in a few words. */
+const SHORT: Record<CheckKind, { label: string; title: string; a: string; b: string }> = {
+  contradiction: { label: "Clash", title: "Pay plan vs. growth plan", a: "Plan: lead with SE Asia", b: "Pay: rewards US growth" },
+  stale: { label: "Out of date", title: "Plant figure is 5 weeks old", a: "Dashboard: 410 h/week", b: "Actual: 368 h/week" },
+  collision: { label: "Mixed signals", title: "Full price for customers asking for a deal", a: "2 customers ask for a deal", b: "Both renewed at full price" },
+  owner: { label: "Not in the room", title: "Key owners missed the tariff call", a: "Decided on 26 Oct", b: "Ops and services absent" },
 };
 
-/** The 3-step flow, with the current step marked. */
-export function Flow({ at }: { at: 1 | 2 | 3 }) {
-  const steps = ["Check the records", "Rehearse in rounds", "Test fixes"];
+/** A step's heading: number, name, and one figure on the right. */
+export function StepHead({ n, title, aside }: { n: number | string; title: string; aside?: ReactNode }) {
   return (
-    <ol className="flex items-center gap-2" aria-label="How the run works">
-      {steps.map((s, i) => (
-        <li key={s} className="flex items-center gap-2">
-          {i > 0 && <span aria-hidden className="h-px w-5 bg-ash-300" />}
-          <span className={`flex items-center gap-2 text-[16px] ${i + 1 === at ? "font-semibold text-ink" : "text-ash-500"}`} aria-current={i + 1 === at ? "step" : undefined}>
-            <span className={`figure flex h-6 w-6 items-center justify-center text-[15px] ${i + 1 === at ? "bg-ink text-paper" : "border border-ash-300"}`}>{i + 1}</span>
-            {s}
-          </span>
-        </li>
-      ))}
-    </ol>
+    <div className="flex items-end justify-between gap-6">
+      <h2 className="flex items-baseline gap-4">
+        <span className="figure text-[2.6rem] leading-none text-ash-300">{n}</span>
+        <span className="text-[2rem] leading-none font-semibold tracking-tight">{title}</span>
+      </h2>
+      {aside}
+    </div>
   );
 }
 
 function Sources() {
-  const groups = (["internal", "customer", "public"] as const).map((o) => ({ o, list: SOURCES.filter((s) => s.origin === o) }));
+  const groups = [
+    { o: "internal" as const, label: "Vireon" },
+    { o: "customer" as const, label: "Customers & partners" },
+    { o: "public" as const, label: "Public" },
+  ].map((g) => ({ ...g, list: SOURCES.filter((s) => s.origin === g.o) }));
   return (
-    <div>
-      <div className="flex items-baseline justify-between border-b-2 border-ink pb-2">
-        <p className="text-lg font-semibold">Sources · {SOURCE_FILES} files</p>
-        <p className="font-mono text-[13px] text-ash-500">files · latest</p>
-      </div>
+    <div className="log-in mt-4 grid grid-cols-3 gap-10">
       {groups.map((g) => (
-        <div key={g.o} className="mt-3">
-          <p className="mb-1 flex items-center gap-1.5 font-mono text-[13px] tracking-wide text-ash-700 uppercase"><DocIcon origin={g.o} />{ORIGIN_LABEL[g.o]}</p>
+        <div key={g.o}>
+          <p className="mb-1 flex items-center gap-1.5 text-[13px] text-ash-500"><DocIcon origin={g.o} />{g.label}</p>
           <ul>
             {g.list.map((s) => (
-              <li key={s.name} className="grid grid-cols-[minmax(0,1fr)_2.6rem_3.6rem] items-baseline gap-2 border-t border-line/70 py-[5px]">
-                <span className="min-w-0">
-                  <span className="block truncate text-[15px] leading-tight">{s.name}</span>
-                  <span className="block truncate font-mono text-[12px] text-ash-500">{s.system}</span>
-                </span>
-                <span className="text-right font-mono text-[14px]">{s.files}</span>
-                <span className="text-right font-mono text-[13px] text-ash-500">{s.latest}</span>
+              <li key={s.name} className="flex items-baseline justify-between gap-3 py-[3px] text-[14.5px]">
+                <span className="truncate">{s.name}</span>
+                <span className="text-ash-500">{s.files}</span>
               </li>
             ))}
           </ul>
@@ -60,14 +50,12 @@ function Sources() {
   );
 }
 
-/**
- * Step 1: before any role-play, the records are checked against each other.
- * Each conflict is written out as it is found, with the two records that disagree.
- */
+/** Step 1: the records checked against each other, before any rehearsal. */
 export function Check({ onRehearse, onOpen }: { onRehearse: () => void; onOpen: OpenRecord }) {
   const ref = useRef<HTMLElement>(null);
   const [run, setRun] = useState(false);
   const [all, setAll] = useState(false);
+  const [showSources, setShowSources] = useState(false);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -75,65 +63,52 @@ export function Check({ onRehearse, onOpen }: { onRehearse: () => void; onOpen: 
     io.observe(el);
     return () => io.disconnect();
   }, []);
-  const { states, complete } = useScript(CHECKS.map((c) => c.title.length), { run, instant: all });
+  const { states, complete } = useScript(CHECKS.map((c) => SHORT[c.kind].title.length), { run, instant: all });
   return (
-    <section ref={ref} id="check" className="scroll-mt-2 border-t border-ink/80" aria-label="Step 1: check the records">
-      <div className="mx-auto max-w-[1500px] px-4 pt-5 pb-8 md:px-10">
-        <div className="flex flex-wrap items-baseline justify-between gap-4">
-          <Flow at={1} />
-          <p className="font-mono text-[14px] text-ash-700" aria-live="polite">
-            {complete ? `${CHECKS.length} conflicts · ${SOURCE_FILES} files compared` : run ? `Comparing ${SOURCE_FILES} files…` : "Queued"}
+    <section ref={ref} id="check" className="scroll-mt-2" aria-label="Step 1: check the records">
+      <div className="mx-auto max-w-[1400px] px-10 pt-12 pb-14">
+        <StepHead n={1} title="Check the records" aside={
+          <p className="text-[15px] text-ash-500" aria-live="polite">
+            {complete ? <><span className="font-semibold text-break">{CHECKS.length} conflicts</span> in {SOURCE_FILES} records</> : run ? `Comparing ${SOURCE_FILES} records…` : ""}
+            {!complete && run && <button onClick={() => setAll(true)} className="ml-3 underline underline-offset-4">Show all</button>}
           </p>
-        </div>
+        } />
 
-        <div className="mt-5 grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
-          <Sources />
+        <ul className="mt-8 grid grid-cols-4 gap-8">
+          {CHECKS.map((c, i) => {
+            const st = states[i];
+            const t = SHORT[c.kind];
+            const key = c.kind === "contradiction";
+            const done = st.phase === "done";
+            return (
+              <li key={c.kind} className={`flex min-h-[13rem] flex-col border-t-2 pt-4 ${st.phase === "hidden" ? "border-line" : key ? "border-break" : "border-ink"}`}>
+                {st.phase === "status" && <Working wrap text={`Comparing ${c.files.map(recName).join(" and ")}`} />}
+                {(st.phase === "streaming" || done) && (
+                  <>
+                    <p className={`text-[13px] ${key ? "text-break" : "text-ash-500"}`}>{t.label}</p>
+                    <p className="mt-1 text-[1.25rem] leading-snug font-semibold"><Streamed text={t.title} s={st} /></p>
+                  </>
+                )}
+                {done && (
+                  <div className="log-in flex flex-1 flex-col">
+                    <p className="mt-3 text-[15.5px] leading-snug text-ash-700">{t.a}</p>
+                    <p className={`figure my-0.5 text-lg leading-none ${key ? "text-break" : "text-ash-300"}`} aria-label="does not match">≠</p>
+                    <p className="text-[15.5px] leading-snug text-ash-700">{t.b}</p>
+                    <div className="mt-auto flex flex-wrap gap-1.5 pt-4">{c.files.map((f) => <FileChip key={f} id={f} onOpen={onOpen} />)}</div>
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
 
-          <div>
-            <div className="flex items-baseline justify-between border-b-2 border-ink pb-2">
-              <p className="text-lg font-semibold">Conflicts between records</p>
-              {!complete && run && <button onClick={() => setAll(true)} className="text-[15px] underline underline-offset-4">Show all now</button>}
-            </div>
-            <ul className="mt-3 grid gap-3 md:grid-cols-2">
-              {CHECKS.map((c, i) => {
-                const st = states[i];
-                const key = c.kind === "contradiction";
-                const done = st.phase === "done";
-                return (
-                  <li key={c.kind} className={`flex min-h-[15.5rem] flex-col border p-4 ${st.phase === "hidden" ? "border-dashed border-line" : key ? "border-break bg-break-soft/40" : "border-ink/50 bg-card"}`}>
-                    {st.phase === "hidden" && <p className="font-mono text-[13px] text-ash-300">Waiting</p>}
-                    {st.phase === "status" && <Working wrap text={c.files.length > 1 ? `Comparing ${RECORDS[c.files[0]].file} with ${RECORDS[c.files[1]].file}` : `Checking who attended against who owns the work · ${RECORDS[c.files[0]].file}`} />}
-                    {(st.phase === "streaming" || done) && (
-                      <>
-                        <p className={`font-mono text-[13px] tracking-wide uppercase ${KIND_TONE[c.kind]}`}>{c.label}</p>
-                        <p className="mt-1 text-[1.2rem] leading-snug font-semibold"><Streamed text={c.title} s={st} /></p>
-                      </>
-                    )}
-                    {done && (
-                      <div className="log-in flex flex-1 flex-col">
-                        <div className="mt-2 flex flex-col text-[16px] leading-snug">
-                          <p>{c.a}</p>
-                          <p className="my-0.5 flex items-center gap-2" aria-label="does not match">
-                            <span className={`figure text-xl ${key ? "text-break" : "text-ash-500"}`} aria-hidden>≠</span>
-                            <span aria-hidden className={`h-px flex-1 ${key ? "bg-break/50" : "bg-line"}`} />
-                          </p>
-                          <p>{c.b}</p>
-                        </div>
-                        <div className="mt-3 flex flex-col items-start gap-1">{c.files.map((f) => <FileChip key={f} id={f} onOpen={onOpen} />)}</div>
-                        <p className={`mt-auto pt-3 text-[15px] ${key ? "font-semibold text-break" : "text-ash-700"}`}>
-                          Shows up in round {c.round}: {ROUND_NAME[c.round]}
-                        </p>
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-            <div className="mt-4 flex justify-end">
-              <button onClick={() => { setAll(true); onRehearse(); }} className="bg-inside px-5 py-3 text-[17px] font-semibold text-paper hover:bg-ink">Step 2: rehearse in rounds →</button>
-            </div>
-          </div>
+        <div className="mt-8 flex items-center justify-between">
+          <button onClick={() => setShowSources((v) => !v)} aria-expanded={showSources} className="text-[15px] text-ash-700 hover:text-ink">
+            {showSources ? "Hide sources ▴" : `${SOURCES.length} sources ▾`}
+          </button>
+          <button onClick={() => { setAll(true); onRehearse(); }} className="bg-inside px-5 py-3 text-[16px] font-semibold text-paper hover:bg-ink">Rehearse →</button>
         </div>
+        {showSources && <Sources />}
       </div>
     </section>
   );

@@ -1,37 +1,25 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  BREAK_TEXT, CAST, CHECK_BY_BREAK, CHECKS, EVIDENCE_MIX, MOVE, OPTION_NAME, RECORDS, ROUNDS, RUN, SOURCE_FILES, THE_RULE,
+  CAST, CHECK_BY_BREAK, MOVE, OPTION_NAME, ROUNDS, SOURCE_FILES,
   actor, type ActorId, type Reaction, type RecordId, type Round,
 } from "@/lib/vireon";
-import { RankingFlip } from "@/components/ui/RankingFlip";
 import { Streamed, Working, useScript, type SegState } from "@/lib/stream";
 import { Check } from "./Check";
 import { Roster, reactionColor } from "./Roster";
 import { Profile } from "./Profile";
-import { Chain } from "./Chain";
 import { RunMap } from "./RunMap";
-import { Cite, FileChip } from "./Records";
+import { Ranking } from "./Ranking";
+import { StepHead } from "./Check";
+import { FileChip, Source, nm, recName } from "./Records";
 
-const ALL_BREAKS = ROUNDS.flatMap((r) => r.breaks.map((b) => b.id));
 const LAST = ROUNDS.length - 1;
 const FIRST_REHEARSED = ROUNDS.findIndex((r) => r.tag === "rehearsed");
-const ANSWERS = ROUNDS.reduce((n, r) => n + r.items.length, 0);
 const smooth = () => (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth") as ScrollBehavior;
 
 
-/** The agent a record belongs to, for opening it from a conflict card. */
+/** The person a record belongs to, for opening it from a chip. */
 const ownerOf = (rec: RecordId): ActorId => (CAST.find((a) => a.records.includes(rec)) ?? CAST[0]).id;
-
-/** Generation time of each answer in this run, from the run start. */
-const STAMPS: string[][] = (() => {
-  let s = 9 * 3600 + 13 * 60 + 4;
-  return ROUNDS.map((r) => r.items.map((it) => {
-    s += 5 + Math.round(it.text.length / 9);
-    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
-    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
-  }));
-})();
 
 type Open = { id: ActorId; rec?: RecordId } | null;
 
@@ -52,6 +40,7 @@ export function Demo() {
   const cardRef = useRef<HTMLDivElement>(null);
   const flipTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const [flipNear, setFlipNear] = useState(false);
+  const [showMap, setShowMap] = useState(false);
 
   useEffect(() => {
     const el = flipRef.current;
@@ -130,35 +119,22 @@ export function Demo() {
 
   return (
     <div>
-      {/* the run: what is being tested, on what */}
-      <section className="mx-auto max-w-[1500px] px-4 pt-5 pb-6 md:px-10">
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-10">
-          <div>
-            <p className="font-mono text-[13px] tracking-wide text-ash-700 uppercase">Move under review</p>
-            <h1 className="display mt-1.5 text-[clamp(2.4rem,3.6vw,3.4rem)]">{MOVE.title}</h1>
-            <div className="mt-4 flex flex-wrap gap-2">
-              {(["A", "B", "C"] as const).map((k) => (
-                <span key={k} className="flex items-center gap-2 border border-ink/60 bg-card px-2.5 py-1">
-                  <span className="figure text-xl">{k}</span>
-                  <span className="text-[15px] font-medium">{OPTION_NAME[k]}</span>
-                </span>
-              ))}
-            </div>
-          </div>
-          <dl className="grid grid-cols-4 border-y border-ink/70">
-            {[
-              ["Records", String(SOURCE_FILES), "files from 12 sources"],
-              ["Agents", String(CAST.length), `${CAST.filter((a) => a.side === "inside").length} inside · ${CAST.filter((a) => a.side === "outside").length} outside`],
-              ["Rounds", String(ROUNDS.length), "21 Oct → Mar 2027"],
-              ["Answers", String(ANSWERS), `${ANSWERS - EVIDENCE_MIX.guess} cite a record`],
-            ].map(([k, v, s], i) => (
-              <div key={k} className={`px-3 py-3 ${i > 0 ? "border-l border-line" : ""}`}>
-                <dt className="font-mono text-[12.5px] tracking-wide text-ash-700 uppercase">{k}</dt>
-                <dd className="figure mt-1 text-[2.2rem]">{v}</dd>
-                <dd className="text-[13.5px] leading-tight text-ash-700">{s}</dd>
-              </div>
+      {/* the move under review */}
+      <section className="mx-auto max-w-[1400px] px-10 pt-14 pb-4">
+        <h1 className="display text-[clamp(2.6rem,4vw,3.8rem)]">{MOVE.title}</h1>
+        <div className="mt-5 flex items-center gap-10">
+          <ul className="flex gap-6">
+            {(["A", "B", "C"] as const).map((k) => (
+              <li key={k} className="flex items-baseline gap-2 text-[16px]">
+                <span className="figure text-xl text-ash-500">{k}</span>{OPTION_NAME[k]}
+              </li>
             ))}
-          </dl>
+          </ul>
+          <p className="ml-auto flex gap-6 text-[15px] text-ash-500">
+            <span><span className="font-semibold text-ink">{SOURCE_FILES}</span> records</span>
+            <span><span className="font-semibold text-ink">{CAST.length}</span> people</span>
+            <span><span className="font-semibold text-ink">{ROUNDS.length}</span> rounds</span>
+          </p>
         </div>
       </section>
 
@@ -166,121 +142,95 @@ export function Demo() {
       <Check onRehearse={toStage} onOpen={(rec) => setOpen({ id: ownerOf(rec), rec })} />
 
       {/* Step 2: the rounds, at the reader's pace */}
-      <section ref={stageRef} className="scroll-mt-0 border-t border-ink/80" aria-label="Step 2: rehearse in rounds">
-        <div className={`sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur transition-[transform,opacity] duration-300 ${flipNear ? "pointer-events-none -translate-y-full opacity-0" : ""}`}>
-          <div className="mx-auto flex max-w-[1500px] items-center gap-x-4 px-4 py-2.5 md:px-10">
-            <ol className="flex items-stretch gap-1" aria-label="Rounds">
+      <section ref={stageRef} className="scroll-mt-0 bg-card" aria-label="Step 2: rehearse in rounds">
+        <div className={`sticky top-0 z-30 border-b border-line bg-card/95 backdrop-blur transition-[transform,opacity] duration-300 ${flipNear ? "pointer-events-none -translate-y-full opacity-0" : ""}`}>
+          <div className="mx-auto flex max-w-[1400px] items-center gap-x-5 px-10 py-3">
+            <ol className="flex items-center gap-1" aria-label="Rounds">
               {ROUNDS.map((r, i) => {
                 const on = ri === i;
                 const seen = i <= ri;
                 return (
-                  <li key={r.n} className="flex items-stretch">
+                  <li key={r.n} className="flex items-center">
                     {i === FIRST_REHEARSED && (
-                      <span className="mx-1.5 flex flex-col items-center justify-center" title="Run date: rounds before it are replayed from records, rounds after it are rehearsed">
-                        <span className="font-mono text-[11px] leading-none text-ash-700">27 Nov</span>
-                        <span className="my-0.5 h-5 border-l-2 border-dashed border-ash-500" />
-                        <span className="font-mono text-[11px] leading-none text-ash-700">today</span>
+                      <span className="mx-2 flex items-center gap-1.5 text-[12px] text-ash-500" title="Rounds before today happened. Rounds after are forecast.">
+                        <span className="h-6 border-l-2 border-dashed border-ash-300" />Today
                       </span>
                     )}
                     <button onClick={() => goTo(i)} aria-label={`Round ${r.n}: ${r.title}`} aria-current={on ? "step" : undefined}
-                      className={`flex h-[3.3rem] flex-col justify-center border px-2.5 text-left transition-colors ${on ? (r.key ? "border-break bg-break text-paper" : "border-ink bg-ink text-paper") : seen ? "border-ink/70 bg-card hover:bg-mist" : r.tag === "rehearsed" ? "border-dashed border-ash-300 text-ash-700 hover:border-ink" : "border-line text-ash-700 hover:border-ink"}`}>
-                      <span className="font-mono text-[12px] leading-none whitespace-nowrap opacity-80">{r.n} · {r.tabDate}</span>
-                      <span className="mt-1 text-[15px] leading-none font-semibold whitespace-nowrap">{r.tab}</span>
+                      className={`rounded-full px-3 py-1.5 text-[14.5px] whitespace-nowrap transition-colors ${on ? (r.key ? "bg-break font-semibold text-paper" : "bg-ink font-semibold text-paper") : seen ? "text-ink hover:bg-mist" : "text-ash-500 hover:bg-mist hover:text-ink"}`}>
+                      <span className="mr-1.5 opacity-60">{r.n}</span>{r.tab}
                     </button>
                   </li>
                 );
               })}
             </ol>
-            <p className="flex items-baseline gap-2 border-l border-ink/60 pl-4 text-[15px] whitespace-nowrap text-ash-700" aria-live="polite">
-              Blind spots <span className={`font-mono text-[17px] font-semibold ${found.size ? "text-break" : "text-ash-500"}`}>{found.size}</span>
-            </p>
-            <div className="ml-auto flex items-center gap-2">
-              <button onClick={back} disabled={ri <= 0} className="border border-ink px-3 py-2.5 text-[16px] font-semibold hover:bg-mist disabled:border-line disabled:text-ash-300 disabled:hover:bg-transparent" aria-keyshortcuts="ArrowLeft">←</button>
-              <button onClick={next} className={`min-w-[9.5rem] px-4 py-2.5 text-[16px] font-semibold text-paper hover:bg-ink ${ri === LAST && played.has(ri) ? "bg-break" : "bg-inside"}`} aria-keyshortcuts="ArrowRight">
-                {ri < 0 ? "Start round 1 →" : !played.has(ri) ? "Show it all" : ri < LAST ? "Next round →" : "See the ranking ↓"}
+            <div className="ml-auto flex items-center gap-4">
+              <p className="text-[15px] whitespace-nowrap text-ash-500" aria-live="polite">
+                Risks <span className={`figure ml-1 text-[19px] ${found.size ? "text-break" : "text-ash-300"}`}>{found.size}</span>
+              </p>
+              <button onClick={back} disabled={ri <= 0} aria-label="Previous round" className="px-2 py-2 text-[18px] text-ink hover:text-inside disabled:text-ash-300" aria-keyshortcuts="ArrowLeft">←</button>
+              <button onClick={next} className={`min-w-[8.5rem] px-4 py-2 text-[15px] font-semibold text-paper hover:bg-ink ${ri === LAST && played.has(ri) ? "bg-break" : "bg-inside"}`} aria-keyshortcuts="ArrowRight">
+                {ri < 0 ? "Start →" : !played.has(ri) ? "Show all" : ri < LAST ? "Next round →" : "Ranking ↓"}
               </button>
-              <button onClick={skip} className="pl-1 text-[15px] whitespace-nowrap underline underline-offset-2">Skip</button>
-              {ri >= 0 && <button onClick={reset} className="pl-1 text-[15px] text-ash-700 underline underline-offset-2">Restart</button>}
+              <button onClick={skip} className="text-[14px] text-ash-500 hover:text-ink">Skip</button>
+              {ri >= 0 && <button onClick={reset} className="text-[14px] text-ash-500 hover:text-ink">Restart</button>}
             </div>
           </div>
         </div>
 
-        <div className="mx-auto max-w-[1500px] px-4 py-6 md:px-10">
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,370px)_minmax(0,1fr)] lg:gap-12">
+        <div className="mx-auto max-w-[1400px] px-10 pt-10 pb-12">
+          <StepHead n={2} title="Rehearse in rounds" />
+          <div className="mt-8 grid grid-cols-[330px_minmax(0,1fr)] gap-16">
             <aside>
               <Roster now={now} earlier={earlier} active={round && !played.has(ri) ? progress.active : null} onOpen={(id) => setOpen({ id })} />
-              <div className="mt-5 border-t-2 border-ink pt-2">
-                <p className="text-lg font-semibold">Blind spots</p>
-                {found.size === 0 && <p className="mt-1 text-[15px] text-ash-500">None yet.</p>}
-                <ul className="mt-1.5 flex flex-col gap-1.5">
-                  {ALL_BREAKS.filter((id) => found.has(id)).map((id) => (
-                    <li key={id} className={`log-in grid grid-cols-[2rem_1fr] text-[15px] leading-snug ${id === "B5" ? "font-semibold text-break" : "text-ink"}`}>
-                      <span className="font-mono text-[13px] text-break">{id}</span>
-                      <span>{BREAK_TEXT[id]}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
             </aside>
-
             <div ref={cardRef} className="min-w-0 scroll-mt-28">
               {!round ? (
                 <Intro onStart={next} onOpen={(id) => setOpen({ id })} />
               ) : (
-                <RoundCard key={round.n} round={round} ri={ri} last={ri === LAST} onRanking={playFlip} instant={played.has(ri)} onDone={() => markPlayed(ri)}
+                <RoundCard key={round.n} round={round} last={ri === LAST} onRanking={playFlip} instant={played.has(ri)} onDone={() => markPlayed(ri)}
                   onProgress={onProgress} onOpen={openRec} />
               )}
             </div>
           </div>
-        </div>
 
-        <div className="mx-auto max-w-[1500px] px-4 pb-10 md:px-10">
-          <div className="flex items-baseline justify-between border-b-2 border-ink pb-2">
-            <p className="text-lg font-semibold">Run map · who reacted, and what set them off</p>
-            <p className="flex items-center gap-4 font-mono text-[13px] text-ash-700">
-              <span className="flex items-center gap-1.5"><span className="h-px w-5 bg-ash-500" />within a round</span>
-              <span className="flex items-center gap-1.5"><span className="h-0.5 w-5 bg-break/60" />from an earlier round</span>
-              <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full border-[1.5px] border-ash-500" />in a chain only</span>
-            </p>
+          <div className="mt-12">
+            <button onClick={() => setShowMap((v) => !v)} aria-expanded={showMap} className="text-[15px] text-ash-700 hover:text-ink">
+              {showMap ? "Hide timeline ▴" : "Who reacted, round by round ▾"}
+            </button>
+            {showMap && (
+              <div className="log-in mt-3">
+                <RunMap shown={new Set(ROUNDS.map((_, i) => i).filter((i) => i < ri || played.has(i)))} current={ri} onRound={(i) => { setRi(i); toStage(); }} />
+                <p className="mt-1 flex gap-6 text-[13px] text-ash-500">
+                  <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-ink" />reacted</span>
+                  <span className="flex items-center gap-1.5"><span className="h-0.5 w-5 bg-break/60" />set off by</span>
+                </p>
+              </div>
+            )}
           </div>
-          <div className="mt-2"><RunMap shown={new Set(ROUNDS.map((_, i) => i).filter((i) => i < ri || played.has(i)))} current={ri} onRound={(i) => { setRi(i); toStage(); }} /></div>
         </div>
       </section>
 
       {/* The ranking flip */}
-      <section ref={flipRef} id="flip" className="scroll-mt-0 border-t-2 border-ink bg-card" aria-label="The ranking">
-        <div className="mx-auto max-w-[1500px] px-4 py-10 md:px-10">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <div>
-              <p className="font-mono text-[13px] tracking-wide text-ash-700 uppercase">Ranking · after {ROUNDS.length} rounds</p>
-              <h2 className="display mt-3 text-[clamp(2.4rem,4vw,3.8rem)]">
-                {flipStage === 0 ? "How the options rank" : flipStage === 1 ? <>A drops to last. <span className="text-break">Its team is paid to grow the US.</span></> : <>One pay change. <span className="text-settle">A is first again.</span></>}
-              </h2>
-              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] text-ash-700">
-                <span>Rests on</span>
-                <FileChip id="comp" onOpen={(rec) => setOpen({ id: "sdir", rec })} />
-                <FileChip id="ltip" onOpen={(rec) => setOpen({ id: "ceo", rec })} />
-                <a href="#check" className="underline underline-offset-2">Conflict in step 1: {CHECKS[0].title.toLowerCase()}</a>
-              </div>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              {flip < 2 ? (
-                <button onClick={() => { setInstant(false); setFlip(2); setFacts(4); setFlipPlayed(true); }} disabled={flip === 0}
-                  className="bg-settle px-5 py-3 text-[17px] font-semibold text-paper hover:bg-ink disabled:opacity-40">
-                  Try one change: a pay change in December
-                </button>
-              ) : (
-                <button onClick={() => { setInstant(false); setFlip(1); setFacts(4); }} className="border border-ink px-5 py-3 text-[17px] font-semibold hover:bg-paper">Undo the change</button>
-              )}
-            </div>
+      <section ref={flipRef} id="flip" className="scroll-mt-0" aria-label="The ranking">
+        <div className="mx-auto max-w-[1400px] px-10 py-14">
+          <div className="flex items-center justify-between">
+            <p className="text-[15px] text-ash-500">Ranking after {ROUNDS.length} rounds</p>
+            {flip < 2 ? (
+              <button onClick={() => { setInstant(false); setFlip(2); setFacts(4); setFlipPlayed(true); }} disabled={flip === 0}
+                className="bg-settle px-5 py-2.5 text-[16px] font-semibold text-paper hover:bg-ink disabled:opacity-30">
+                Try the fix: change pay in December
+              </button>
+            ) : (
+              <button onClick={() => { setInstant(false); setFlip(1); setFacts(4); }} className="border border-ink px-5 py-2.5 text-[16px] font-semibold hover:bg-mist">Undo</button>
+            )}
           </div>
-          <div className="mt-8">
-            <RankingFlip fromCheck instant={instant} stage={flipStage} onStage={(s) => { setInstant(false); setFlip(s); setFacts(4); setFlipPlayed(true); }} factsShown={flip === 1 ? facts : 4} />
+          <div className="mt-4">
+            <Ranking stage={flipStage} instant={instant} factsShown={flip === 1 ? facts : 4}
+              onStage={(s) => { setInstant(false); setFlip(s); setFacts(4); setFlipPlayed(true); }}
+              onOpen={(rec) => setOpen({ id: rec === "ltip" ? "ceo" : "sdir", rec })} />
           </div>
-          <div className="mt-8 grid gap-6 border-t border-ink pt-5 md:grid-cols-[auto_1fr] md:items-baseline md:gap-10">
-            <p className="font-mono text-[13px] tracking-wide text-ash-700 uppercase">Last date to act</p>
-            <p className="text-xl"><span className="font-semibold">{THE_RULE.last}.</span> <span className="text-ash-700">{THE_RULE.window}</span></p>
-          </div>
+          <p className="mt-10 text-[16px] text-ash-700">Act by <span className="font-semibold text-ink">the December pay review</span>. Next chance: Dec 2027.</p>
         </div>
       </section>
 
@@ -289,80 +239,65 @@ export function Demo() {
   );
 }
 
-/** Before round 1: the cast is ready. One agent's profile shown as a sample, so the learning is visible from the start. */
+/** Before round 1: four people, each with the records they were learned from. */
 function Intro({ onStart, onOpen }: { onStart: () => void; onOpen: (id: ActorId) => void }) {
-  const sample: ActorId[] = ["kest", "brindle", "sellers", "quiet"];
+  const sample: ActorId[] = ["kest", "upb", "sellers", "quiet"];
   return (
     <div>
-      <div className="flex items-baseline justify-between border-b-2 border-ink pb-2">
-        <p className="text-lg font-semibold">Step 2 · Rehearse in rounds</p>
-        <p className="font-mono text-[13px] text-ash-500">{ROUNDS.length} rounds · {ROUNDS.filter((r) => r.tag === "records").length} replayed from records, {ROUNDS.filter((r) => r.tag === "rehearsed").length} rehearsed</p>
-      </div>
-      <p className="mt-4 max-w-[60ch] text-[17px] text-ash-700">Each agent was built from its own records. Four of them:</p>
-      <ul className="mt-3 grid gap-3 md:grid-cols-2">
+      <p className="text-[1.6rem] leading-tight font-semibold">Each person is learned from their records.</p>
+      <ul className="mt-6 grid grid-cols-2 gap-x-10 gap-y-8">
         {sample.map((id) => {
           const a = actor(id);
           const l = a.learned.find((x) => x.kind === "guess") ?? a.learned[0];
           return (
             <li key={id}>
-              <button type="button" onClick={() => onOpen(id)} className="flex h-full w-full flex-col border border-ink/50 bg-card p-4 text-left hover:border-ink hover:bg-paper">
-                <span className={`font-mono text-[12.5px] tracking-wide uppercase ${a.side === "inside" ? "text-inside" : "text-ash-700"}`}>{a.side === "inside" ? "Inside" : "Outside"} · {a.kind}</span>
-                <span className={`mt-0.5 text-[1.2rem] font-semibold ${a.side === "inside" ? "text-inside" : ""}`}>{a.name}</span>
-                <span className="mt-2 flex flex-col gap-0.5">
-                  {a.records.slice(0, 3).map((r) => <FileChip key={r} id={r} />)}
+              <button type="button" onClick={() => onOpen(id)} className="group flex w-full flex-col text-left">
+                <span className="flex flex-wrap gap-1.5">{a.records.slice(0, 3).map((r) => <FileChip key={r} id={r} />)}</span>
+                <span className="mt-2 flex items-center gap-2 text-ash-300" aria-hidden>
+                  <svg viewBox="0 0 12 22" className="h-5 w-3"><path d="M6 0v19M1 14l5 6 5-6" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
                 </span>
-                <span className="mt-auto pt-3"><Cite ev={{ kind: l.kind, text: l.text }} owner={a.owner} /></span>
+                <span className="mt-1 text-[1.2rem] font-semibold group-hover:text-inside">{nm(id)}</span>
+                <span className={`mt-0.5 text-[16px] leading-snug ${l.kind === "guess" ? "text-[#865800]" : "text-ash-700"}`}>
+                  {l.kind === "guess" ? "No record yet: answers are a guess." : l.text}
+                </span>
               </button>
             </li>
           );
         })}
       </ul>
-      <div className="mt-5 flex items-center gap-5">
-        <button onClick={onStart} className="bg-inside px-5 py-3 text-[17px] font-semibold text-paper hover:bg-ink">Start round 1 →</button>
-        <p className="text-[15px] text-ash-700">Click any agent in the cast to see its records.</p>
-      </div>
+      <button onClick={onStart} className="mt-10 bg-inside px-5 py-3 text-[16px] font-semibold text-paper hover:bg-ink">Start round 1 →</button>
     </div>
   );
 }
 
-function ReactionItem({ r, st, stamp, onOpen }: { r: Reaction; st: SegState; stamp: string; onOpen: (id: ActorId) => (rec: RecordId) => void }) {
+function ReactionItem({ r, st, onOpen }: { r: Reaction; st: SegState; onOpen: (id: ActorId) => (rec: RecordId) => void }) {
   const a = actor(r.who);
   if (st.phase === "hidden") return null;
   if (st.phase === "status") {
-    return <li className="py-1"><Working text={r.rec ? `${a.name} · reading ${RECORDS[r.rec].file}` : `${a.name} · searching ${a.records.length} records · no match`} /></li>;
+    return <li className="py-2"><Working text={r.rec ? `${nm(r.who)} · reading ${recName(r.rec)}` : `${nm(r.who)} · no record found`} /></li>;
   }
-  const inside = a.side === "inside";
   return (
-    <li className="grid grid-cols-[14px_minmax(0,1fr)] gap-x-3 border-t border-line pt-3">
-      <span aria-hidden className={`mt-[7px] h-3 w-3 ${a.event ? "" : "rounded-full"}`} style={{ background: reactionColor(r) }} />
+    <li className="grid grid-cols-[12px_11rem_minmax(0,1fr)] items-baseline gap-x-4 py-3">
+      <span aria-hidden className={`h-2.5 w-2.5 translate-y-[-1px] ${a.event ? "" : "rounded-full"}`} style={{ background: reactionColor(r) }} />
+      <span className={`text-[15px] font-semibold ${a.side === "inside" ? "text-inside" : "text-ink"}`}>{a.event ? "Event" : nm(r.who)}</span>
       <div>
-        <p className="flex items-baseline gap-2">
-          <span className={`text-[17px] font-bold ${inside ? "text-inside" : "text-ink"}`}>{a.name}</span>
-          <span className="text-[14px] text-ash-500">{a.event ? "Event" : a.kind}{r.date ? ` · ${r.date}` : ""}</span>
-          {r.from && <span className="border border-line px-1.5 font-mono text-[12px] text-ash-700">← round {r.from}</span>}
-          <span className="ml-auto font-mono text-[12px] text-ash-300">{stamp}</span>
-        </p>
-        <p className="mt-0.5 text-[18px] leading-snug"><Streamed text={r.text} s={st} /></p>
-        {r.ev && st.phase === "done" && <div className="log-in"><Cite ev={r.ev} rec={r.rec} also={r.also} q={r.q} onOpen={onOpen(r.who)} owner={a.owner} /></div>}
+        <p className="text-[18px] leading-snug"><Streamed text={r.text} s={st} /></p>
+        {st.phase === "done" && <div className="log-in mt-1.5"><Source ev={r.ev} rec={r.rec} also={r.also} onOpen={onOpen(r.who)} /></div>}
       </div>
     </li>
   );
 }
 
-/** One round, generated as you watch: each agent reads its record, then writes its answer at reading speed. Then the chain, then the blind spot. */
-function RoundCard({ round, ri, last, onRanking, instant, onDone, onProgress, onOpen }: {
-  round: Round; ri: number; last: boolean; onRanking: () => void; instant: boolean; onDone: () => void;
+/** One round, generated as you watch: each person reads their record, then answers. Then the risk it reveals. */
+function RoundCard({ round, last, onRanking, instant, onDone, onProgress, onOpen }: {
+  round: Round; last: boolean; onRanking: () => void; instant: boolean; onDone: () => void;
   onProgress: (active: ActorId | null, shown: ActorId[]) => void;
   onOpen: (id: ActorId) => (rec: RecordId) => void;
 }) {
   const items = round.items;
-  const CHAIN_LEN = 30;
-  const { states } = useScript([...items.map((r) => r.text.length), CHAIN_LEN, ...round.breaks.map((b) => b.text.length)], { instant, onDone });
-  const chainSt = states[items.length];
-  const brkSt = states.slice(items.length + 1);
-  const resRef = useRef<HTMLDivElement>(null);
+  const { states } = useScript([...items.map((r) => r.text.length), ...round.breaks.map((b) => b.text.length)], { instant, onDone });
+  const brkSt = states.slice(items.length);
 
-  // tell the cast who is writing, and who has answered
   const activeIdx = items.findIndex((_, i) => states[i].phase === "status" || states[i].phase === "streaming");
   const active = activeIdx >= 0 ? items[activeIdx].who : null;
   const shown = items.filter((_, i) => states[i].phase === "streaming" || states[i].phase === "done").map((r) => r.who);
@@ -370,53 +305,40 @@ function RoundCard({ round, ri, last, onRanking, instant, onDone, onProgress, on
   useEffect(() => { onProgress(active, shown); }, [sig]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className={`border-b-2 pb-3 ${round.key ? "border-break" : "border-ink"}`}>
-        <p className="flex items-center gap-3 font-mono text-[13.5px] tracking-wide text-ash-700 uppercase">
-          <span>Round {round.n} of {ROUNDS.length} · {round.date}</span>
-          <span className={`border px-1.5 py-px text-[12px] ${round.tag === "records" ? "border-ink text-ink" : "border-dashed border-inside text-inside"}`}>
-            {round.tag === "records" ? "Replayed from records" : "Rehearsed"}
-          </span>
-        </p>
-        <p className={`display mt-2 text-[clamp(2.1rem,3vw,2.9rem)] ${round.key ? "text-break" : ""}`}>{round.title}</p>
-      </div>
+    <div>
+      <p className="flex items-center gap-3 text-[14px] text-ash-500">
+        <span>Round {round.n} · {round.date}</span>
+        <span className={`rounded-full px-2 py-px text-[12.5px] ${round.tag === "records" ? "bg-mist text-ash-700" : "border border-dashed border-inside text-inside"}`}>
+          {round.tag === "records" ? "Happened" : "Forecast"}
+        </span>
+      </p>
+      <p className={`display mt-2 text-[clamp(2rem,2.8vw,2.7rem)] ${round.key ? "text-break" : ""}`}>{round.title}</p>
 
-      <ul className="flex flex-col gap-3">
-        {items.map((r, i) => <ReactionItem key={r.who + r.text} r={r} st={states[i]} stamp={STAMPS[ri][i]} onOpen={onOpen} />)}
+      <ul className="mt-5 flex flex-col divide-y divide-line/70">
+        {items.map((r, i) => <ReactionItem key={r.who + r.text} r={r} st={states[i]} onOpen={onOpen} />)}
       </ul>
 
-      {chainSt.phase === "status" && <Working text="Linking reactions across the cast" />}
-      {(chainSt.phase === "streaming" || chainSt.phase === "done") && (
-        <div className="log-in mt-2 border-t-2 border-ink/80 pt-3">
-          <p className="mb-2 font-mono text-[13px] tracking-wide text-ash-700 uppercase">What led to what</p>
-          <div className="flex flex-col gap-2.5">{round.chains.map((c, i) => <Chain key={i} steps={c} />)}</div>
-        </div>
-      )}
-
       {brkSt.some((s) => s.phase !== "hidden") && (
-        <div ref={resRef} className={`mt-2 border p-4 ${round.key ? "border-2 border-break bg-break-soft" : "border-break/60"}`}>
-          <p className="font-mono text-[13px] tracking-wide text-break uppercase">Blind spot{round.breaks.length > 1 ? "s" : ""} found</p>
+        <div className={`mt-6 border-l-4 border-break py-1 pl-5 ${round.key ? "bg-break-soft py-4" : ""}`}>
           {round.breaks.map((b, i) => {
             const s = brkSt[i];
             if (s.phase === "hidden") return null;
-            if (s.phase === "status") return <div key={b.id} className="mt-2"><Working text="Comparing with step 1" /></div>;
+            if (s.phase === "status") return <div key={b.id} className="py-1"><Working text="Checking for risks" /></div>;
             return (
-              <div key={b.id} className="mt-1.5">
-                <p className={`font-semibold text-break ${round.key ? "display text-[clamp(1.8rem,2.6vw,2.4rem)]" : "text-[19px] leading-snug"}`}>
-                  <span className="mr-2 font-mono text-[14px] font-normal">{b.id}</span><Streamed text={b.text} s={s} />
-                </p>
+              <div key={b.id} className="flex items-baseline gap-3 py-1">
+                <span className="shrink-0 text-[13px] font-semibold text-break">Risk</span>
+                <p className={`font-semibold text-break ${round.key ? "text-[1.6rem] leading-tight" : "text-[19px] leading-snug"}`}><Streamed text={b.text} s={s} /></p>
                 {s.phase === "done" && (
-                  <p className={`log-in mt-1 text-[15px] ${round.key ? "font-semibold text-ink" : "text-ash-700"}`}>
-                    {CHECK_BY_BREAK[b.id] ? (round.key ? "The cost of the pay plan conflict from step 1." : `Flagged in step 1: ${CHECK_BY_BREAK[b.id].label.toLowerCase()}.`) : "Not visible in step 1. Found only by rehearsing."}
-                  </p>
+                  <span className={`log-in ml-auto shrink-0 rounded-full px-2 py-px text-[12.5px] ${CHECK_BY_BREAK[b.id] ? "bg-mist text-ash-700" : "bg-break text-paper"}`}>
+                    {CHECK_BY_BREAK[b.id] ? "Flagged in step 1" : "New"}
+                  </span>
                 )}
               </div>
             );
           })}
-          {last && brkSt.every((s) => s.phase === "done") && <button onClick={onRanking} className="log-in mt-4 bg-break px-5 py-3 text-[17px] font-semibold text-paper hover:bg-ink">See what it does to the ranking ↓</button>}
+          {last && brkSt.every((s) => s.phase === "done") && <button onClick={onRanking} className="log-in mt-3 bg-break px-5 py-2.5 text-[16px] font-semibold text-paper hover:bg-ink">See the ranking ↓</button>}
         </div>
       )}
     </div>
   );
 }
-

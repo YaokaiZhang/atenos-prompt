@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 
 /**
  * A replay of a generated run. Each segment first shows what the agent is doing
- * ("Brindlemoor · reading Brindlemoor_thread_2024-03.eml"), then its text streams in at reading speed.
+ * ("Brindlemoor · reading 2024 email"), then its text streams in at reading speed.
  * `instant` shows everything finished, with no streaming.
  */
 
@@ -19,7 +19,9 @@ export function useScript(lengths: number[], { instant = false, run = true, onDo
   cb.current = onDone;
   const key = lengths.join(",");
   const total = lengths.reduce((n, l) => n + STATUS_MS + (l / CPS) * 1000, 0);
-  const reduced = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // read after mount, so the server and first client render agree
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => { setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches); }, []);
   const finished = instant || reduced;
 
   useEffect(() => {
@@ -54,7 +56,7 @@ export function useScript(lengths: number[], { instant = false, run = true, onDo
   return { states, complete: finished || t >= total };
 }
 
-/** The agent at work: a small spinner and a plain status line, naming the file it reads. */
+/** Work in progress: a small spinner and a plain status line. */
 export function Working({ text, wrap = false }: { text: string; wrap?: boolean }) {
   return (
     <p className="flex items-start gap-2.5 font-mono text-[14px] text-ash-700" role="status">
