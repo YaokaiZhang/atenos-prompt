@@ -37,7 +37,7 @@ export default function Home() {
         <HeroRipple className="-mx-2 aspect-square w-[calc(100%+1rem)] max-w-[720px] sm:mx-auto sm:w-full lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center" />
         <div className="relative z-10 lg:row-start-2 lg:self-start">
           <p className="max-w-[34ch] text-xl leading-snug text-ash-700 animate-rise [animation-delay:480ms] md:text-2xl">
-            AI agents play your customers, distributors, rivals and <span className="font-semibold text-inside">your own company</span>, each learned from your records. See how they respond to a strategic move, round by round, before you commit.
+            AI agents play your customers, distributors, rivals and your own company, each <span className="font-semibold text-inside">learned from your records</span>. See how they respond to a strategic move, round by round, before you commit.
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-4 animate-rise [animation-delay:620ms]">
             <Link href="/demo" className="bg-ink px-6 py-4 text-lg font-semibold text-paper transition-colors hover:bg-inside">Play the Vireon case →</Link>
