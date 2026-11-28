@@ -35,16 +35,20 @@ export function FixCheck() {
   return (
     <section ref={ref} id="fixes" className="scroll-mt-4 border-t-2 border-ink" aria-label="Fix check">
       <div className="mx-auto max-w-[1500px] px-4 py-14 md:px-10">
-        <p className="label text-ash-700">Fix check · settle or spiral</p>
-        <h2 className="display mt-3 text-[clamp(2.8rem,5vw,4.8rem)]">Every fix is played back as a move</h2>
+        <p className="label text-ash-700">Not options: fixes for the blind spots · settle or spiral</p>
+        <h2 className="display mt-3 text-[clamp(2.8rem,5vw,4.8rem)]">Four fixes to test</h2>
+        <p className="mt-3 max-w-[48ch] text-xl text-ash-700">Each fix is played back as a new move, to see whether it holds or sets off something bigger.</p>
         <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
           <ul className="flex flex-col gap-3">
             {FIXES.map((f, i) => (
               <li key={f.id}>
                 <button onClick={() => { setSel(i); setRun((n) => n + 1); }}
-                  className={`w-full border-2 px-5 py-4 text-left transition-colors ${sel === i ? "border-ink bg-ink text-paper" : "border-ink bg-card hover:bg-mist"}`}>
+                  className={`flex w-full items-start gap-4 border-2 border-dashed px-5 py-4 text-left transition-colors ${sel === i ? "border-inside bg-inside-soft" : "border-ash-500 bg-paper hover:bg-mist"}`}>
+                  <span className={`mt-0.5 shrink-0 px-2 py-1 text-base font-bold ${sel === i ? "bg-inside text-paper" : "bg-mist text-ink"}`}>Fix {i + 1}</span>
+                  <span className="min-w-0">
                   <span className="block text-xl leading-snug font-semibold">{f.title}</span>
-                  <span className={`mt-1 block text-lg font-semibold ${sel === i ? "text-paper/80" : VERDICT_TONE[f.verdict]}`}>{f.verdictText}</span>
+                  <span className={`mt-1 block text-lg font-semibold ${VERDICT_TONE[f.verdict]}`}>{f.verdictText}</span>
+                  </span>
                 </button>
               </li>
             ))}
@@ -66,7 +70,7 @@ export function Options() {
     <section id="options" ref={ref} className="scroll-mt-4 border-t-2 border-ink">
       <div className="mx-auto max-w-[1500px] px-4 py-14 md:px-10">
         <p className="label text-ash-700">What the team leaves with</p>
-        <h2 className="display mt-3 text-[clamp(2.8rem,5vw,4.8rem)]">The options, compared</h2>
+        <h2 className="display mt-3 text-[clamp(2.8rem,5vw,4.8rem)]">The three strategic options, compared</h2>
         <div className="mt-10"><OptionsTable p={p} /></div>
       </div>
     </section>

@@ -82,7 +82,7 @@ export function Ring({
           <g key={a.id}>
             <circle cx={p.x} cy={p.y} r={isActive ? 24 : 19} fill={fill} stroke={r ? reactionColor(r) : "var(--color-inside)"} strokeWidth={2.5}
               strokeDasharray={here || r ? undefined : "4 4"} style={{ transition: "fill 400ms, r 300ms" }} />
-            <text x={p.x} y={p.y + (p.y > C ? 50 : -32)} textAnchor="middle" fontSize={23} fontWeight={650} fill={here || r ? "var(--color-inside)" : "var(--color-ash-500)"} style={{ fontStretch: "75%" }}>{a.short}</text>
+            <text x={p.x} y={p.y + (p.y > C ? 50 : -32)} textAnchor="middle" fontSize={25} fontWeight={650} fill={here || r ? "var(--color-inside)" : "var(--color-ash-500)"} style={{ fontStretch: "75%" }}>{a.short}</text>
           </g>
         );
       })}
@@ -95,7 +95,7 @@ export function Ring({
         return (
           <g key={a.id}>
             <rect x={p.x - s / 2} y={p.y - s / 2} width={s} height={s} fill={r ? reactionColor(r) : "var(--color-card)"} stroke={r ? reactionColor(r) : "var(--color-ink)"} strokeWidth={2.5} style={{ transition: "fill 400ms" }} />
-            <text x={p.x} y={p.y + (p.y > C ? 40 : -24)} textAnchor="middle" fontSize={23} fontWeight={560} fill="var(--color-ink)" style={{ fontStretch: "78%" }}>{a.short}</text>
+            <text x={p.x} y={p.y + (p.y > C ? 40 : -24)} textAnchor="middle" fontSize={25} fontWeight={600} fill="var(--color-ink)" style={{ fontStretch: "78%" }}>{a.short}</text>
           </g>
         );
       })}

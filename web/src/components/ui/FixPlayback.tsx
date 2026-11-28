@@ -42,7 +42,7 @@ function Timeline({ shown }: { shown: number }) {
 export function FixPlayback({ fix, shown, verdict }: { fix: Fix; shown: number; verdict: boolean }) {
   return (
     <div>
-      <p className="label text-ash-700">The fix, played as a new move</p>
+      <p className="label text-inside">Fix to test · played as a new move</p>
       <p className="display mt-2 text-[clamp(2.2rem,3.4vw,3.2rem)]">{fix.title}</p>
       {fix.timeline && shown > 0 && <div className="log-in mt-6"><Timeline shown={shown} /></div>}
       <ol className="mt-6 flex flex-col gap-3">

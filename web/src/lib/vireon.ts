@@ -86,12 +86,12 @@ export const ROUNDS: Round[] = [
   },
   {
     n: 2, title: "Four customers ask", date: "22 Oct", flow: "outside → inside", order: "out-in",
-    outside: [{ who: "asking", text: "Ask for price protection on €2.251M of the €6.2M open US orders.", tone: "ask", date: "22 Oct", ev: { kind: "measured", text: "open orders" } }],
+    outside: [{ who: "asking", text: "Ask for price protection on €2.3M of the €6.2M open US orders.", tone: "ask", date: "22 Oct", ev: { kind: "measured", text: "open orders" } }],
     inside: [
       { who: "sdir", text: "The asks sit in sales. A follow-up is 29 days overdue.", carry: "late" },
       { who: "cco", text: "No answer means no protection.", carry: "not-at-all" },
     ],
-    breaks: [{ id: "B2", text: "€2.251M of customer asks, unanswered" }],
+    breaks: [{ id: "B2", text: "€2.3M of customer asks, unanswered" }],
   },
   {
     n: 3, title: "The plant", date: "November", flow: "inside", order: "in-out",
@@ -105,7 +105,7 @@ export const ROUNDS: Round[] = [
   {
     n: 4, title: "Renewals", date: "4 and 20 Dec", flow: "inside → outside", order: "in-out",
     inside: [
-      { who: "evp", text: "Renews Brindlemoor (€108k) and Rushholt (€183k) at full list price.", carry: "opposite", ev: { kind: "rule", text: "renew at list price" } },
+      { who: "evp", text: "Renews two service contracts, Brindlemoor and Rushholt, at full list price.", carry: "opposite", ev: { kind: "rule", text: "renew at list price" } },
     ],
     outside: [
       { who: "brindle", text: "Gets a double “no”: silence on protection, then a full-price renewal.", tone: "angry", date: "4 Dec" },
@@ -158,13 +158,13 @@ export const RANK_STAGES: RankStage[] = [
 export const PAY_FACTS = [
   { k: "US only", t: "Higher commission is paid only in North America" },
   { k: "6 months", t: "with no commission for new Southeast Asia hires" },
-  { k: "25%", t: "Americas share of revenue needed for executive shares to vest. Today: 14.4%" },
+  { k: "25%", t: "Americas share of revenue needed for executive shares to vest. Today: about 14%" },
   { k: "60%", t: "of the plan author's bonus is on US growth" },
 ];
 
 export const THE_RULE = {
   text: "Pay change signed at the December review",
-  detail: "Higher commission counts Southeast Asia too. The share target counts the Americas plus Southeast Asia: 20.5% today.",
+  detail: "Higher commission counts Southeast Asia too. The share target counts the Americas plus Southeast Asia: about 20% today.",
   last: "December pay review",
   window: "The only window to change pay until December 2027.",
 };
@@ -197,8 +197,8 @@ export const FIXES: Fix[] = [
   {
     id: "protect", title: "Price-protect the two customers who renew in December",
     steps: [
-      { text: "Costs €0–114.9k.", tone: "ink" },
-      { text: "The seven others (€3.949M) buy through the same distributor and can see the deal.", tone: "maybe" },
+      { text: "Costs up to €115k.", tone: "ink" },
+      { text: "The seven others (about €4M of orders) buy through the same distributor and can see the deal.", tone: "maybe" },
       { text: "If they copy, exposure reaches €620k.", tone: "break" },
       { text: "Whether they copy is a guess, so it becomes a question for the distributor.", tone: "maybe", ev: { kind: "guess", text: "ask the distributor by 4 Dec" } },
     ],
@@ -217,7 +217,7 @@ export const FIXES: Fix[] = [
     steps: [
       { text: "Pay now points at Southeast Asia too.", tone: "settle" },
       { text: "A new chain opens: the distributor pushes US sales less hard.", tone: "maybe" },
-      { text: "Its rebates totalled only €32,068 in two years.", tone: "ink", ev: { kind: "measured", text: "rebates, 2 years" } },
+      { text: "Its rebates came to only about €32k in two years.", tone: "ink", ev: { kind: "measured", text: "rebates, 2 years" } },
     ],
     verdict: "conditional", verdictText: "Settles if the distributor agrees",
   },
@@ -240,6 +240,6 @@ export const OPTIONS_TABLE: {
 
 export const SIGNALS = [
   { name: "Weekly US hours at the plant", value: "368 h", note: "The real figure. The dashboard still says 410." },
-  { name: "The distributor's other customers", value: "7", note: "€3.949M of orders that could copy any deal." },
+  { name: "The distributor's other customers", value: "7", note: "About €4M of orders that could copy any deal." },
   { name: "December pay review agenda", value: "Dec", note: "The only window to change pay until December 2027." },
 ];

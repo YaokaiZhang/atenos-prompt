@@ -126,3 +126,9 @@ body {
   .label.text-ash-500 { color: var(--color-ash-700); }
   .label.text-maybe { color: #865800; }
 }
+
+/* Hero rings drift slowly, so the diagram never sits still. */
+.spin-slow, .spin-slow-rev { transform-box: view-box; transform-origin: 400px 400px; }
+.spin-slow { animation: spin 60s linear infinite; }
+.spin-slow-rev { animation: spin 40s linear infinite reverse; }
+@keyframes spin { to { transform: rotate(360deg); } }

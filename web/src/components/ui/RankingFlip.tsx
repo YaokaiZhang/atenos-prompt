@@ -9,7 +9,7 @@ import { OPTION_NAME, PAY_FACTS, RANK_STAGES, THE_RULE, type OptionKey } from "@
  */
 
 const ROW = 116;
-const TONE = { break: "text-break", settle: "text-settle", maybe: "text-maybe", ash: "text-ash-700" } as const;
+const TONE = { break: "text-break", settle: "text-settle", maybe: "text-[#865800]", ash: "text-ash-700" } as const;
 
 export function RankingFlip({ stage, onStage, factsShown = 4, ruleShown = true }: { stage: 0 | 1 | 2; onStage?: (s: 0 | 1 | 2) => void; factsShown?: number; ruleShown?: boolean }) {
   const st = RANK_STAGES[stage];
@@ -18,6 +18,7 @@ export function RankingFlip({ stage, onStage, factsShown = 4, ruleShown = true }
   const last = useRef(stage);
   const [moving, setMoving] = useState<Set<OptionKey>>(new Set());
   const [rising, setRising] = useState<Set<OptionKey>>(new Set());
+  const busy = moving.size > 0 || rising.size > 0;
   useEffect(() => {
     if (last.current === stage) return;
     const from = RANK_STAGES[last.current], to = RANK_STAGES[stage];
@@ -40,10 +41,10 @@ export function RankingFlip({ stage, onStage, factsShown = 4, ruleShown = true }
               <li key={s.key}>
                 <Tag
                   {...(onStage ? { type: "button", onClick: () => onStage(i as 0 | 1 | 2) } : {})}
-                  className={`block w-full pb-3 text-left transition-colors ${on ? "text-ink" : "text-ash-300"} ${onStage ? "hover:text-ink" : ""}`}
+                  className={`block w-full pb-3 text-left transition-colors ${on ? "text-ink" : "text-ash-500"} ${onStage ? "hover:text-ink" : ""}`}
                 >
                   <span className="figure mr-2 text-2xl">{i + 1}</span>
-                  <span className="text-lg font-semibold">{s.label}</span>
+                  <span className="text-xl font-semibold">{s.label}</span>
                   <span className={`mt-3 block h-1 transition-colors duration-500 ${on ? (i === 1 ? "bg-break" : i === 2 ? "bg-settle" : "bg-ink") : "bg-transparent"}`} />
                 </Tag>
               </li>
@@ -68,13 +69,20 @@ export function RankingFlip({ stage, onStage, factsShown = 4, ruleShown = true }
             return (
               <div
                 key={k}
-                className={`absolute right-0 left-20 flex items-center gap-5 border-2 bg-card px-5 transition-[top,border-color,box-shadow,transform,opacity] duration-[1100ms] ease-[cubic-bezier(0.65,0,0.35,1)] ${moving.has(k) ? "z-0 translate-x-[28%] scale-[0.95] opacity-35" : rising.has(k) ? "z-30 -translate-x-3" : "z-10"} ${first ? (stage === 1 ? "border-maybe" : stage === 2 ? "border-settle" : "border-ink") : tone === "break" ? "border-break" : "border-line"}`}
-                style={{ top: rank * ROW, height: ROW - 12, boxShadow: first ? "0 14px 30px -18px rgba(17,22,29,0.45)" : "none" }}
+                className={`absolute right-0 left-20 flex items-center gap-5 border-2 bg-card px-5 ${moving.has(k) ? "z-0" : rising.has(k) ? "z-30" : "z-10"} ${first ? (stage === 1 ? "border-maybe" : stage === 2 ? "border-settle" : "border-ink") : tone === "break" ? "border-break" : "border-line"}`}
+                style={{
+                  top: rank * ROW, height: ROW - 12,
+                  // while rows swap: the riser travels on top, the others step back, the faller hides until it lands
+                  opacity: moving.has(k) ? 0 : busy && !rising.has(k) ? 0.25 : 1,
+                  transform: moving.has(k) ? "translateX(48px)" : rising.has(k) ? "scale(1.02)" : "none",
+                  boxShadow: rising.has(k) ? "0 24px 50px -20px rgba(17,22,29,0.55)" : first ? "0 14px 30px -18px rgba(17,22,29,0.45)" : "none",
+                  transition: "top 1100ms cubic-bezier(0.65,0,0.35,1), opacity 260ms ease, transform 300ms ease, box-shadow 400ms ease, border-color 500ms ease",
+                }}
               >
                 <span className={`figure flex h-14 w-14 shrink-0 items-center justify-center text-4xl ${tone === "break" ? "bg-break text-paper" : first ? "bg-ink text-paper" : "bg-mist text-ink"}`}>{k}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-2xl leading-tight font-semibold">{OPTION_NAME[k]}</span>
-                  <span key={`${stage}-${k}`} className={`log-in mt-1 block truncate text-lg font-semibold ${TONE[tone]}`}>{note?.text ?? " "}</span>
+                  <span key={`${stage}-${k}`} className={`log-in mt-1 block truncate text-xl font-semibold ${TONE[tone]}`}>{note?.text ?? " "}</span>
                 </span>
                 {moved !== 0 && (
                   <span key={`m-${stage}-${k}`} className={`log-in figure shrink-0 text-3xl ${moved > 0 ? "text-break" : "text-settle"}`} style={{ animationDelay: "900ms" }}>

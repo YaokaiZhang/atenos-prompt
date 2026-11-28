@@ -64,14 +64,15 @@ export function HeroRipple({ className = "" }: { className?: string }) {
     }
   });
   const payHot = hot.has(3);
-  const caption = done ? "Blind spot: pay" : CAPTIONS[round];
+  const caption = done ? "Found before you commit" : CAPTIONS[round];
 
   return (
     <div ref={ref} className={`relative ${className}`}>
       <svg viewBox="0 0 800 800" className="h-full w-full overflow-visible" role="img" aria-label="A move ripples through your company and out to the world, round after round">
         <g opacity={fade}>
           <circle cx={C} cy={C} r={R_IN} fill="var(--color-inside-soft)" fillOpacity={0.55} stroke="var(--color-inside)" strokeOpacity={0.35} />
-          <circle cx={C} cy={C} r={R_OUT} fill="none" stroke="var(--color-ink)" strokeOpacity={0.18} strokeDasharray="2 6" />
+          <circle cx={C} cy={C} r={R_OUT} fill="none" stroke="var(--color-ink)" strokeOpacity={0.3} strokeWidth={2} strokeDasharray="3 9" className="spin-slow" />
+          <circle cx={C} cy={C} r={R_IN + 20} fill="none" stroke="var(--color-inside)" strokeOpacity={0.35} strokeWidth={2} strokeDasharray="2 10" className="spin-slow-rev" />
           {INSIDE.map((_, i) => {
             const a = pos(i, 6, R_IN);
             return <line key={`si${i}`} x1={C} y1={C} x2={a.x} y2={a.y} stroke="var(--color-inside)" strokeOpacity={0.12} />;
@@ -88,6 +89,27 @@ export function HeroRipple({ className = "" }: { className?: string }) {
             const e = echo;
             if (e <= 0) return null;
             return <line key={`e${i}`} x1={a.x} y1={a.y} x2={a.x + (b.x - a.x) * e} y2={a.y + (b.y - a.y) * e} stroke={LIT[round].ask.includes(i) ? "var(--color-maybe)" : "var(--color-ink)"} strokeOpacity={0.7} strokeWidth={2.5} strokeDasharray="6 6" />;
+          })}
+
+          {/* packets: the move travelling out through the company and into the world, and the answers coming back */}
+          {!done && ripIn > 0 && ripIn < 1 && LIT[round].inside.map((i) => {
+            const a = pos(i, 6, R_IN);
+            return <circle key={`pi${i}`} cx={C + (a.x - C) * ripIn} cy={C + (a.y - C) * ripIn} r={7} fill="var(--color-inside)" />;
+          })}
+          {!done && ripOut > 0 && ripOut < 1 && LIT[round].outside.map((i) => {
+            const a = pos(i, 6, R_IN, -60), b = pos(i, 6, R_OUT, -60);
+            return <circle key={`po${i}`} cx={a.x + (b.x - a.x) * ripOut} cy={a.y + (b.y - a.y) * ripOut} r={7} fill="var(--color-ink)" />;
+          })}
+          {!done && echo > 0 && echo < 1 && LIT[round].outside.map((i) => {
+            const a = pos(i, 6, R_OUT, -60);
+            return <circle key={`pe${i}`} cx={a.x + (C - a.x) * echo} cy={a.y + (C - a.y) * echo} r={7} fill={LIT[round].ask.includes(i) ? "var(--color-maybe)" : "var(--color-ink)"} />;
+          })}
+
+          {/* the blind spot sends its own shock out through the rings */}
+          {done && [0, 0.75].map((off) => {
+            const k = ((t - 3 * ROUND + off) % 1.5) / 1.5;
+            const p3 = pos(3, 6, R_IN);
+            return <circle key={`bs${off}`} cx={p3.x} cy={p3.y} r={20 + k * 300} fill="none" stroke="var(--color-break)" strokeWidth={3} strokeOpacity={0.7 * (1 - k)} />;
           })}
 
           {INSIDE.map((name, i) => {
@@ -128,6 +150,28 @@ export function HeroRipple({ className = "" }: { className?: string }) {
             );
           })()}
 
+          {/* what the red dots mean */}
+          {hot.has(2) && (() => {
+            const a = pos(2, 6, R_IN), f = 18 * fs;
+            const w = f * 0.5 * 28 + 20;
+            return (
+              <g className="log-in">
+                <rect x={a.x - w / 2 + 50} y={a.y + 54} width={w} height={f + 14} rx={3} fill="var(--color-break)" />
+                <text x={a.x - w / 2 + 60} y={a.y + 54 + f + 3} fontSize={f} fontWeight={650} fill="var(--color-paper)">Services: full-price renewals</text>
+              </g>
+            );
+          })()}
+          {payHot && (() => {
+            const a = pos(3, 6, R_IN), f = 22 * fs;
+            const w = f * 0.6 * 15 + 24;
+            return (
+              <g className="log-in">
+                <rect x={C - w / 2} y={a.y + 58 * fs} width={w} height={f + 16} rx={3} fill="var(--color-break)" />
+                <text x={C} y={a.y + 58 * fs + f + 2} textAnchor="middle" fontSize={f} fontWeight={700} fill="var(--color-paper)" style={{ letterSpacing: "0.02em" }}>Pay: blind spot</text>
+              </g>
+            );
+          })()}
+
           <circle cx={C} cy={C} r={38} fill="var(--color-ink)" />
           <text x={C} y={C + 2} textAnchor="middle" fontSize={17} fontWeight={700} fill="var(--color-paper)" style={{ fontStretch: "70%", letterSpacing: "0.04em" }}>MOVE</text>
           <text x={C} y={C + 21} textAnchor="middle" className="svg-label" fontSize={13} fill="var(--color-paper)" opacity={0.75}>{done ? "3 rounds" : `round ${round + 1}`}</text>
@@ -135,7 +179,12 @@ export function HeroRipple({ className = "" }: { className?: string }) {
       </svg>
 
       <p aria-hidden className="pointer-events-none absolute right-0 bottom-0 left-0 text-center">
-        <span key={caption} className={`log-in inline-block ${done ? "display text-[clamp(2.2rem,4vw,3.4rem)] text-break" : "text-lg text-ash-700 md:text-xl"}`}>{caption}</span>
+        <span className="inline-flex items-center gap-4">
+          <span className="flex gap-1.5" aria-hidden>
+            {[0, 1, 2].map((r) => <span key={r} className={`h-3 w-3 rounded-full transition-colors ${done || r <= round ? (r === 2 && (done || round === 2) ? "bg-break" : "bg-ink") : "bg-line"}`} />)}
+          </span>
+          <span key={caption} className={`log-in inline-block ${done ? "display text-[clamp(2.2rem,4vw,3.4rem)] text-break" : "text-2xl font-semibold text-ink"}`}>{caption}</span>
+        </span>
       </p>
     </div>
   );

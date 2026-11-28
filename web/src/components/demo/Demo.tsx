@@ -60,13 +60,24 @@ export function Demo() {
   useEffect(() => {
     if (status !== "done") return;
     setFlip(0); setFacts(0);
+    // land on "On paper" (A first), hold a beat, then play into "Through Vireon" and fill the reasons
     const timers = [
-      setTimeout(() => flipRef.current?.scrollIntoView({ behavior: smooth(), block: "start" }), 500),
-      setTimeout(() => setFlip(1), 2300),
-      ...[0, 1, 2, 3].map((i) => setTimeout(() => setFacts(i + 1), 3300 + i * 550)),
+      setTimeout(() => flipRef.current?.scrollIntoView({ behavior: smooth(), block: "start" }), 300),
+      setTimeout(() => setFlip(1), 3600),
+      ...[0, 1, 2, 3].map((i) => setTimeout(() => setFacts(i + 1), 4900 + i * 450)),
     ];
     return () => timers.forEach(clearTimeout);
   }, [status]);
+
+  const cardRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (status !== "playing" && status !== "paused") return;
+    const el = cardRef.current;
+    if (!el) return;
+    const top = el.getBoundingClientRect().top;
+    const bar = 120;
+    if (top < bar) window.scrollBy({ top: top - bar, behavior: smooth() });
+  }, [ri, status]);
 
   const toStage = () => setTimeout(() => {
     const el = stageRef.current;
@@ -107,6 +118,8 @@ export function Demo() {
             <p className="label text-ash-700">The move · Vireon, a mid-size pump maker with a plant in Brno</p>
             <h1 className="display mt-2 text-[clamp(2.8rem,4.6vw,4.4rem)]">{MOVE.title}</h1>
           </div>
+          <div>
+          <p className="label mb-2 text-ash-700">Three strategic options</p>
           <div className="flex gap-2">
             {(["A", "B", "C"] as const).map((k) => (
               <div key={k} className={`flex-1 border-2 px-3 py-2.5 ${k === "A" ? "border-ink bg-ink text-paper" : "border-ink bg-card"}`}>
@@ -114,6 +127,7 @@ export function Demo() {
                 <span className="mt-1 block text-base leading-tight font-semibold">{OPTION_NAME[k]}</span>
               </div>
             ))}
+          </div>
           </div>
         </div>
       </section>
@@ -131,15 +145,15 @@ export function Demo() {
                   <li key={r.n}>
                     <button disabled={!done && !live} onClick={() => setView(i === ri ? null : i)} aria-label={`Round ${r.n}: ${r.title}`}
                       className={`flex h-[3.6rem] flex-col justify-center border-2 px-3 text-left transition-colors disabled:cursor-default ${on ? (r.key ? "border-break bg-break text-paper" : "border-ink bg-ink text-paper") : done ? "border-ink hover:bg-mist" : "border-line text-ash-300"}`}>
-                      <span className="text-sm leading-none font-semibold">Round {r.n}</span>
-                      <span className="mt-1 text-sm leading-none whitespace-nowrap opacity-80">{r.key ? "Pay review" : r.title}</span>
+                      <span className="text-base leading-none font-semibold">Round {r.n}</span>
+                      <span className="mt-1 text-base leading-none whitespace-nowrap opacity-90">{r.key ? "Pay review" : r.title}</span>
                     </button>
                   </li>
                 );
               })}
             </ol>
             <div className="flex items-baseline gap-3 border-l-2 border-ink pl-5" aria-live="polite">
-              <span className="text-base leading-tight font-medium text-ash-700">Blind spots<br />found</span>
+              <span className="text-lg leading-tight font-medium text-ash-700">Blind spots<br />found</span>
               <span className={`figure text-5xl ${found.size ? "text-break" : ""}`}><CountUp value={found.size} format={(n) => String(Math.round(n))} ms={500} /></span>
             </div>
             <div className="flex flex-wrap items-center gap-2.5 lg:ml-auto">
@@ -159,7 +173,7 @@ export function Demo() {
               <div className="mx-auto max-w-[440px]">
                 <Ring inRoom={IN_ROOM} reacted={reacted} active={activeReaction} activeKey={`${ri}-${bi}`} round={bi < 0 ? 0 : shownRound.n} phase={phase} />
               </div>
-              <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2 text-base text-ash-700">
+              <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2 text-lg text-ash-700">
                 <span className="flex items-center gap-2"><span className="inline-block h-3.5 w-3.5 rounded-full bg-inside" />Inside Vireon</span>
                 <span className="flex items-center gap-2"><span className="inline-block h-3.5 w-3.5 border-2 border-ink" />Customers and the distributor</span>
                 <span className="flex items-center gap-2"><span className="inline-block h-3.5 w-3.5 rounded-full border-2 border-dashed border-ash-500" />Not at the 26 Oct meeting</span>
@@ -177,7 +191,7 @@ export function Demo() {
               </div>
             </div>
 
-            <div className="min-w-0">
+            <div ref={cardRef} className="min-w-0 scroll-mt-32">
               {bi < 0 && view === null ? (
                 <div className="flex h-full flex-col justify-center border-2 border-dashed border-line p-6 md:p-10">
                   <p className="display text-[clamp(2.4rem,4.5vw,4rem)]">Five rounds,<br />on the real calendar</p>
