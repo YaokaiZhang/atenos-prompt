@@ -1,0 +1,72 @@
+import Link from "next/link";
+import { Wordmark } from "@/components/ui/Wordmark";
+import { HeroRipple } from "@/components/home/HeroRipple";
+import { Story } from "@/components/story/Story";
+import { Reveal } from "@/components/ui/Reveal";
+
+export default function Home() {
+  return (
+    <main className="overflow-x-clip">
+      <nav className="mx-auto flex max-w-[1500px] items-center justify-between px-4 py-5 md:px-10">
+        <Wordmark />
+        <div className="flex items-center gap-6">
+          <a href="#problem" className="hidden text-lg text-ash-700 underline-offset-4 hover:underline sm:inline">How it works</a>
+          <Link href="/demo" className="bg-ink px-4 py-2.5 text-base font-semibold text-paper transition-colors hover:bg-inside">Open the demo →</Link>
+        </div>
+      </nav>
+
+      <header className="reveal mx-auto grid max-w-[1500px] items-center gap-6 px-4 pt-4 pb-16 md:px-10 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:gap-10 lg:pb-10" data-shown="">
+        <div className="relative z-10">
+          <p className="label text-ash-500 animate-rise">Rehearse a strategic move before you commit</p>
+          <h1 className="display mt-5 text-[clamp(3.6rem,7.4vw,8.4rem)]">
+            <span className="block animate-rise [animation-delay:80ms]">Will your fix</span>
+            <span className="block animate-rise [animation-delay:200ms]"><span className="text-settle">settle</span> or</span>
+            <span className="block animate-rise text-break [animation-delay:320ms]">spiral?</span>
+          </h1>
+          <p className="mt-7 max-w-[34ch] text-xl leading-snug text-ash-700 animate-rise [animation-delay:480ms] md:text-2xl">
+            Undertow plays every fix through your own company, then the world, round after round.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-4 animate-rise [animation-delay:620ms]">
+            <Link href="/demo" className="bg-ink px-6 py-4 text-lg font-semibold text-paper transition-colors hover:bg-inside">Play the Vireon case →</Link>
+            <a href="#problem" className="px-2 py-4 text-lg font-medium underline underline-offset-4">See how it works</a>
+          </div>
+        </div>
+        <HeroRipple className="mx-auto aspect-square w-full max-w-[720px]" />
+      </header>
+
+      <Reveal className="border-t border-ink/80 bg-ink text-paper" label="The key insight">
+        <div className="mx-auto max-w-[1500px] px-4 py-20 md:px-10 md:py-28">
+          <p className="display text-[clamp(3rem,8vw,7.5rem)] [overflow-y:clip]">
+            <span className="reveal-rise block">Many spirals</span>
+            <span className="reveal-rise block text-[#9aa5ff] [--d:120ms]">start inside.</span>
+          </p>
+          <p className="reveal-fade mt-8 max-w-[30ch] text-2xl leading-snug text-paper/75 [--d:300ms] md:text-3xl">
+            The fix was right. Your own company&rsquo;s wiring made it fail.
+          </p>
+        </div>
+      </Reveal>
+
+      <Story />
+
+      <Reveal className="border-t border-ink bg-ink text-paper" label="Open the demo">
+        <Link href="/demo" className="group block">
+          <div className="mx-auto max-w-[1500px] px-4 py-20 md:px-10 md:py-32">
+            <p className="reveal-fade label text-paper/60">The demo · simulated data</p>
+            <p className="display mt-6 text-[clamp(3.4rem,10vw,10rem)] [overflow-y:clip]">
+              <span className="reveal-rise block transition-transform duration-500 group-hover:translate-x-4">Play the</span>
+              <span className="reveal-rise block transition-transform duration-500 [--d:100ms] group-hover:translate-x-8">Vireon case →</span>
+            </p>
+            <p className="reveal-fade mt-8 max-w-[34ch] text-xl text-paper/75 [--d:300ms] md:text-2xl">
+              A pump maker, a US tariff, and a cheap fix that wasn&rsquo;t.
+            </p>
+          </div>
+        </Link>
+      </Reveal>
+
+      <footer className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-4 px-4 py-8 text-base text-ash-500 md:px-10">
+        <Wordmark />
+        <span>Hackathon prototype. All companies and figures are fictional.</span>
+      </footer>
+    </main>
+  );
+}
