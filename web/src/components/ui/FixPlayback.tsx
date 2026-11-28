@@ -44,12 +44,12 @@ export function FixPlayback({ fix, shown, verdict }: { fix: Fix; shown: number; 
     <div>
       <p className="label text-ash-700">The fix, played as a new move</p>
       <p className="display mt-2 text-[clamp(2.2rem,3.4vw,3.2rem)]">{fix.title}</p>
-      {fix.timeline && <div className="mt-6"><Timeline shown={shown} /></div>}
+      {fix.timeline && shown > 0 && <div className="log-in mt-6"><Timeline shown={shown} /></div>}
       <ol className="mt-6 flex flex-col gap-3">
-        {fix.steps.map((s, i) => (
-          <li key={s.text} className={`border-l-4 py-1 pl-4 transition-all duration-500 ${TONE[s.tone ?? "ink"]} ${i < shown ? "opacity-100" : "translate-y-2 opacity-0"}`}>
+        {fix.steps.slice(0, shown).map((s) => (
+          <li key={s.text} className={`log-in border-l-4 py-1 pl-4 ${TONE[s.tone ?? "ink"]}`}>
             <p className="text-xl leading-snug font-semibold">{s.text}</p>
-            {s.ev && <p className="mt-1.5"><EvidenceChip ev={s.ev} /></p>}
+            {s.ev && <p className="mt-2"><EvidenceChip ev={s.ev} big /></p>}
           </li>
         ))}
       </ol>

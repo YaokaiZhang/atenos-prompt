@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useRef, useState } from "react";
 import { OPTION_NAME, PAY_FACTS, RANK_STAGES, THE_RULE, type OptionKey } from "@/lib/vireon";
 
 /**
@@ -13,6 +14,20 @@ const TONE = { break: "text-break", settle: "text-settle", maybe: "text-maybe", 
 export function RankingFlip({ stage, onStage, factsShown = 4, ruleShown = true }: { stage: 0 | 1 | 2; onStage?: (s: 0 | 1 | 2) => void; factsShown?: number; ruleShown?: boolean }) {
   const st = RANK_STAGES[stage];
   const prev = stage > 0 ? RANK_STAGES[stage - 1] : null;
+  // while rows swap places, the ones going down step aside (right, faded, underneath) so cards never sit on top of each other
+  const last = useRef(stage);
+  const [moving, setMoving] = useState<Set<OptionKey>>(new Set());
+  const [rising, setRising] = useState<Set<OptionKey>>(new Set());
+  useEffect(() => {
+    if (last.current === stage) return;
+    const from = RANK_STAGES[last.current], to = RANK_STAGES[stage];
+    last.current = stage;
+    const down = new Set((["A", "B", "C"] as OptionKey[]).filter((k) => to.order.indexOf(k) > from.order.indexOf(k)));
+    const up = new Set((["A", "B", "C"] as OptionKey[]).filter((k) => to.order.indexOf(k) < from.order.indexOf(k)));
+    setMoving(down); setRising(up);
+    const id = setTimeout(() => { setMoving(new Set()); setRising(new Set()); }, 1150);
+    return () => clearTimeout(id);
+  }, [stage]);
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-14">
       <div>
@@ -53,7 +68,7 @@ export function RankingFlip({ stage, onStage, factsShown = 4, ruleShown = true }
             return (
               <div
                 key={k}
-                className={`absolute right-0 left-20 flex items-center gap-5 border-2 bg-card px-5 transition-[top,border-color,box-shadow] duration-[1100ms] ease-[cubic-bezier(0.65,0,0.35,1)] ${first ? (stage === 1 ? "border-maybe" : stage === 2 ? "border-settle" : "border-ink") : tone === "break" ? "border-break" : "border-line"}`}
+                className={`absolute right-0 left-20 flex items-center gap-5 border-2 bg-card px-5 transition-[top,border-color,box-shadow,transform,opacity] duration-[1100ms] ease-[cubic-bezier(0.65,0,0.35,1)] ${moving.has(k) ? "z-0 translate-x-[28%] scale-[0.95] opacity-35" : rising.has(k) ? "z-30 -translate-x-3" : "z-10"} ${first ? (stage === 1 ? "border-maybe" : stage === 2 ? "border-settle" : "border-ink") : tone === "break" ? "border-break" : "border-line"}`}
                 style={{ top: rank * ROW, height: ROW - 12, boxShadow: first ? "0 14px 30px -18px rgba(17,22,29,0.45)" : "none" }}
               >
                 <span className={`figure flex h-14 w-14 shrink-0 items-center justify-center text-4xl ${tone === "break" ? "bg-break text-paper" : first ? "bg-ink text-paper" : "bg-mist text-ink"}`}>{k}</span>

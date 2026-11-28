@@ -49,7 +49,7 @@ export function FixCheck() {
               </li>
             ))}
           </ul>
-          <div className="min-w-0">
+          <div className="min-h-[38rem] min-w-0">
             <FixPlayback key={`${sel}-${run}`} fix={FIXES[sel]} shown={shown} verdict={verdict} />
             {verdict && <button onClick={() => setRun((n) => n + 1)} className="mt-6 label text-ash-700 underline underline-offset-4">Replay ↺</button>}
           </div>

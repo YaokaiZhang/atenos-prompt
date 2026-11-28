@@ -39,7 +39,7 @@ export default function Home() {
       <Reveal className="border-t border-ink/80 bg-ink text-paper" label="The key insight">
         <div className="mx-auto grid max-w-[1500px] gap-12 px-4 py-14 md:px-10 md:py-20 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:items-center lg:gap-16">
           <div>
-            <p className="display text-[clamp(3rem,8vw,7.5rem)] [overflow-y:clip]">
+            <p className="display text-[clamp(2.8rem,5.4vw,5.6rem)] [overflow-y:clip]">
               <span className="reveal-rise block">Most tools play</span>
               <span className="reveal-rise block [--d:60ms]">the outsiders.</span>
               <span className="reveal-rise block text-[#9aa5ff] [--d:120ms]">We play you too.</span>
@@ -51,7 +51,7 @@ export default function Home() {
           <ol className="flex flex-col">
             {[
               { k: "33", t: "days Vireon’s growth decision has been open.", c: "text-paper" },
-              { k: "410", t: "hours on the dashboard, from 19 Oct. Brno really runs 368.", c: "text-[#9aa5ff]" },
+              { k: "368", t: "real weekly hours at the plant. The dashboard still says 410.", c: "text-[#9aa5ff]" },
               { k: "4 Dec", t: "Services’ rule renews Brindlemoor at list price.", c: "text-[#9aa5ff]" },
               { k: "60%", t: "of the proposal author’s bonus is on US growth.", c: "text-[#ff9b80]" },
             ].map((r, i) => (
@@ -65,6 +65,16 @@ export default function Home() {
       </Reveal>
 
       <Story />
+
+      <Reveal className="border-t border-ink/80" label="Why trust it">
+        <div className="mx-auto grid max-w-[1500px] gap-6 px-4 py-14 md:px-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-baseline lg:gap-16">
+          <p className="display reveal-fade text-[clamp(2.4rem,4vw,3.8rem)]">Why trust it</p>
+          <div className="reveal-fade [--d:120ms]">
+            <p className="text-2xl leading-snug md:text-[1.75rem]">Before any verdict, Undertow replays your team&rsquo;s last real decision using only what you knew that day, and shows what it would have caught.</p>
+            <p className="mt-5 text-xl text-ash-700">Not just pumps: the same rehearsal works for a supermarket cutting prices on 500 staples.</p>
+          </div>
+        </div>
+      </Reveal>
 
       <Reveal className="border-t border-ink bg-ink text-paper" label="Open the demo">
         <Link href="/demo" className="group block">

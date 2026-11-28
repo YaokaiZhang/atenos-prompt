@@ -15,7 +15,6 @@ const beatsOf = (round: Round): Beat[] => {
   return [{ kind: "fix" }, ...(round.order === "out-in" ? [...outs, ...ins] : [...ins, ...outs]), { kind: "result" }];
 };
 
-const CARRY_LABEL = { "on-time": "As planned", late: "Late", partly: "Partly", "not-at-all": "Not at all", opposite: "Pulls the other way" } as const;
 const ALL_BREAKS = ROUNDS.flatMap((r) => r.breaks.map((b) => b.id));
 const smooth = () => (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth") as ScrollBehavior;
 
@@ -28,6 +27,15 @@ export function Demo() {
   const [facts, setFacts] = useState(0);
   const stageRef = useRef<HTMLDivElement>(null);
   const flipRef = useRef<HTMLDivElement>(null);
+  const [flipNear, setFlipNear] = useState(false);
+  useEffect(() => {
+    const el = flipRef.current;
+    if (!el) return;
+    // the round bar steps aside once the result section is coming into view
+    const io = new IntersectionObserver(([e]) => setFlipNear(e.isIntersecting || e.boundingClientRect.top < 0), { rootMargin: "0px 0px -15% 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const round = ROUNDS[ri];
   const beats = useMemo(() => beatsOf(round), [round]);
@@ -96,7 +104,7 @@ export function Demo() {
       <section className="mx-auto max-w-[1500px] px-4 pt-2 pb-6 md:px-10">
         <div className="grid gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-10">
           <div>
-            <p className="label text-ash-700">The move · Vireon, a mid-size pump maker, plant in Brno</p>
+            <p className="label text-ash-700">The move · Vireon, a mid-size pump maker with a plant in Brno</p>
             <h1 className="display mt-2 text-[clamp(2.8rem,4.6vw,4.4rem)]">{MOVE.title}</h1>
           </div>
           <div className="flex gap-2">
@@ -112,7 +120,7 @@ export function Demo() {
 
       {/* Stage */}
       <section ref={stageRef} className="scroll-mt-2 border-t border-ink/80" aria-label="Round by round playback">
-        <div className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur">
+        <div className={`sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur transition-[transform,opacity] duration-300 ${flipNear ? "pointer-events-none -translate-y-full opacity-0" : ""}`}>
           <div className="mx-auto flex max-w-[1500px] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 md:px-10">
             <ol className="flex flex-wrap items-center gap-1.5" aria-label="Rounds">
               {ROUNDS.map((r, i) => {
@@ -153,7 +161,7 @@ export function Demo() {
               </div>
               <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2 text-base text-ash-700">
                 <span className="flex items-center gap-2"><span className="inline-block h-3.5 w-3.5 rounded-full bg-inside" />Inside Vireon</span>
-                <span className="flex items-center gap-2"><span className="inline-block h-3.5 w-3.5 border-2 border-ink" />Customers and partners</span>
+                <span className="flex items-center gap-2"><span className="inline-block h-3.5 w-3.5 border-2 border-ink" />Customers and the distributor</span>
                 <span className="flex items-center gap-2"><span className="inline-block h-3.5 w-3.5 rounded-full border-2 border-dashed border-ash-500" />Not at the 26 Oct meeting</span>
               </div>
               <div className="mt-5 border-t border-ink/70 pt-4">
@@ -226,12 +234,8 @@ function Who({ id }: { id: ActorId }) {
 function ReactionItem({ r, active, side }: { r: Reaction; active: boolean; side: "inside" | "outside" }) {
   return (
     <li className={`log-in border-l-4 py-1.5 pl-4 ${active ? (side === "inside" ? "bg-inside-soft/60" : "bg-mist") : ""}`} style={{ borderColor: reactionColor(r) }}>
-      <p className="text-lg leading-snug md:text-xl"><Who id={r.who} /> {r.text}</p>
-      <p className="mt-1.5 flex flex-wrap items-center gap-2">
-        {r.carry && <span className="px-2 py-0.5 text-sm font-bold text-paper uppercase" style={{ background: reactionColor(r) }}>{CARRY_LABEL[r.carry]}</span>}
-        {r.ev?.map((e) => <EvidenceChip key={e.text} ev={e} />)}
-        {r.date && <span className="label text-ash-700">{r.date}</span>}
-      </p>
+      <p className="text-xl leading-snug"><Who id={r.who} /> {r.text}{r.date && <span className="ml-2 text-lg whitespace-nowrap text-ash-500">· {r.date}</span>}</p>
+      {r.ev && <p className="mt-2"><EvidenceChip ev={r.ev} big /></p>}
     </li>
   );
 }
@@ -242,7 +246,7 @@ function RoundCard({ round, visible, activeBeat }: { round: Round; visible: Beat
   const result = visible.some((b) => b.kind === "result");
   const idx = (b: Beat) => visible.indexOf(b);
   const lanes = [
-    { key: "outside", label: "Outside · customers and partners", items: outside, has: round.outside.length > 0 },
+    { key: "outside", label: "Outside · customers and the distributor", items: outside, has: round.outside.length > 0 },
     { key: "inside", label: "Inside · how Vireon actually behaves", items: inside, has: round.inside.length > 0 },
   ] as const;
   const ordered = round.order === "out-in" ? lanes : [lanes[1], lanes[0]];

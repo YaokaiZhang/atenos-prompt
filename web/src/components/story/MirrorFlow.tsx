@@ -5,11 +5,11 @@ import type { Evidence } from "@/lib/vireon";
 
 /** Chapter 3: four things about your own company that decide how a move is carried out. */
 
-const ROWS: { q: string; found: string; fx: string; ev: Evidence; tone: "ash" | "maybe" | "break" }[] = [
-  { q: "Who was in the room?", found: "26 Oct: the COO and EVP Services were not there", fx: "Ship dates and renewals left out", ev: { kind: "measured", text: "minutes" }, tone: "ash" },
-  { q: "How stale is each report?", found: "Dashboard: “410, holding”, from 19 Oct", fx: "Real US hours: 368", ev: { kind: "measured", text: "weekly hours" }, tone: "maybe" },
-  { q: "Which rules fire by default?", found: "Services: “renew at list price”", fx: "Brindlemoor renewed at list on 4 Dec", ev: { kind: "rule", text: "renew at list" }, tone: "break" },
-  { q: "What are people paid for?", found: "The 1.5× accelerator pays only in North America", fx: "A growth plan run by people paid elsewhere", ev: { kind: "rule", text: "2027 pay plan" }, tone: "break" },
+const ROWS: { q: string; found: string; fx: string; ev?: Evidence; tone: "ash" | "maybe" | "break" }[] = [
+  { q: "Who was in the room?", found: "The heads of operations and services missed the tariff meeting", fx: "Ship dates and renewals left out", ev: { kind: "measured", text: "meeting notes" }, tone: "ash" },
+  { q: "How old is each report?", found: "The dashboard says 410 hours a week, a figure from 19 Oct", fx: "The real figure is 368", tone: "maybe" },
+  { q: "Which rules fire by default?", found: "Services renews contracts at full list price", fx: "Two customers get a double “no”", ev: { kind: "rule", text: "renew at list price" }, tone: "break" },
+  { q: "What are people paid for?", found: "Higher commission is paid only in North America", fx: "A growth plan run by people paid to grow the US", tone: "break" },
 ];
 
 const TONE = { ash: "text-ash-700", maybe: "text-[#865800]", break: "text-break" } as const;
@@ -26,7 +26,7 @@ export function MirrorFlow({ p }: { p: number }) {
               <p className="mt-1.5 text-xl leading-snug text-inside">{r.found}</p>
               <p className={`mt-0.5 text-xl leading-snug font-semibold ${TONE[r.tone]}`}>→ {r.fx}</p>
             </div>
-            <EvidenceChip ev={r.ev} big />
+            {r.ev && <EvidenceChip ev={r.ev} big />}
           </li>
         );
       })}

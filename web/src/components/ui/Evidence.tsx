@@ -11,7 +11,7 @@ const STYLE = {
 /** A small chip naming what an answer rests on: measured, contract, company rule, past case, or guess. */
 export function EvidenceChip({ ev, big = false }: { ev: Evidence; big?: boolean }) {
   return (
-    <span className={`inline-flex items-baseline gap-1.5 border-2 px-2 py-0.5 whitespace-nowrap ${big ? "text-base" : "text-sm"} font-semibold ${STYLE[ev.kind]}`}>
+    <span className={`inline-flex items-baseline gap-1.5 border-2 px-2 py-0.5 whitespace-nowrap ${big ? "text-base" : "text-[0.9375rem]"} font-semibold ${STYLE[ev.kind]}`}>
       <span className="uppercase tracking-wide opacity-80">{EVIDENCE_LABEL[ev.kind]}{ev.kind === "guess" ? " →" : ":"}</span>
       <span>{ev.text}</span>
     </span>
