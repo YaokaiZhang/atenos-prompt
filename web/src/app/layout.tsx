@@ -6,7 +6,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Undertow — rehearse the move",
-  description: "Rehearse a strategic move with everyone who will respond to it, your own company included, before you commit. Hackathon prototype with simulated data.",
+  description: "Rehearse a strategic move with everyone who will respond to it, your own company included, before you commit.",
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#f6f5f1" };
