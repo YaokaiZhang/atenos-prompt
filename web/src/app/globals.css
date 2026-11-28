@@ -140,3 +140,7 @@ body {
 /* Generated text: a blinking caret while it streams. */
 .caret { animation: caret 900ms steps(1) infinite; }
 @keyframes caret { 50% { opacity: 0; } }
+
+/* Demo: the agent profile slides in from the right. */
+.drawer-in { animation: drawer-in 260ms var(--ease-out) both; }
+@keyframes drawer-in { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }

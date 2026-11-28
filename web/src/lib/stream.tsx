@@ -2,13 +2,13 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * A replay of a generated run. Each segment first shows what the AI is doing
- * ("Reading the 2027 pay plan"), then its text streams in at reading speed.
+ * A replay of a generated run. Each segment first shows what the agent is doing
+ * ("Brindlemoor · reading Brindlemoor_thread_2024-03.eml"), then its text streams in at reading speed.
  * `instant` shows everything finished, with no streaming.
  */
 
-export const CPS = 22; // characters a second: about 250 words a minute
-export const STATUS_MS = 1100;
+export const CPS = 24; // characters a second: about 270 words a minute
+export const STATUS_MS = 1200;
 
 export type SegState = { phase: "hidden" | "status" | "streaming" | "done"; chars: number };
 
@@ -54,15 +54,12 @@ export function useScript(lengths: number[], { instant = false, run = true, onDo
   return { states, complete: finished || t >= total };
 }
 
-/** The AI at work: a pulsing dot and a short line. */
-export function Working({ text, dark = false }: { text: string; dark?: boolean }) {
+/** The agent at work: a small spinner and a plain status line, naming the file it reads. */
+export function Working({ text, wrap = false }: { text: string; wrap?: boolean }) {
   return (
-    <p className={`log-in flex items-center gap-3 text-lg ${dark ? "text-paper/80" : "text-inside"}`} role="status">
-      <span className="relative flex h-3 w-3 shrink-0" aria-hidden>
-        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-inside opacity-60" />
-        <span className="relative inline-flex h-3 w-3 rounded-full bg-inside" />
-      </span>
-      <span>{text}…</span>
+    <p className="flex items-start gap-2.5 font-mono text-[14px] text-ash-700" role="status">
+      <span aria-hidden className="mt-[3px] h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-line border-t-inside" />
+      <span className={wrap ? "break-all" : "truncate"}>{text}</span>
     </p>
   );
 }
@@ -73,7 +70,7 @@ export function Streamed({ text, s }: { text: string; s: SegState }) {
   return (
     <>
       {text.slice(0, s.chars)}
-      <span aria-hidden className="caret ml-0.5 inline-block h-[1em] w-[0.5em] translate-y-[0.15em] bg-inside" />
+      <span aria-hidden className="caret ml-0.5 inline-block h-[1em] w-[0.45em] translate-y-[0.15em] bg-inside" />
     </>
   );
 }

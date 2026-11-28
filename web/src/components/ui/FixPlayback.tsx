@@ -1,6 +1,7 @@
 "use client";
 import type { Fix } from "@/lib/vireon";
 import { EvidenceChip } from "./Evidence";
+import { FileChip } from "@/components/demo/Records";
 
 /**
  * One fix, rehearsed again: the parties react to it. Steps appear one by one (`shown`);
@@ -42,18 +43,18 @@ function Timeline({ shown }: { shown: number }) {
 export function FixPlayback({ fix, shown, verdict, n }: { fix: Fix; shown: number; verdict: boolean; n?: number }) {
   return (
     <div>
-      <p className="label text-inside">{n ? `Fix ${n} · ` : ""}{verdict ? "done" : `step ${Math.max(1, shown)} of ${fix.steps.length}`}</p>
-      <p className="display mt-2 text-[clamp(2rem,3vw,2.8rem)]">{fix.title}</p>
+      <p className="font-mono text-[13px] tracking-wide text-inside uppercase">{n ? `Fix ${n} · ` : ""}{verdict ? "rehearsed" : `rehearsing · step ${Math.max(1, shown)} of ${fix.steps.length}`}</p>
+      <p className="mt-1.5 text-[1.6rem] leading-tight font-semibold">{fix.title}</p>
       {fix.timeline && shown > 0 && <div className="log-in mt-6"><Timeline shown={shown} /></div>}
       <ol className="mt-4 flex flex-col gap-2.5">
         {fix.steps.slice(0, shown).map((s) => (
           <li key={s.text} className={`log-in border-l-4 py-1 pl-4 ${TONE[s.tone ?? "ink"]}`}>
-            <p className="text-xl leading-snug font-semibold">{s.text}</p>
-            {s.ev && <p className="mt-2"><EvidenceChip ev={s.ev} big /></p>}
+            <p className="text-[18px] leading-snug font-medium">{s.text}</p>
+            {(s.ev || s.rec) && <p className="mt-1.5 flex flex-wrap items-center gap-3">{s.ev && <EvidenceChip ev={s.ev} />}{s.rec && <FileChip id={s.rec} />}</p>}
           </li>
         ))}
       </ol>
-      {verdict && <p className={`display stamp mt-6 text-[clamp(2.6rem,4vw,3.8rem)] ${VERDICT[fix.verdict]}`}>{fix.verdictText}</p>}
+      {verdict && <p className={`log-in mt-5 border-t border-ink pt-3 text-[1.5rem] font-semibold ${VERDICT[fix.verdict]}`}><span className="mr-3 font-mono text-[13px] tracking-wide text-ash-700 uppercase">Result</span>{fix.verdictText}</p>}
     </div>
   );
 }

@@ -2,35 +2,36 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Wordmark } from "@/components/ui/Wordmark";
 import { Demo } from "@/components/demo/Demo";
-import { FixCheck, Options, Signals } from "@/components/demo/Options";
+import { FixCheck, Options, RunSummary, Signals } from "@/components/demo/Options";
+import { MOVE, RUN } from "@/lib/vireon";
 
-export const metadata: Metadata = { title: "Vireon case — Undertow" };
+export const metadata: Metadata = { title: "Vireon · Southeast Asia first — Undertow" };
 
 export default function DemoPage() {
   return (
     <main className="overflow-x-clip">
-      <nav className="mx-auto flex max-w-[1500px] items-center justify-between gap-4 px-4 py-5 md:px-10">
-        <Wordmark />
-        <Link href="/" className="text-lg text-ash-700 underline-offset-4 hover:underline">← The story</Link>
+      <nav className="border-b border-ink/70 bg-card">
+        <div className="mx-auto flex max-w-[1500px] items-center gap-6 px-4 py-3 md:px-10">
+          <Wordmark />
+          <ol className="flex items-center gap-2 text-[15px] text-ash-700" aria-label="Breadcrumb">
+            <li>Vireon</li>
+            <li aria-hidden className="text-ash-300">/</li>
+            <li>Strategy reviews</li>
+            <li aria-hidden className="text-ash-300">/</li>
+            <li className="font-semibold text-ink">{MOVE.short}</li>
+          </ol>
+          <p className="ml-auto font-mono text-[13px] text-ash-700">{RUN.id} · started {RUN.started} · records to {RUN.recordsTo}</p>
+          <Link href="/" className="text-[15px] text-ash-700 underline-offset-4 hover:underline">← The story</Link>
+        </div>
       </nav>
 
       <Demo />
       <FixCheck />
       <Options />
       <Signals />
+      <RunSummary />
 
-      <section className="border-t border-ink/70 bg-ink text-paper" aria-label="Why trust the verdict">
-        <div className="mx-auto grid max-w-[1500px] gap-8 px-4 py-14 md:px-10 md:py-20 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:items-center">
-          <div>
-            <p className="display text-[clamp(2.6rem,5vw,4.6rem)]">First, it replays a decision you already made</p>
-          </div>
-          <p className="text-2xl leading-snug text-paper/80 md:text-[1.75rem]">
-            Using only what the team knew that day, then scoring what it would have caught.
-          </p>
-        </div>
-      </section>
-
-      <footer className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-4 border-t border-ink/70 px-4 py-8 text-base text-ash-500 md:px-10">
+      <footer className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-4 border-t border-ink/70 px-4 py-6 text-base text-ash-500 md:px-10">
         <Wordmark />
       </footer>
     </main>
