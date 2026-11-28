@@ -10,10 +10,10 @@ import { span } from "@/lib/motion";
  */
 
 const GATES = [
-  { u: 0.2, a: "Who was", b: "in the room", fx: "2 of 6 missing" },
-  { u: 0.4, a: "How old", b: "each report is", fx: "9 weeks old" },
-  { u: 0.6, a: "Which rules", b: "fire by default", fx: "renews at list" },
-  { u: 0.8, a: "What people", b: "are paid for", fx: "margin bonus" },
+  { u: 0.2, a: "Who was", b: "in the room", fx: "2 of 6 bosses away" },
+  { u: 0.4, a: "How old", b: "each report is", fx: "report 9 wks old" },
+  { u: 0.6, a: "Which rules", b: "fire by default", fx: "rule: full price" },
+  { u: 0.8, a: "What people", b: "are paid for", fx: "paid on margin" },
 ];
 
 const N = 70;
@@ -98,7 +98,7 @@ export function MirrorFlow({ p }: { p: number }) {
                 <tspan x={lx} dy={0}>{gt.a}</tspan>
                 <tspan x={lx} dy={g.vertical ? 20 : 23}>{gt.b}</tspan>
               </text>
-              <text x={lx} y={g.vertical ? ly + 44 : 430} textAnchor={g.vertical ? "start" : "middle"} className="label" fontSize={g.vertical ? 13.5 : 15} fill={i === 2 ? "var(--color-break)" : i === 1 ? "var(--color-maybe)" : "var(--color-inside)"} opacity={t}>
+              <text x={lx} y={g.vertical ? ly + 46 : 432} textAnchor={g.vertical ? "start" : "middle"} fontSize={g.vertical ? 16 : 19} fontWeight={700} style={{ fontStretch: "78%" }} fill={i === 2 ? "var(--color-break)" : i === 1 ? "var(--color-maybe)" : "var(--color-inside)"} opacity={t}>
                 {gt.fx}
               </text>
             </g>
@@ -107,12 +107,18 @@ export function MirrorFlow({ p }: { p: number }) {
         {dots}
         {/* entry and exit */}
         <g>
-          <text x={g.vertical ? entry.x : entry.x - 4} y={g.vertical ? entry.y - 28 : entry.y - 96} textAnchor={g.vertical ? "middle" : "start"} className="label" fontSize={15} fill="var(--color-ink)">Fix in</text>
-          <text x={g.vertical ? exit.x : exit.x + 4} y={g.vertical ? exit.y + 34 : exit.y - 96} textAnchor={g.vertical ? "middle" : "end"} className="label" fontSize={15} fill="var(--color-break)" opacity={span(p, 0.7, 0.8)}>
+          <text x={g.vertical ? entry.x : entry.x - 4} y={g.vertical ? entry.y - 28 : entry.y - 96} textAnchor={g.vertical ? "middle" : "start"} className="svg-label" fontSize={g.vertical ? 16 : 20} fill="var(--color-ink)">The fix</text>
+          <text x={g.vertical ? exit.x : exit.x + 4} y={g.vertical ? exit.y + 34 : exit.y - 96} textAnchor={g.vertical ? "middle" : "end"} className="svg-label" fontSize={g.vertical ? 16 : 20} fill="var(--color-break)" opacity={span(p, 0.7, 0.8)}>
             Out: late, partly
           </text>
         </g>
       </svg>
+      <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-base text-ash-700 md:text-lg">
+        <li className="flex items-center gap-2"><span className="h-3.5 w-3.5 rounded-full bg-inside" />Part of the fix</li>
+        <li className="flex items-center gap-2"><span className="h-3.5 w-3.5 rounded-full bg-inside opacity-30" />Never reaches them</li>
+        <li className="flex items-center gap-2"><span className="h-3.5 w-3.5 rounded-full bg-maybe" />Arrives late</li>
+        <li className="flex items-center gap-2"><span className="h-3.5 w-3.5 rounded-full bg-break" />Done the opposite</li>
+      </ul>
     </div>
   );
 }

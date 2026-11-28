@@ -15,6 +15,7 @@ export function Story() {
         id="problem"
         index={1}
         kicker="The problem"
+        duration={2400}
         title={<>A fix is<br />a new move</>}
         body="Doctors know a drug for a side effect can cause its own. Strategy teams assume a fix works the day it is decided."
         visual={(p) => <Cascade p={p} />}
@@ -22,35 +23,35 @@ export function Story() {
       <Scene
         id="mirror"
         index={2}
-        kicker="The mirror"
-        duration={9000}
+        kicker="Your own company"
+        duration={4000}
         title={<>Your company<br />is an actor too</>}
-        body="Undertow builds a mirror of your company from its records. Every fix passes through it first."
+        body="Undertow builds a model of your company from its records. Every fix goes through it first, and may arrive late, partly, or not at all."
         visual={(p) => <MirrorFlow p={p} />}
       />
       <Scene
         id="loop"
         index={3}
         kicker="The loop"
-        duration={11000}
-        title={<>Every break<br />stays a test</>}
-        body="Each fix is played as a new move and re-checked against every problem found so far. Until it settles, or spirals."
+        duration={6000}
+        title={<>Every problem<br />stays on the list</>}
+        body="Each new fix is played like a new move, then checked against every problem found so far. Until things calm down, or spiral."
         visual={(p) => <LoopRing p={p} />}
       />
       <Scene
         id="trust"
         index={4}
-        kicker="Step zero: trust"
-        duration={7500}
-        title={<>It replays your<br />last decision blind</>}
-        body="Only the data you had that day. Then it scores what it would have caught."
+        kicker="Why trust it"
+        duration={3000}
+        title={<>First, it replays<br />a past decision</>}
+        body="It sees only what your team knew that day, then compares with what really happened."
         visual={(p) => <BlindReplay p={p} />}
       />
       <Scene
         id="outputs"
         index={5}
         kicker="What you get"
-        duration={7000}
+        duration={2200}
         title={<>A verdict,<br />a cost, a date</>}
         body="Every option, played out. Plus the decision points and signals to watch."
         visual={(p) => <Outputs p={p} />}
@@ -59,7 +60,7 @@ export function Story() {
         id="bank"
         index={6}
         kicker="Any industry"
-        duration={9000}
+        duration={3800}
         title={<>Same loop,<br />a bank</>}
         body="A promise made at the top reaches customers through a call centre built for last year."
         visual={(p) => <BankCase p={p} />}

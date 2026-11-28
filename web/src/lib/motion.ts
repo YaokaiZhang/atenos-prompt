@@ -48,8 +48,8 @@ export function useAutoPlay<T extends HTMLElement>(duration: number, threshold =
       io.disconnect();
       setShown(true);
       setP(0);
-      raf = requestAnimationFrame(() => { t0 = performance.now() + 500; raf = requestAnimationFrame(tick); });
-    }, { threshold });
+      raf = requestAnimationFrame(() => { t0 = performance.now() + 120; raf = requestAnimationFrame(tick); });
+    }, { threshold, rootMargin: "0px 0px -8% 0px" });
     io.observe(el);
     return () => { io.disconnect(); cancelAnimationFrame(raf); };
   }, [duration, run, threshold]);

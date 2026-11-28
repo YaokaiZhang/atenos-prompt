@@ -13,7 +13,7 @@ export function Scene({
   title,
   body,
   visual,
-  duration = 7000,
+  duration = 3000,
   tone = "light",
 }: {
   id: string;
@@ -25,7 +25,7 @@ export function Scene({
   duration?: number;
   tone?: "light" | "dark";
 }) {
-  const { ref, p, shown, replay } = useAutoPlay<HTMLElement>(duration, 0.3);
+  const { ref, p, shown, replay } = useAutoPlay<HTMLElement>(duration, 0.12);
   const dark = tone === "dark";
   return (
     <section

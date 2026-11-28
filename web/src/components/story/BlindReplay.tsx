@@ -18,7 +18,7 @@ export function BlindReplay({ p }: { p: number }) {
       {/* timeline with the curtain */}
       <div>
         <div className="flex justify-between label text-ash-500">
-          <span>January</span>
+          <span>Jan</span>
           <span className="text-ink">14 July · the decision</span>
           <span>Today</span>
         </div>
@@ -36,13 +36,13 @@ export function BlindReplay({ p }: { p: number }) {
       <div className="grid grid-cols-[auto_1fr] items-start gap-x-6 gap-y-8 sm:gap-x-10">
         <p className="figure text-[clamp(6rem,14vw,10rem)] leading-[0.8]" style={{ opacity: named }}>1</p>
         <div style={{ opacity: named }}>
-          <p className="display text-4xl md:text-5xl">named</p>
-          <p className="mt-2 text-lg text-ash-700">in the July decision</p>
+          <p className="display text-4xl md:text-5xl">reaction planned for</p>
+          <p className="mt-2 text-lg text-ash-700">in the team&rsquo;s July pricing decision</p>
         </div>
 
         <p className="figure text-[clamp(6rem,14vw,10rem)] leading-[0.8] text-break" style={{ opacity: span(p, 0.4, 0.46) }}>{n}</p>
         <div style={{ opacity: span(p, 0.4, 0.46) }}>
-          <p className="display text-4xl text-break md:text-5xl">answered</p>
+          <p className="display text-4xl text-break md:text-5xl">reactions came</p>
           <ul className="mt-3 flex flex-wrap gap-2">
             {ANSWERED.map((a, i) => (
               <li

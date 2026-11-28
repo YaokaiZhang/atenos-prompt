@@ -91,7 +91,7 @@ export function Cascade({ p }: { p: number }) {
           <p className="label text-ash-500">Planned cost</p>
           <p className="figure mt-2 text-6xl md:text-7xl">€90k</p>
         </div>
-        <div style={{ opacity: span(p, 0.45, 0.55) }}>
+        <div style={{ opacity: span(p, 0.5, 0.58) }}>
           <p className="label text-break">Real cost</p>
           <p className="figure mt-2 text-7xl text-break md:text-[7.5rem]">€{cost >= 1000 ? (cost / 1000).toFixed(2) + "M" : cost + "k"}</p>
         </div>

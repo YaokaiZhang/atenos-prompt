@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useState } from "react";
 import { ease, out, span, useLoopClock } from "@/lib/motion";
 
 /**
@@ -11,7 +12,7 @@ import { ease, out, span, useLoopClock } from "@/lib/motion";
 const C = 400;
 const R_IN = 150;
 const R_OUT = 290;
-const HALF = 8.5;
+const HALF = 7;
 
 const INSIDE = ["CEO", "CFO", "Sales", "Ops", "Service", "Plant"];
 const OUTSIDE = ["Customers", "Rivals", "Partners", "Press", "Suppliers", "Lenders"];
@@ -40,27 +41,36 @@ const SETTLE = spiralPath(300, 6, 3.25, 30, 0);
 
 const CAPTIONS = [
   { at: 0, text: "A fix is decided" },
-  { at: 0.9, text: "It runs through your company" },
-  { at: 2.6, text: "Then out to the world" },
-  { at: 3.9, text: "The world answers" },
+  { at: 0.4, text: "It runs through your company" },
+  { at: 1.3, text: "Then out to the world" },
+  { at: 2.1, text: "The world answers" },
 ];
 
 export function HeroRipple({ className = "" }: { className?: string }) {
-  const { ref, t } = useLoopClock<HTMLDivElement>(HALF * 2, HALF + 7.2);
+  const { ref, t } = useLoopClock<HTMLDivElement>(HALF * 2, HALF + 4.5);
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setNarrow(e.contentRect.width < 520));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref]);
+  const fs = narrow ? 1.6 : 1;
   const settleRun = t >= HALF;
   const s = t % HALF;
 
-  const pulse = span(s, 0, 0.8);
-  const ripIn = out(span(s, 0.7, 2.3));
-  const ripOut = out(span(s, 2.4, 3.8));
-  const echo = ease(span(s, 3.8, 4.9));
-  const traj = ease(span(s, 4.9, 7.6));
-  const fade = 1 - span(s, 8.0, 8.5);
-  const culpritHot = !settleRun && s > 2.0;
+  const pulse = span(s, 0, 0.4);
+  const ripIn = out(span(s, 0.3, 1.3));
+  const ripOut = out(span(s, 1.3, 2.1));
+  const echo = ease(span(s, 2.1, 2.7));
+  const traj = ease(span(s, 2.7, 4.3));
+  const fade = 1 - span(s, 6.5, 7);
+  const culpritHot = !settleRun && s > 1.0;
 
   const caption =
-    s >= 4.9 ? (settleRun ? "Settles" : "Spirals") : [...CAPTIONS].reverse().find((c) => s >= c.at)!.text;
-  const end = s >= 4.9;
+    s >= 2.7 ? (settleRun ? "Settles" : "Spirals") : [...CAPTIONS].reverse().find((c) => s >= c.at)!.text;
+  const end = s >= 2.7;
 
   return (
     <div ref={ref} className={`relative ${className}`}>
@@ -69,8 +79,8 @@ export function HeroRipple({ className = "" }: { className?: string }) {
           {/* rings */}
           <circle cx={C} cy={C} r={R_IN} fill="var(--color-inside-soft)" fillOpacity={0.55} stroke="var(--color-inside)" strokeOpacity={0.35} />
           <circle cx={C} cy={C} r={R_OUT} fill="none" stroke="var(--color-ink)" strokeOpacity={0.18} strokeDasharray="2 6" />
-          <text x={C} y={C + 62} textAnchor="middle" className="label" fontSize={14} fill="var(--color-inside)">your company</text>
-          <text x={C} y={C - R_OUT - 22} textAnchor="middle" className="label" fontSize={14} fill="var(--color-ash-700)">the world</text>
+          <text x={C} y={C + 62} textAnchor="middle" className="svg-label" fontSize={narrow ? 26 : 16} fill="var(--color-inside)">your company</text>
+          <text x={C} y={C - R_OUT - 22} textAnchor="middle" className="svg-label" fontSize={narrow ? 28 : 19} fill="var(--color-ash-700)">the world</text>
 
           {/* spokes */}
           {INSIDE.map((_, i) => {
@@ -107,13 +117,13 @@ export function HeroRipple({ className = "" }: { className?: string }) {
             const a = pos(i, 6, R_IN);
             const lit = span(ripIn, i / 7, i / 7 + 0.25);
             const hot = culpritHot && i === CULPRIT;
-            const ok = settleRun && i === CULPRIT && s > 2.0;
+            const ok = settleRun && i === CULPRIT && s > 1.0;
             const fill = hot ? "var(--color-break)" : ok ? "var(--color-settle)" : lit > 0 ? "var(--color-inside)" : "var(--color-card)";
             return (
               <g key={name}>
-                {hot && s < 3.6 && <circle cx={a.x} cy={a.y} r={20} fill="none" stroke="var(--color-break)" className="ping" />}
+                {hot && s < 2.1 && <circle cx={a.x} cy={a.y} r={20} fill="none" stroke="var(--color-break)" className="ping" />}
                 <circle cx={a.x} cy={a.y} r={hot ? 17 : 13} fill={fill} stroke="var(--color-inside)" strokeWidth={2} style={{ transition: "r 300ms, fill 300ms" }} />
-                <text x={a.x} y={a.y + (a.y > C ? 40 : -26)} textAnchor="middle" fontSize={20} fontWeight={600} fill={hot ? "var(--color-break)" : "var(--color-inside)"} style={{ fontStretch: "75%" }}>{name}</text>
+                <text x={a.x} y={a.y + (a.y > C ? 40 * fs : -24 * fs)} textAnchor="middle" fontSize={20 * fs} fontWeight={600} fill={hot ? "var(--color-break)" : "var(--color-inside)"} style={{ fontStretch: "75%" }}>{name}</text>
               </g>
             );
           })}
@@ -126,7 +136,7 @@ export function HeroRipple({ className = "" }: { className?: string }) {
             return (
               <g key={name}>
                 <rect x={a.x - 11} y={a.y - 11} width={22} height={22} fill={angry ? "var(--color-break)" : lit > 0 ? "var(--color-ink)" : "var(--color-card)"} stroke="var(--color-ink)" strokeWidth={2} style={{ transition: "fill 300ms" }} />
-                <text x={a.x + (a.x > C + 5 ? 24 : a.x < C - 5 ? -24 : 0)} y={a.y + (Math.abs(a.x - C) < 5 ? (a.y > C ? 42 : -24) : 7)} textAnchor={a.x > C + 5 ? "start" : a.x < C - 5 ? "end" : "middle"} fontSize={22} fontWeight={560} fill="var(--color-ink)" style={{ fontStretch: "80%" }}>{name}</text>
+                <text x={narrow ? a.x : a.x + (a.x > C + 5 ? 24 : a.x < C - 5 ? -24 : 0)} y={narrow ? a.y + (a.y > C ? 50 : -24) : a.y + (Math.abs(a.x - C) < 5 ? (a.y > C ? 42 : -24) : 7)} textAnchor={narrow ? "middle" : a.x > C + 5 ? "start" : a.x < C - 5 ? "end" : "middle"} fontSize={22 * fs} fontWeight={560} fill="var(--color-ink)" style={{ fontStretch: "80%" }}>{name}</text>
               </g>
             );
           })}

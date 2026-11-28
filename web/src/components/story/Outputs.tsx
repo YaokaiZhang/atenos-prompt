@@ -16,11 +16,11 @@ export function Outputs({ p }: { p: number }) {
       </div>
       <ul>
         {OPTIONS.map((o, i) => {
-          const t = span(p, 0.06 + i * 0.17, 0.2 + i * 0.17);
+          const t = span(p, 0.02 + i * 0.12, 0.16 + i * 0.12);
           const e = ease(t);
           return (
             <li key={o.key} className="grid grid-cols-[2.5rem_minmax(0,1fr)_6rem] items-center gap-x-4 gap-y-1 border-t border-ink/70 py-4 md:grid-cols-[2.5rem_minmax(0,1fr)_7.5rem_7rem_5.5rem]"
-              style={{ opacity: 0.15 + 0.85 * e, transform: `translateX(${(1 - e) * 16}px)` }}>
+              style={{ opacity: e, transform: `translateX(${(1 - e) * 16}px)` }}>
               <span className="figure row-span-2 text-4xl md:row-span-1">{o.key}</span>
               <span className="min-w-0">
                 <span className="block text-lg leading-tight font-semibold md:text-xl">{o.name.split(",")[0]}</span>

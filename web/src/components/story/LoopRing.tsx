@@ -9,12 +9,12 @@ import { ease, span } from "@/lib/motion";
  */
 
 const STEPS = [
-  { n: 1, text: "The world reacts", tone: "outside" },
+  { n: 1, text: "Customers and rivals react", tone: "outside" },
   { n: 2, text: "Your company reacts", tone: "inside" },
-  { n: 3, text: "Breaks stored as tests", tone: "break" },
-  { n: 4, text: "Fix plays as a new move", tone: "ink" },
-  { n: 5, text: "Re-check every break", tone: "ink" },
-  { n: 6, text: "Settle or spiral", tone: "settle" },
+  { n: 3, text: "New problems go on the list", tone: "break" },
+  { n: 4, text: "Your team adds a fix", tone: "ink" },
+  { n: 5, text: "Re-check the whole list", tone: "ink" },
+  { n: 6, text: "Settles or spirals", tone: "settle" },
 ] as const;
 
 const C = 300, R = 220;
@@ -68,7 +68,7 @@ export function LoopRing({ p }: { p: number }) {
         {!done && <circle cx={dot.x} cy={dot.y} r={9} fill="var(--color-ink)" />}
 
         {/* centre: the store of permanent tests */}
-        <text x={C} y={C - 62} textAnchor="middle" className="label" fontSize={24} fill="var(--color-ash-500)">Stored tests</text>
+        <text x={C} y={C - 62} textAnchor="middle" className="svg-label" fontSize={24} fill="var(--color-ash-500)">Problem list</text>
         {Array.from({ length: 2 }).map((_, k) => {
           const shown = k < stored;
           const ok = k < passed;
@@ -80,7 +80,7 @@ export function LoopRing({ p }: { p: number }) {
             </g>
           );
         })}
-        <text x={C} y={C + 70} textAnchor="middle" className="label" fontSize={24} fill="var(--color-ash-500)">Round {done ? 3 : lap + 1}</text>
+        <text x={C} y={C + 70} textAnchor="middle" className="svg-label" fontSize={24} fill="var(--color-ash-500)">Round {done ? 3 : lap + 1}</text>
         {done && (
           <text x={C} y={C + 112} textAnchor="middle" fontSize={50} fontWeight={680} fill="var(--color-settle)" style={{ fontStretch: "66%", opacity: ease(span(p, 0.86, 0.95)) }}>SETTLES</text>
         )}

@@ -50,7 +50,7 @@ export function Demo() {
   useEffect(() => {
     if (status !== "playing") return;
     const b = beats[bi];
-    const ms = !b ? 500 : b.kind === "result" ? 2000 : b.kind === "fix" ? 1500 : 1700;
+    const ms = !b ? 500 : b.kind === "result" ? 2700 : b.kind === "fix" ? 1900 : 2400;
     const id = setTimeout(advance, ms);
     return () => clearTimeout(id);
   }, [status, bi, ri, beats, advance]);
@@ -62,11 +62,17 @@ export function Demo() {
     }
   }, [status]);
 
+  const toStage = () => setTimeout(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const top = el.getBoundingClientRect().top;
+    if (Math.abs(top) > 8) el.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  }, 60);
   const start = (r: Run = run) => {
-    setRun(r); setRi(0); setBi(0); setView(null); setStatus("playing");
+    setRun(r); setRi(0); setBi(0); setView(null); setStatus("playing"); toStage();
   };
   const reset = (r: Run) => { setRun(r); setRi(0); setBi(-1); setView(null); setStatus("ready"); };
-  const playFix = () => { setRi(ri + 1); setBi(0); setStatus("playing"); setView(null); };
+  const playFix = () => { setRi(ri + 1); setBi(0); setStatus("playing"); setView(null); toStage(); };
   const step = () => {
     setView(null);
     if (status === "ready") { setBi(0); setStatus("paused"); return; }
@@ -76,7 +82,6 @@ export function Demo() {
   };
   const oneChange = () => {
     start(WEEKLY);
-    setTimeout(() => stageRef.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }), 50);
   };
 
   // What the ring and the card show
@@ -108,36 +113,51 @@ export function Demo() {
   return (
     <div>
       {/* The move */}
-      <section className="mx-auto max-w-[1500px] px-4 pt-6 pb-10 md:px-10 md:pt-10">
-        <p className="label text-ash-500">The move · Vireon, a mid-size pump maker</p>
-        <div className="mt-4 grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
+      <section className="mx-auto max-w-[1500px] px-4 pt-2 pb-6 md:px-10">
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center lg:gap-10">
           <div>
-            <h1 className="display text-[clamp(3.2rem,8vw,7.5rem)]">{MOVE.title}</h1>
-            <p className="mt-5 max-w-[30ch] text-2xl leading-snug text-ash-700 md:text-[1.75rem]">{MOVE.text}</p>
+            <p className="label text-ash-500">The case · Vireon, a mid-size pump maker</p>
+            <h1 className="display mt-2 text-[clamp(2.8rem,5.4vw,5rem)]">{MOVE.title}</h1>
+            <p className="mt-2 max-w-[42ch] text-xl leading-snug text-ash-700 md:text-2xl">{MOVE.text}</p>
           </div>
-          <div className="border-2 border-ink bg-card p-5 md:p-6">
-            <p className="label text-ash-500">The team&rsquo;s fix</p>
-            <p className="display mt-3 text-[clamp(2.2rem,4vw,3.4rem)]">&ldquo;{MOVE.teamFix}&rdquo;</p>
-            <p className="mt-4 flex items-baseline gap-3 text-lg text-ash-700">Planned cost <span className="figure text-4xl text-ink">€90k</span></p>
+          <div className="border-2 border-ink bg-card px-5 py-4">
+            <p className="label text-ash-500">The team&rsquo;s fix · planned cost <span className="figure text-xl text-ink">€90k</span></p>
+            <p className="display mt-2 text-[clamp(2rem,3vw,2.8rem)]">&ldquo;{MOVE.teamFix}&rdquo;</p>
           </div>
         </div>
       </section>
 
       {/* Stage */}
-      <section ref={stageRef} className="scroll-mt-4 border-t border-ink/80" aria-label="Round by round playback">
-        <div className="mx-auto max-w-[1500px] px-4 py-8 md:px-10">
-          {/* run selector + controls */}
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <section ref={stageRef} className="scroll-mt-2 border-t border-ink/80" aria-label="Round by round playback">
+        <div className="mx-auto max-w-[1500px] px-4 py-4 md:px-10">
+          {/* run selector + rounds + controls, one row */}
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
             <div className="grid grid-cols-2 border-2 border-ink" role="tablist" aria-label="Which version to play">
               {[AS_PLANNED, WEEKLY].map((r) => (
                 <button key={r.id} role="tab" aria-selected={run.id === r.id} onClick={() => reset(r)}
-                  className={`px-4 py-3 text-left text-base leading-tight font-semibold transition-colors md:text-lg ${run.id === r.id ? (r.id === "weekly" ? "bg-settle text-paper" : "bg-ink text-paper") : "bg-paper text-ink hover:bg-mist"}`}>
-                  <span className="block label opacity-70">{r.id === "weekly" ? "One change" : "As decided"}</span>
+                  className={`px-3.5 py-2 text-left text-base leading-tight font-semibold transition-colors md:text-lg ${run.id === r.id ? (r.id === "weekly" ? "bg-settle text-paper" : "bg-ink text-paper") : "bg-paper text-ink hover:bg-mist"}`}>
+                  <span className="block text-sm font-medium opacity-75">{r.id === "weekly" ? "One change" : "As decided"}</span>
                   {r.id === "weekly" ? "At the 1 Dec weekly" : "On a call, 26 Nov"}
                 </button>
               ))}
             </div>
-            <div className="flex flex-wrap items-center gap-3">
+            <ol className="flex flex-wrap items-center gap-1.5" aria-label="Rounds">
+              {run.rounds.map((r, i) => {
+                const done = i < ri || (i === ri && status === "done");
+                const live = i === ri && bi >= 0;
+                const on = shownRi === i && bi >= 0;
+                return (
+                  <li key={r.n}>
+                    <button disabled={!done && !live} onClick={() => setView(i === ri && !done ? null : i)} aria-label={`Round ${r.n}`}
+                      className={`flex h-[3.4rem] items-baseline gap-1.5 border-2 px-3 pt-2 transition-colors disabled:cursor-default ${on ? "border-ink bg-ink text-paper" : done ? "border-ink hover:bg-mist" : "border-line text-ash-300"}`}>
+                      <span className="text-sm font-medium">R</span><span className="figure text-3xl">{r.n}</span>
+                    </button>
+                  </li>
+                );
+              })}
+              {view !== null && <li><button onClick={() => setView(null)} className="px-2 text-base underline underline-offset-4">Back to live</button></li>}
+            </ol>
+            <div className="flex flex-wrap items-center gap-2.5 lg:ml-auto">
               {status === "ready" && <button onClick={() => start()} className="bg-inside px-6 py-3.5 text-lg font-semibold text-paper hover:bg-ink">▶ Play round 1</button>}
               {status === "playing" && <button onClick={() => setStatus("paused")} className="border-2 border-ink px-5 py-3 text-lg font-semibold hover:bg-mist">❚❚ Pause</button>}
               {status === "paused" && <button onClick={() => setStatus("playing")} className="bg-inside px-6 py-3.5 text-lg font-semibold text-paper hover:bg-ink">▶ Play</button>}
@@ -146,37 +166,18 @@ export function Demo() {
             </div>
           </div>
 
-          {/* round chips */}
-          <ol className="mt-6 flex flex-wrap gap-2" aria-label="Rounds">
-            {run.rounds.map((r, i) => {
-              const done = i < ri || (i === ri && status === "done");
-              const live = i === ri && bi >= 0;
-              const on = shownRi === i && bi >= 0;
-              return (
-                <li key={r.n}>
-                  <button disabled={!done && !live} onClick={() => setView(i === ri && !done ? null : i)}
-                    className={`min-w-[4.5rem] border-2 px-3 py-2 text-left transition-colors disabled:cursor-default ${on ? "border-ink bg-ink text-paper" : done ? "border-ink hover:bg-mist" : "border-line text-ash-300"}`}>
-                    <span className="block label opacity-70">Round</span>
-                    <span className="figure text-2xl">{r.n}</span>
-                  </button>
-                </li>
-              );
-            })}
-            {view !== null && <li><button onClick={() => setView(null)} className="h-full px-3 text-base underline underline-offset-4">Back to live</button></li>}
-          </ol>
-
           <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
             {/* left: ring + store + cost */}
             <div>
-              <div className="mx-auto max-w-[480px]"><Ring inRoom={ROOM[run.id]} reacted={reacted} active={activeReaction} activeKey={`${run.id}-${ri}-${bi}`} round={bi < 0 ? 0 : shownRound.n} phase={phase} /></div>
+              <div className="mx-auto max-w-[440px]"><Ring inRoom={ROOM[run.id]} reacted={reacted} active={activeReaction} activeKey={`${run.id}-${ri}-${bi}`} round={bi < 0 ? 0 : shownRound.n} phase={phase} /></div>
               {activeReaction && (
                 <p key={`${ri}-${bi}`} className="log-in mt-3 border-l-4 bg-card py-2 pl-3 text-lg leading-snug lg:hidden" style={{ borderColor: reactionColor(activeReaction) }}>
                   <Who id={activeReaction.who} /> {activeReaction.text}
                 </p>
               )}
               <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2 text-base text-ash-700">
-                <span className="flex items-center gap-2"><span className="inline-block h-3.5 w-3.5 rounded-full bg-inside" />Vireon (the mirror)</span>
-                <span className="flex items-center gap-2"><span className="inline-block h-3.5 w-3.5 border-2 border-ink" />The world</span>
+                <span className="flex items-center gap-2"><span className="inline-block h-3.5 w-3.5 rounded-full bg-inside" />Inside Vireon</span>
+                <span className="flex items-center gap-2"><span className="inline-block h-3.5 w-3.5 border-2 border-ink" />Customers and rivals</span>
                 <span className="flex items-center gap-2"><span className="inline-block h-3.5 w-3.5 rounded-full border-2 border-dashed border-ash-500" />Not in the room</span>
               </div>
 
@@ -189,7 +190,7 @@ export function Demo() {
                   <p className="mt-1 text-base text-ash-500">planned €90k</p>
                 </div>
                 <div>
-                  <p className="label text-ash-500">Stored tests</p>
+                  <p className="label text-ash-500">Problem list</p>
                   <ul className="mt-3 flex gap-2">
                     {ALL_BREAKS.map((id) => {
                       const s = stored.has(id);
@@ -202,7 +203,7 @@ export function Demo() {
                       );
                     })}
                   </ul>
-                  <p className="mt-2 text-base text-ash-500">{run.id === "weekly" ? "kept from the first run" : "each break, kept for good"}</p>
+                  <p className="mt-2 text-base text-ash-500">{run.id === "weekly" ? "carried over, re-checked" : "re-checked after every fix"}</p>
                 </div>
               </div>
             </div>
@@ -226,16 +227,25 @@ export function Demo() {
               )}
 
               {status === "awaiting" && view === null && run.rounds[ri].nextFix && (
-                <div className="log-in mt-6 border-2 border-ink bg-ink p-5 text-paper md:p-7">
-                  <p className="label text-paper/60">Your team proposes a fix</p>
-                  <p className="display mt-3 text-[clamp(2rem,3.6vw,3rem)]">{run.rounds[ri].nextFix}</p>
-                  <button onClick={playFix} className="mt-6 bg-paper px-6 py-3.5 text-lg font-semibold text-ink hover:bg-inside-soft">Play it through Vireon, then the world →</button>
-                </div>
+                <p className="log-in mt-6 border-l-4 border-ink pl-4 text-xl font-semibold">Paused. Your team has a fix ready ↓</p>
               )}
             </div>
           </div>
         </div>
       </section>
+
+      {/* The team's next fix: a bar that cannot be missed */}
+      {status === "awaiting" && view === null && run.rounds[ri].nextFix && (
+        <div className="fix-bar fixed inset-x-0 bottom-0 z-50 border-t-4 border-inside bg-ink text-paper shadow-[0_-12px_40px_rgba(17,22,29,0.35)]" role="dialog" aria-label="Your team proposes a fix">
+          <div className="mx-auto flex max-w-[1500px] flex-col gap-4 px-4 py-5 md:flex-row md:items-center md:justify-between md:gap-10 md:px-10 md:py-6">
+            <div>
+              <p className="label text-[#9aa5ff]">Round {ri + 1} found problems · your team proposes a fix</p>
+              <p className="display mt-2 text-[clamp(2rem,3.4vw,3.2rem)]">{run.rounds[ri].nextFix}</p>
+            </div>
+            <button onClick={playFix} className="fix-cta shrink-0 bg-paper px-6 py-4 text-lg font-semibold text-ink hover:bg-inside-soft md:text-xl">▶ Play it through Vireon, then the world</button>
+          </div>
+        </div>
+      )}
 
       {/* Verdict */}
       <div ref={verdictRef}>
@@ -296,7 +306,7 @@ function RoundCard({ round, visible, activeBeat }: { round: Round; visible: Beat
       {result && (
         <div className="log-in grid gap-4 border-t border-ink/70 pt-5 sm:grid-cols-2">
           <div>
-            <p className="label text-break">New breaks stored</p>
+            <p className="label text-break">New problems found</p>
             {round.breaks.length ? (
               <ul className="mt-2 flex flex-col gap-2">
                 {round.breaks.map((b) => <li key={b.id} className="text-lg font-semibold text-break"><span className="figure mr-2">{b.id}</span>{b.text}</li>)}
@@ -304,11 +314,11 @@ function RoundCard({ round, visible, activeBeat }: { round: Round; visible: Beat
             ) : <p className="mt-2 text-lg text-settle font-semibold">None</p>}
           </div>
           <div>
-            <p className="label text-ash-500">Re-check of earlier breaks</p>
+            <p className="label text-ash-500">Earlier problems re-checked</p>
             {round.recheck.length ? (
               <ul className="mt-2 flex flex-wrap gap-2">
                 {round.recheck.map((c) => (
-                  <li key={c.id} className={`px-2.5 py-1 text-lg font-bold text-paper ${c.pass ? "bg-settle" : "bg-break"}`}>{c.id} {c.pass ? "✓ holds" : "✗ reopened"}</li>
+                  <li key={c.id} className={`px-2.5 py-1 text-lg font-bold text-paper ${c.pass ? "bg-settle" : "bg-break"}`}>{c.id} {c.pass ? "✓ OK" : "✗ still open"}</li>
                 ))}
               </ul>
             ) : <p className="mt-2 text-lg text-ash-500">Nothing to re-check yet</p>}

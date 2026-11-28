@@ -17,14 +17,14 @@ export default function Home() {
 
       <header className="reveal mx-auto grid max-w-[1500px] items-center gap-6 px-4 pt-4 pb-16 md:px-10 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:gap-10 lg:pb-10" data-shown="">
         <div className="relative z-10">
-          <p className="label text-ash-500 animate-rise">Rehearse a strategic move before you commit</p>
+          <p className="label text-ash-500 animate-rise">For leadership teams, before a big decision</p>
           <h1 className="display mt-5 text-[clamp(3.6rem,7.4vw,8.4rem)]">
             <span className="block animate-rise [animation-delay:80ms]">Will your fix</span>
             <span className="block animate-rise [animation-delay:200ms]"><span className="text-settle">settle</span> or</span>
             <span className="block animate-rise text-break [animation-delay:320ms]">spiral?</span>
           </h1>
           <p className="mt-7 max-w-[34ch] text-xl leading-snug text-ash-700 animate-rise [animation-delay:480ms] md:text-2xl">
-            Undertow plays every fix through your own company, then the world, round after round.
+            A tariff hits, a customer walks, a rival cuts prices. Your team agrees a fix. Undertow plays it through your own company, then your customers and rivals, before you commit.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-4 animate-rise [animation-delay:620ms]">
             <Link href="/demo" className="bg-ink px-6 py-4 text-lg font-semibold text-paper transition-colors hover:bg-inside">Play the Vireon case →</Link>
@@ -35,14 +35,29 @@ export default function Home() {
       </header>
 
       <Reveal className="border-t border-ink/80 bg-ink text-paper" label="The key insight">
-        <div className="mx-auto max-w-[1500px] px-4 py-20 md:px-10 md:py-28">
-          <p className="display text-[clamp(3rem,8vw,7.5rem)] [overflow-y:clip]">
-            <span className="reveal-rise block">Many spirals</span>
-            <span className="reveal-rise block text-[#9aa5ff] [--d:120ms]">start inside.</span>
-          </p>
-          <p className="reveal-fade mt-8 max-w-[30ch] text-2xl leading-snug text-paper/75 [--d:300ms] md:text-3xl">
-            The fix was right. Your own company&rsquo;s wiring made it fail.
-          </p>
+        <div className="mx-auto grid max-w-[1500px] gap-12 px-4 py-20 md:px-10 md:py-28 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:items-center lg:gap-16">
+          <div>
+            <p className="display text-[clamp(3rem,8vw,7.5rem)] [overflow-y:clip]">
+              <span className="reveal-rise block">Many spirals</span>
+              <span className="reveal-rise block text-[#9aa5ff] [--d:120ms]">start inside.</span>
+            </p>
+            <p className="reveal-fade mt-8 max-w-[30ch] text-2xl leading-snug text-paper/75 [--d:300ms] md:text-3xl">
+              The fix was right. Your own company&rsquo;s wiring made it fail.
+            </p>
+          </div>
+          <ol className="flex flex-col">
+            {[
+              { k: "€90k", t: "The fix: give two customers price protection. Cheap.", c: "text-paper" },
+              { k: "3 of 6", t: "Bosses on the call when it was agreed. Services wasn’t.", c: "text-[#9aa5ff]" },
+              { k: "4 Dec", t: "Services’ standing rule renews a third customer at full price.", c: "text-[#9aa5ff]" },
+              { k: "€1.24M", t: "What the cheap fix costs once customers compare notes.", c: "text-[#ff9b80]" },
+            ].map((r, i) => (
+              <li key={r.k} className="reveal-fade grid grid-cols-[7.5rem_1fr] items-baseline gap-5 border-t border-paper/20 py-5 sm:grid-cols-[10rem_1fr]" style={{ ["--d" as string]: `${200 + i * 160}ms` }}>
+                <span className={`figure text-5xl sm:text-6xl ${r.c}`}>{r.k}</span>
+                <span className="text-xl leading-snug text-paper/80 md:text-[1.35rem]">{r.t}</span>
+              </li>
+            ))}
+          </ol>
         </div>
       </Reveal>
 

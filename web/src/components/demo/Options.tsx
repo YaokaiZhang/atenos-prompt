@@ -8,7 +8,7 @@ import { useAutoPlay } from "@/lib/motion";
 export function Options() {
   const { ref, p, shown } = useAutoPlay<HTMLElement>(3200, 0.2);
   return (
-    <section id="options" ref={ref} data-shown={shown ? "" : undefined} className="reveal scroll-mt-4 border-t-2 border-ink">
+    <section id="options" ref={ref} data-shown={shown ? "" : undefined} className="scroll-mt-4 border-t-2 border-ink">
       <div className="mx-auto max-w-[1500px] px-4 py-14 md:px-10 md:py-20">
         <p className="reveal-fade label text-ash-500">Other ways to answer the tariff</p>
         <h2 className="display mt-4 text-[clamp(2.8rem,6vw,5.4rem)] [overflow-y:clip]"><span className="reveal-rise block">Four options, played out</span></h2>
@@ -46,7 +46,7 @@ export function Options() {
 export function Signals() {
   const { ref, p, shown } = useAutoPlay<HTMLElement>(2200, 0.25);
   return (
-    <section ref={ref} data-shown={shown ? "" : undefined} className="reveal border-t border-ink/70">
+    <section ref={ref} data-shown={shown ? "" : undefined} className="border-t border-ink/70">
       <div className="mx-auto grid max-w-[1500px] gap-10 px-4 py-14 md:px-10 md:py-20 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
         <div>
           <p className="reveal-fade label text-ash-500">Signals to watch</p>

@@ -102,7 +102,7 @@ export function Ring({
 
       <circle cx={C} cy={C} r={40} fill="var(--color-ink)" />
       <text x={C} y={C - 2} textAnchor="middle" fontSize={20} fontWeight={700} fill="var(--color-paper)" style={{ fontStretch: "70%", letterSpacing: "0.04em" }}>{round === 0 ? "MOVE" : "FIX"}</text>
-      <text x={C} y={C + 22} textAnchor="middle" className="label" fontSize={14} fill="var(--color-paper)" opacity={0.7}>{round === 0 ? "" : `round ${round}`}</text>
+      <text x={C} y={C + 22} textAnchor="middle" className="svg-label" fontSize={15} fill="var(--color-paper)" opacity={0.75}>{round === 0 ? "" : `round ${round}`}</text>
     </svg>
   );
 }
