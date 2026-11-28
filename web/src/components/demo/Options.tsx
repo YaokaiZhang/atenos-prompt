@@ -35,7 +35,7 @@ export function FixCheck() {
   return (
     <section ref={ref} id="fixes" className="scroll-mt-4 border-t-2 border-ink" aria-label="Fix check">
       <div className="mx-auto max-w-[1500px] px-4 py-14 md:px-10">
-        <p className="label text-ash-700">Not options: fixes for the blind spots · settle or spiral</p>
+        <p className="label text-ash-700">Step 3 · Test fixes for the blind spots · settle or spiral</p>
         <h2 className="display mt-3 text-[clamp(2.8rem,5vw,4.8rem)]">Four fixes to test</h2>
         <p className="mt-3 max-w-[48ch] text-xl text-ash-700">Each fix is played back as a new move, to see whether it holds or sets off something bigger.</p>
         <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">

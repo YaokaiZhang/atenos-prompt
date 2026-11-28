@@ -11,7 +11,7 @@ import { OPTION_NAME, PAY_FACTS, RANK_STAGES, THE_RULE, type OptionKey } from "@
 const ROW = 116;
 const TONE = { break: "text-break", settle: "text-settle", maybe: "text-[#865800]", ash: "text-ash-700" } as const;
 
-export function RankingFlip({ stage, onStage, factsShown = 4, ruleShown = true }: { stage: 0 | 1 | 2; onStage?: (s: 0 | 1 | 2) => void; factsShown?: number; ruleShown?: boolean }) {
+export function RankingFlip({ stage, onStage, factsShown = 4, ruleShown = true, fromCheck = false }: { stage: 0 | 1 | 2; onStage?: (s: 0 | 1 | 2) => void; factsShown?: number; ruleShown?: boolean; fromCheck?: boolean }) {
   const st = RANK_STAGES[stage];
   const prev = stage > 0 ? RANK_STAGES[stage - 1] : null;
   // while rows swap places, the ones going down step aside (right, faded, underneath) so cards never sit on top of each other
@@ -101,7 +101,7 @@ export function RankingFlip({ stage, onStage, factsShown = 4, ruleShown = true }
           <div key="s0" className="log-in">
             <p className="label text-ash-700">Ranked on the market case</p>
             <p className="display mt-4 text-[clamp(2.4rem,3.6vw,3.4rem)]">Southeast Asia wins on paper.</p>
-            <p className="mt-4 max-w-[30ch] text-xl text-ash-700">Now play it through the company that would have to run it.</p>
+            <p className="mt-4 max-w-[34ch] text-xl text-ash-700">{fromCheck ? "Now play it through the company that would run it, with the pay-plan contradiction from step 1 loaded in." : "Now play it through the company that would have to run it."}</p>
           </div>
         )}
         {stage >= 1 && (
@@ -113,7 +113,7 @@ export function RankingFlip({ stage, onStage, factsShown = 4, ruleShown = true }
                 <p className="mt-2 text-lg text-ash-700">{THE_RULE.detail}</p>
               </div>
             )}
-            <p className={`label ${stage === 2 ? "text-ash-700" : "text-break"}`}>{stage === 2 ? "What the rule answers · the 2027 pay plan" : "Why it drops · the 2027 pay plan"}</p>
+            <p className={`label ${stage === 2 ? "text-ash-700" : "text-break"}`}>{stage === 2 ? "What the rule answers · the 2027 pay plan" : fromCheck ? "Why it drops · found in step 1" : "Why it drops · the 2027 pay plan"}</p>
             <ul className="mt-3">
               {PAY_FACTS.map((f, i) => (
                 <li key={f.k} className={`grid grid-cols-[9rem_1fr] items-baseline gap-4 border-t border-line py-3 transition-all duration-500 ${stage === 2 ? "opacity-45" : ""}`}

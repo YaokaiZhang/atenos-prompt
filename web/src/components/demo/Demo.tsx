@@ -1,10 +1,11 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BREAK_TEXT, IN_ROOM, MOVE, OPTION_NAME, ROUNDS, THE_RULE, actor, type ActorId, type Reaction, type Round } from "@/lib/vireon";
+import { BREAK_TEXT, CHECK_BY_BREAK, CHECKS, IN_ROOM, MOVE, OPTION_NAME, ROUNDS, THE_RULE, actor, type ActorId, type Reaction, type Round } from "@/lib/vireon";
 import { Ring, reactionColor } from "./Ring";
 import { CountUp } from "./CountUp";
 import { RankingFlip } from "@/components/ui/RankingFlip";
 import { EvidenceChip } from "@/components/ui/Evidence";
+import { Check } from "./Check";
 
 type Beat = { kind: "fix" } | { kind: "inside"; r: Reaction } | { kind: "outside"; r: Reaction } | { kind: "result" };
 type Status = "ready" | "playing" | "paused" | "done";
@@ -132,6 +133,9 @@ export function Demo() {
         </div>
       </section>
 
+      {/* Step 1: the check */}
+      <Check onRehearse={start} />
+
       {/* Stage */}
       <section ref={stageRef} className="scroll-mt-2 border-t border-ink/80" aria-label="Round by round playback">
         <div className={`sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur transition-[transform,opacity] duration-300 ${flipNear ? "pointer-events-none -translate-y-full opacity-0" : ""}`}>
@@ -194,7 +198,8 @@ export function Demo() {
             <div ref={cardRef} className="min-w-0 scroll-mt-32">
               {bi < 0 && view === null ? (
                 <div className="flex h-full flex-col justify-center border-2 border-dashed border-line p-6 md:p-10">
-                  <p className="display text-[clamp(2.4rem,4.5vw,4rem)]">Five rounds,<br />on the real calendar</p>
+                  <p className="label text-ash-700">Step 2 · Rehearse, with the four conflicts loaded in</p>
+                  <p className="display mt-4 text-[clamp(2.4rem,4.5vw,4rem)]">Five rounds,<br />on the real calendar</p>
                   <p className="mt-5 max-w-[36ch] text-xl text-ash-700">From the US tariff in October to the December pay review. Every answer shows its evidence.</p>
                   <button onClick={start} className="mt-8 self-start bg-inside px-6 py-4 text-lg font-semibold text-paper hover:bg-ink">▶ Play the rounds</button>
                 </div>
@@ -211,7 +216,11 @@ export function Demo() {
         <div className="mx-auto max-w-[1500px] px-4 py-12 md:px-10">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
-              <p className="label text-break">The key result · December pay review</p>
+              <a href="#check" className="inline-flex items-center gap-3 border-2 border-break bg-break-soft px-3 py-1.5 text-lg font-semibold text-break hover:bg-paper">
+                <span className="label">Found in step 1</span>
+                <span>Contradiction: {CHECKS[0].title.toLowerCase()}</span>
+              </a>
+              <p className="label mt-4 text-break">The key result · what it does at the December pay review</p>
               <h2 className="display mt-3 text-[clamp(2.8rem,5vw,4.8rem)]">
                 {flip === 0 ? "How the options rank" : flip === 1 ? <>A drops. <span className="text-break">Paid against it.</span></> : <>One rule. <span className="text-settle">A is first again.</span></>}
               </h2>
@@ -228,7 +237,7 @@ export function Demo() {
             </div>
           </div>
           <div className="mt-8">
-            <RankingFlip stage={flip} onStage={(s) => { setFlip(s); setFacts(4); }} factsShown={flip === 1 ? facts : 4} />
+            <RankingFlip fromCheck stage={flip} onStage={(s) => { setFlip(s); setFacts(4); }} factsShown={flip === 1 ? facts : 4} />
           </div>
           <div className="mt-8 grid gap-6 border-t-2 border-ink pt-6 md:grid-cols-[auto_1fr] md:items-baseline md:gap-10">
             <p className="label text-ash-700">Last date to act</p>
@@ -283,7 +292,14 @@ function RoundCard({ round, visible, activeBeat }: { round: Round; visible: Beat
         <div className={`log-in border-2 p-4 ${round.key ? "border-break bg-break-soft" : "border-break/60"}`}>
           <p className="label text-break">Blind spot found</p>
           {round.breaks.map((b) => (
-            <p key={b.id} className={`mt-1 font-semibold text-break ${round.key ? "display text-[clamp(2rem,3vw,2.8rem)]" : "text-xl"}`}><span className="figure mr-2">{b.id}</span>{b.text}</p>
+            <div key={b.id}>
+              <p className={`mt-1 font-semibold text-break ${round.key ? "display text-[clamp(2rem,3vw,2.8rem)]" : "text-xl"}`}><span className="figure mr-2">{b.id}</span>{b.text}</p>
+              {CHECK_BY_BREAK[b.id] && (
+                <p className={`mt-2 text-lg ${round.key ? "font-semibold text-ink" : "text-ash-700"}`}>
+                  {round.key ? "This is what the pay-plan contradiction from step 1 costs. The ranking flips below." : `Flagged in step 1 · ${CHECK_BY_BREAK[b.id].label.toLowerCase()}`}
+                </p>
+              )}
+            </div>
           ))}
         </div>
       )}

@@ -8,7 +8,7 @@ import { useAutoPlay } from "@/lib/motion";
  */
 export function Scene({
   id,
-  index,
+  step,
   kicker,
   title,
   body,
@@ -19,7 +19,7 @@ export function Scene({
   threshold = 0.12,
 }: {
   id: string;
-  index: number;
+  step?: number;
   kicker: string;
   title: ReactNode;
   body: ReactNode;
@@ -41,7 +41,7 @@ export function Scene({
       <div className={`mx-auto grid max-w-[1500px] gap-8 px-4 py-10 md:px-10 md:py-12 lg:py-14 ${wide ? "lg:gap-10" : "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-16"}`}>
         <div className={`relative z-10 ${wide ? "lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-x-12" : ""}`}>
           <p className={`reveal-fade flex items-baseline gap-4 ${wide ? "lg:col-span-2" : ""} ${dark ? "text-paper/60" : "text-ash-700"}`}>
-            <span className="figure text-3xl">{String(index).padStart(2, "0")}</span>
+            {step && <span className="flex items-baseline gap-2"><span className="label">Step</span><span className="figure text-3xl">{step}</span><span aria-hidden className="label">·</span></span>}
             <span className="label">{kicker}</span>
           </p>
           <h2 className={`display mt-5 [overflow-y:clip] ${wide ? "text-[clamp(2.6rem,4.6vw,4.6rem)]" : "text-[clamp(2.9rem,6vw,5.6rem)]"}`}>

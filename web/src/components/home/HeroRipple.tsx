@@ -105,12 +105,12 @@ export function HeroRipple({ className = "" }: { className?: string }) {
             return <circle key={`pe${i}`} cx={a.x + (C - a.x) * echo} cy={a.y + (C - a.y) * echo} r={7} fill={LIT[round].ask.includes(i) ? "var(--color-maybe)" : "var(--color-ink)"} />;
           })}
 
-          {/* the blind spot sends its own shock out through the rings */}
-          {done && [0, 0.75].map((off) => {
-            const k = ((t - 3 * ROUND + off) % 1.5) / 1.5;
+          {/* the blind spot glows in place: one slow ring that stays inside its own space, clear of every label */}
+          {done && (() => {
             const p3 = pos(3, 6, R_IN);
-            return <circle key={`bs${off}`} cx={p3.x} cy={p3.y} r={20 + k * 300} fill="none" stroke="var(--color-break)" strokeWidth={3} strokeOpacity={0.7 * (1 - k)} />;
-          })}
+            const k = ((t - 3 * ROUND) % 2.4) / 2.4;
+            return <circle cx={p3.x} cy={p3.y} r={20 + out(k) * 12} fill="none" stroke="var(--color-break)" strokeWidth={2.5} strokeOpacity={0.6 * (1 - k)} />;
+          })()}
 
           {INSIDE.map((name, i) => {
             const a = pos(i, 6, R_IN);
@@ -120,7 +120,7 @@ export function HeroRipple({ className = "" }: { className?: string }) {
               <g key={name}>
                 {isHot && i === 3 && !done && round === 2 && <circle cx={a.x} cy={a.y} r={22} fill="none" stroke="var(--color-break)" strokeWidth={3} className="ping" />}
                 <circle cx={a.x} cy={a.y} r={isHot ? 18 : 13} fill={fill} stroke={isHot ? "var(--color-break)" : "var(--color-inside)"} strokeWidth={2} style={{ transition: "r 300ms, fill 300ms" }} />
-                <text x={a.x} y={a.y + (a.y > C ? 40 * fs : -24 * fs)} textAnchor="middle" fontSize={(i === 3 && payHot ? 24 : 20) * fs} fontWeight={650} fill={isHot ? "var(--color-break)" : "var(--color-inside)"} style={{ fontStretch: "75%" }}>{name}</text>
+                {!(i === 3 && payHot) && <text x={a.x} y={a.y + (a.y > C ? 40 * fs : -24 * fs)} textAnchor="middle" fontSize={20 * fs} fontWeight={650} fill={isHot ? "var(--color-break)" : "var(--color-inside)"} style={{ fontStretch: "75%" }}>{name}</text>}
               </g>
             );
           })}
@@ -166,8 +166,8 @@ export function HeroRipple({ className = "" }: { className?: string }) {
             const w = f * 0.6 * 15 + 24;
             return (
               <g className="log-in">
-                <rect x={C - w / 2} y={a.y + 58 * fs} width={w} height={f + 16} rx={3} fill="var(--color-break)" />
-                <text x={C} y={a.y + 58 * fs + f + 2} textAnchor="middle" fontSize={f} fontWeight={700} fill="var(--color-paper)" style={{ letterSpacing: "0.02em" }}>Pay: blind spot</text>
+                <rect x={C - w / 2} y={a.y + 40 * fs} width={w} height={f + 16} rx={3} fill="var(--color-break)" />
+                <text x={C} y={a.y + 40 * fs + f + 2} textAnchor="middle" fontSize={f} fontWeight={700} fill="var(--color-paper)" style={{ letterSpacing: "0.02em" }}>Pay: blind spot</text>
               </g>
             );
           })()}

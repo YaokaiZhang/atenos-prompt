@@ -243,3 +243,62 @@ export const SIGNALS = [
   { name: "The distributor's other customers", value: "7", note: "About €4M of orders that could copy any deal." },
   { name: "December pay review agenda", value: "Dec", note: "The only window to change pay until December 2027." },
 ];
+
+/* ---------- step 1: check the records against each other ---------- */
+
+export type CheckKind = "contradiction" | "stale" | "collision" | "owner";
+
+export type Check = {
+  kind: CheckKind;
+  /** General name of the check, true for any company. */
+  label: string;
+  /** What this kind of check looks for, in general words. */
+  means: string;
+  /** What it found in Vireon's records. */
+  title: string;
+  /** The two records that disagree. */
+  a: string;
+  b: string;
+  sources: string[];
+  /** The round where the rehearsal shows what it costs, and that round's blind spot. */
+  round: number;
+  breakId: string;
+};
+
+export const CHECKS: Check[] = [
+  {
+    kind: "contradiction", label: "Contradiction", means: "Two documents that can’t both hold",
+    title: "The pay plan pulls against the proposal",
+    a: "Proposal: Southeast Asia leads",
+    b: "Pay plan: rewards US growth",
+    sources: ["2027 pay plan · 4 rows", "growth proposal"],
+    round: 5, breakId: "B5",
+  },
+  {
+    kind: "stale", label: "Stale number", means: "A figure leadership watches that nobody updated",
+    title: "The plant figure is 5 weeks old",
+    a: "Dashboard: 410 h a week, from 19 Oct",
+    b: "Latest weeks: 372 h, then 368 h",
+    sources: ["leadership dashboard", "weekly plant hours"],
+    round: 3, breakId: "B3",
+  },
+  {
+    kind: "collision", label: "Collision", means: "Two decisions hit the same customer within weeks",
+    title: "Renewals land on customers asking for a deal",
+    a: "Brindlemoor, Rushholt ask for a price deal",
+    b: "Services renews them at list: 4 and 20 Dec",
+    sources: ["customer asks · 22 Oct", "rule: renew at list"],
+    round: 4, breakId: "B4",
+  },
+  {
+    kind: "owner", label: "Missing owner", means: "The person who carries it out wasn’t there",
+    title: "Ship dates and renewals had no one in the room",
+    a: "26 Oct: the tariff decision",
+    b: "Not there: heads of operations, services",
+    sources: ["26 Oct meeting notes"],
+    round: 1, breakId: "B1",
+  },
+];
+
+export const CHECK_BY_BREAK: Record<string, Check> = Object.fromEntries(CHECKS.map((c) => [c.breakId, c]));
+export const CHECK_LINE = "The check finds the conflict. The rehearsal shows what it costs.";
