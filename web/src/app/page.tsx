@@ -56,7 +56,7 @@ export default function Home() {
               <span className="reveal-rise block text-[#9aa5ff] [--d:180ms]">your records.</span>
             </p>
             <p className="reveal-fade mt-8 max-w-[34ch] text-2xl leading-snug text-paper/80 [--d:300ms] md:text-[1.75rem]">
-              Every party, your own company most of all, is learned from what it actually did. Every answer shows its record, or says &ldquo;guess&rdquo;.
+              Every party is learned from what it actually did. Every answer shows its record, or says &ldquo;guess&rdquo;.
             </p>
           </div>
           <div className="reveal-fade bg-paper p-6 text-ink [--d:200ms] md:p-8">
