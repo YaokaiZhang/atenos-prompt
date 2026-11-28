@@ -34,9 +34,9 @@ export function Scene({
       data-shown={shown ? "" : undefined}
       className={`reveal relative border-t ${dark ? "border-ink bg-ink text-paper" : "border-ink/80 bg-paper text-ink"}`}
     >
-      <div className="mx-auto grid max-w-[1500px] gap-8 px-4 py-14 md:px-10 lg:min-h-[100svh] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-16 lg:py-20">
+      <div className="mx-auto grid max-w-[1500px] gap-8 px-4 py-10 md:px-10 md:py-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-16 lg:py-12">
         <div className="relative z-10">
-          <p className={`reveal-fade flex items-baseline gap-4 ${dark ? "text-paper/60" : "text-ash-500"}`}>
+          <p className={`reveal-fade flex items-baseline gap-4 ${dark ? "text-paper/60" : "text-ash-700"}`}>
             <span className="figure text-3xl">{String(index).padStart(2, "0")}</span>
             <span className="label">{kicker}</span>
           </p>

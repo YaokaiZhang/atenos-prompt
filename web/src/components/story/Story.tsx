@@ -24,7 +24,7 @@ export function Story() {
         id="mirror"
         index={2}
         kicker="Your own company"
-        duration={4000}
+        duration={3000}
         title={<>Your company<br />is an actor too</>}
         body="Undertow builds a model of your company from its records. Every fix goes through it first, and may arrive late, partly, or not at all."
         visual={(p) => <MirrorFlow p={p} />}

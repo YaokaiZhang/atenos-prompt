@@ -56,7 +56,7 @@ export function HeroRipple({ className = "" }: { className?: string }) {
     ro.observe(el);
     return () => ro.disconnect();
   }, [ref]);
-  const fs = narrow ? 1.6 : 1;
+  const fs = narrow ? 1.8 : 1;
   const settleRun = t >= HALF;
   const s = t % HALF;
 

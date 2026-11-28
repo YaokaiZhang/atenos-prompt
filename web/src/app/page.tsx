@@ -15,27 +15,29 @@ export default function Home() {
         </div>
       </nav>
 
-      <header className="reveal mx-auto grid max-w-[1500px] items-center gap-6 px-4 pt-4 pb-16 md:px-10 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:gap-10 lg:pb-10" data-shown="">
-        <div className="relative z-10">
-          <p className="label text-ash-500 animate-rise">For leadership teams, before a big decision</p>
-          <h1 className="display mt-5 text-[clamp(3.6rem,7.4vw,8.4rem)]">
+      <header className="reveal mx-auto grid max-w-[1500px] gap-x-10 gap-y-4 px-4 pt-2 pb-12 md:px-10 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:grid-rows-[auto_auto] lg:content-center lg:pb-8" data-shown="">
+        <div className="relative z-10 lg:row-start-1 lg:self-end">
+          <p className="label text-ash-700 animate-rise">For leadership teams, before a big decision</p>
+          <h1 className="display mt-4 text-[clamp(3.6rem,7.4vw,8.4rem)]">
             <span className="block animate-rise [animation-delay:80ms]">Will your fix</span>
             <span className="block animate-rise [animation-delay:200ms]"><span className="text-settle">settle</span> or</span>
             <span className="block animate-rise text-break [animation-delay:320ms]">spiral?</span>
           </h1>
-          <p className="mt-7 max-w-[34ch] text-xl leading-snug text-ash-700 animate-rise [animation-delay:480ms] md:text-2xl">
+        </div>
+        <HeroRipple className="-mx-2 aspect-square w-[calc(100%+1rem)] max-w-[720px] sm:mx-auto sm:w-full lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center" />
+        <div className="relative z-10 lg:row-start-2 lg:self-start">
+          <p className="max-w-[34ch] text-xl leading-snug text-ash-700 animate-rise [animation-delay:480ms] md:text-2xl">
             A tariff hits, a customer walks, a rival cuts prices. Your team agrees a fix. Undertow plays it through your own company, then your customers and rivals, before you commit.
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-4 animate-rise [animation-delay:620ms]">
+          <div className="mt-7 flex flex-wrap items-center gap-4 animate-rise [animation-delay:620ms]">
             <Link href="/demo" className="bg-ink px-6 py-4 text-lg font-semibold text-paper transition-colors hover:bg-inside">Play the Vireon case →</Link>
             <a href="#problem" className="px-2 py-4 text-lg font-medium underline underline-offset-4">See how it works</a>
           </div>
         </div>
-        <HeroRipple className="mx-auto aspect-square w-full max-w-[720px]" />
       </header>
 
       <Reveal className="border-t border-ink/80 bg-ink text-paper" label="The key insight">
-        <div className="mx-auto grid max-w-[1500px] gap-12 px-4 py-20 md:px-10 md:py-28 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:items-center lg:gap-16">
+        <div className="mx-auto grid max-w-[1500px] gap-12 px-4 py-14 md:px-10 md:py-20 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:items-center lg:gap-16">
           <div>
             <p className="display text-[clamp(3rem,8vw,7.5rem)] [overflow-y:clip]">
               <span className="reveal-rise block">Many spirals</span>
@@ -65,7 +67,7 @@ export default function Home() {
 
       <Reveal className="border-t border-ink bg-ink text-paper" label="Open the demo">
         <Link href="/demo" className="group block">
-          <div className="mx-auto max-w-[1500px] px-4 py-20 md:px-10 md:py-32">
+          <div className="mx-auto max-w-[1500px] px-4 py-14 md:px-10 md:py-24">
             <p className="reveal-fade label text-paper/60">The demo · simulated data</p>
             <p className="display mt-6 text-[clamp(3.4rem,10vw,10rem)] [overflow-y:clip]">
               <span className="reveal-rise block transition-transform duration-500 group-hover:translate-x-4">Play the</span>

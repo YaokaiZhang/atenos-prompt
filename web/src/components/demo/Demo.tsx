@@ -50,10 +50,12 @@ export function Demo() {
   useEffect(() => {
     if (status !== "playing") return;
     const b = beats[bi];
-    const ms = !b ? 500 : b.kind === "result" ? 2700 : b.kind === "fix" ? 1900 : 2400;
+    // the first round plays slowly so the idea lands; later rounds, and the second run, go twice as fast
+    const k = run.id === "as-planned" && ri === 0 ? 1 : 0.5;
+    const ms = (!b ? 500 : b.kind === "result" ? 2700 : b.kind === "fix" ? 1900 : 2300) * k;
     const id = setTimeout(advance, ms);
     return () => clearTimeout(id);
-  }, [status, bi, ri, beats, advance]);
+  }, [status, bi, ri, beats, advance, run.id]);
 
   useEffect(() => {
     if (status === "done") {
@@ -157,6 +159,11 @@ export function Demo() {
               })}
               {view !== null && <li><button onClick={() => setView(null)} className="px-2 text-base underline underline-offset-4">Back to live</button></li>}
             </ol>
+            <div className="flex items-baseline gap-3 border-l-2 border-ink pl-4" aria-live="polite">
+              <span className="text-base leading-tight font-medium text-ash-700">Cost<br />so far</span>
+              <span className={`figure text-5xl ${cost > 600 ? "text-break" : cost > 0 && run.id === "weekly" ? "text-settle" : ""}`}><CountUp value={cost} format={fmtK} /></span>
+              <span className="text-base text-ash-500">vs €90k</span>
+            </div>
             <div className="flex flex-wrap items-center gap-2.5 lg:ml-auto">
               {status === "ready" && <button onClick={() => start()} className="bg-inside px-6 py-3.5 text-lg font-semibold text-paper hover:bg-ink">▶ Play round 1</button>}
               {status === "playing" && <button onClick={() => setStatus("paused")} className="border-2 border-ink px-5 py-3 text-lg font-semibold hover:bg-mist">❚❚ Pause</button>}
@@ -181,14 +188,7 @@ export function Demo() {
                 <span className="flex items-center gap-2"><span className="inline-block h-3.5 w-3.5 rounded-full border-2 border-dashed border-ash-500" />Not in the room</span>
               </div>
 
-              <div className="mt-6 grid grid-cols-2 gap-6 border-t border-ink/70 pt-5">
-                <div>
-                  <p className="label text-ash-500">Cost so far</p>
-                  <p className={`figure mt-2 text-5xl md:text-6xl ${cost > 600 ? "text-break" : cost > 0 && run.id === "weekly" ? "text-settle" : ""}`}>
-                    <CountUp value={cost} format={fmtK} />
-                  </p>
-                  <p className="mt-1 text-base text-ash-500">planned €90k</p>
-                </div>
+              <div className="mt-5 border-t border-ink/70 pt-4">
                 <div>
                   <p className="label text-ash-500">Problem list</p>
                   <ul className="mt-3 flex gap-2">

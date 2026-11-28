@@ -65,8 +65,8 @@ body {
 }
 @utility label {
   font-family: var(--font-mono);
-  font-size: 0.9375rem;
-  letter-spacing: 0.03em;
+  font-size: 1.0625rem;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   line-height: 1.3;
 }
