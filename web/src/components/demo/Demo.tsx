@@ -127,8 +127,7 @@ export function Demo() {
     <div>
       {/* The worked example: what goes in */}
       <section className="mx-auto max-w-[1500px] px-4 pt-1 pb-5 md:px-10">
-        <p className="label text-ash-700">Vireon, a fictional pump maker · simulated data</p>
-        <div className="mt-3 grid gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-10">
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-10">
           <div>
             <p className="text-lg font-semibold text-ash-700">The move</p>
             <h1 className="display mt-1 text-[clamp(2.6rem,4.2vw,4rem)]">{MOVE.title}</h1>
