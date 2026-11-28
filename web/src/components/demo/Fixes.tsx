@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { FIXES, type FixVerdict, type RecordId } from "@/lib/vireon";
-import { StepHead } from "./Check";
 import { SrcIcon } from "./Records";
 import { Working } from "@/lib/stream";
 
@@ -16,7 +15,7 @@ const SHORT: Record<string, { title: string; verdict: string; steps: Step[] }> =
       { text: "4 customers get 29 Jan", tone: "settle" },
       { text: "The other 7 want it too", tone: "maybe" },
       { text: "March orders fall short", tone: "break", rec: "notice" },
-      { text: "It hits Brindlemoor 18 Dec", tone: "break" },
+      { text: "Hits a key customer 18 Dec", tone: "break" },
     ],
   },
   protect: {
@@ -69,7 +68,7 @@ function Timeline({ shown }: { shown: number }) {
   );
 }
 
-/** Step 3: pick a fix, watch it rehearsed again, read the result. */
+/** Other fixes the team tried: pick one, watch it rehearsed again, read the result. */
 export function Fixes() {
   const [sel, setSel] = useState(0);
   const [shown, setShown] = useState(0);
@@ -97,10 +96,9 @@ export function Fixes() {
   }, [sel, run, seen]);
 
   return (
-    <section ref={ref} id="fixes" className="scroll-mt-4 bg-card" aria-label="Step 3: test fixes">
-      <div className="mx-auto max-w-[1400px] px-10 py-14">
-        <StepHead n={3} title="Test fixes" />
-        <div className="mt-8 grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-16">
+    <section ref={ref} aria-label="Other fixes tried">
+      <div>
+        <div className="mt-6 grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-16">
           <ul className="flex flex-col">
             {FIXES.map((f, i) => {
               const on = sel === i;

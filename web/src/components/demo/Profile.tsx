@@ -1,16 +1,23 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { RECORDS, ROUNDS, actor, type ActorId, type RecordId } from "@/lib/vireon";
-import { DocIcon, GuessChip, groupOf, nm, recName } from "./Records";
+import { RECORDS, actor, type ActorId, type RecordId } from "@/lib/vireon";
+import { ASK_QUESTIONS, answersFor, matchQuestion, type Answer } from "@/lib/ask";
+import { Working } from "@/lib/stream";
+import { DocIcon, PROPER, SrcIcon, groupOf, nm, recName } from "./Records";
 
-/** A person's profile: what they learned, from which records (with the quoted lines), and their answers. */
-export function Profile({ id, rec, onClose, onRound }: { id: ActorId; rec?: RecordId; onClose: () => void; onRound?: (i: number) => void }) {
+type Turn = { q: string; a: Answer | null; reading?: string; pending: boolean };
+
+/** A person's panel: who they are, the records they were learned from, and a box to question them. */
+export function Profile({ id, rec, onClose }: { id: ActorId; rec?: RecordId; onClose: () => void }) {
   const a = actor(id);
   const ref = useRef<HTMLDivElement>(null);
   const recs = a.records.concat(a.learned.map((l) => l.rec).filter((r): r is RecordId => !!r && !a.records.includes(r)));
-  const [openRec, setOpenRec] = useState<RecordId | undefined>(rec ?? recs[0]);
-  useEffect(() => setOpenRec(rec ?? recs[0]), [rec, id]); // eslint-disable-line react-hooks/exhaustive-deps
-  const answers = ROUNDS.flatMap((r, i) => r.items.filter((it) => it.who === id).map((it) => ({ i, r, it })));
+  const [openRec, setOpenRec] = useState<RecordId | undefined>(rec);
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [draft, setDraft] = useState("");
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(() => { setOpenRec(rec); setTurns([]); setDraft(""); }, [rec, id]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
@@ -22,29 +29,37 @@ export function Profile({ id, rec, onClose, onRound }: { id: ActorId; rec?: Reco
     ref.current?.querySelector<HTMLElement>(`[data-rec="${rec}"]`)?.scrollIntoView({ block: "center" });
   }, [rec, id]);
 
+  const ask = (q: string, i: number | null) => {
+    const answers = answersFor(id);
+    const ans: Answer = i === null ? { text: "I answer from my records only. Try one of these.", guess: undefined } : answers[i];
+    const reading = ans.rec ? `reading ${recName(ans.rec)}` : "checking records";
+    const n = turns.length;
+    setTurns((t) => [...t, { q, a: null, reading, pending: true }]);
+    // a short, uneven think: longer answers take a little longer
+    const ms = 700 + Math.min(900, ans.text.length * 9);
+    timers.current.push(setTimeout(() => {
+      setTurns((t) => t.map((x, j) => (j === n ? { ...x, a: ans, pending: false } : x)));
+      ref.current?.scrollTo({ top: ref.current.scrollHeight, behavior: "smooth" });
+    }, ms));
+  };
+  const busy = turns.some((t) => t.pending);
+
   return (
-    <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={`${nm(id)}: records`}>
+    <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={nm(id)}>
       <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-ink/25" />
-      <div ref={ref} className="drawer-in absolute top-0 right-0 h-full w-[560px] max-w-full overflow-y-auto bg-card shadow-[-24px_0_60px_-30px_rgba(17,22,29,0.5)]">
+      <div ref={ref} className="drawer-in absolute top-0 right-0 h-full w-[580px] max-w-full overflow-y-auto bg-card shadow-[-24px_0_60px_-30px_rgba(17,22,29,0.5)]">
         <div className="sticky top-0 z-10 flex items-start justify-between gap-4 bg-card px-8 pt-7 pb-4">
           <div>
             <p className={`text-[14px] ${a.side === "inside" ? "text-inside" : "text-ash-500"}`}>{groupOf(id)}</p>
             <p className="mt-0.5 text-[1.75rem] leading-tight font-semibold">{nm(id)}</p>
+            {PROPER[id] && <p className="text-[14px] text-ash-500">{PROPER[id]}</p>}
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="px-2 text-2xl leading-none text-ash-500 hover:text-ink">×</button>
         </div>
 
         <div className="px-8 pb-10">
-          <ul className="flex flex-col gap-2">
-            {a.learned.slice(0, 2).map((l) => (
-              <li key={l.text} className="text-[18px] leading-snug">
-                {l.text} {l.kind === "guess" && <GuessChip />}
-              </li>
-            ))}
-          </ul>
-
-          <p className="mt-8 flex items-center gap-2 text-[14px] text-ash-500">
-            <DocIcon origin="internal" />{recs.length} {recs.length === 1 ? "record" : "records"}
+          <p className="flex items-center gap-2 text-[14px] text-ash-500">
+            <DocIcon origin="internal" />Learned from {recs.length} {recs.length === 1 ? "record" : "records"}
           </p>
           <ul className="mt-2 flex flex-col">
             {recs.map((r) => {
@@ -62,19 +77,35 @@ export function Profile({ id, rec, onClose, onRound }: { id: ActorId; rec?: Reco
             })}
           </ul>
 
-          {answers.length > 0 && (
-            <>
-              <p className="mt-8 text-[14px] text-ash-500">Rounds</p>
-              <ul className="mt-2 flex flex-col">
-                {answers.map(({ i, r, it }) => (
-                  <li key={i + it.text} className="flex items-baseline gap-3 border-t border-line py-2.5">
-                    <button type="button" onClick={() => onRound?.(i)} aria-label={`Round ${r.n}`} className="figure w-8 shrink-0 text-left text-[20px] text-ash-300 hover:text-inside">{r.n}</button>
-                    <p className="text-[16px] leading-snug">{it.text}</p>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
+          <div className="mt-10 border-t border-line pt-5">
+            <p className="text-[14px] font-semibold text-ash-700">Ask</p>
+            <ul className="mt-4 flex flex-col gap-5" aria-live="polite">
+              {turns.map((t, i) => (
+                <li key={i}>
+                  <p className="ml-auto w-fit max-w-[80%] rounded-lg bg-mist px-4 py-2 text-[16px]">{t.q}</p>
+                  <div className="mt-3">
+                    {t.pending || !t.a ? <Working text={`${nm(id)} · ${t.reading}`} /> : (
+                      <p className="log-in text-[19px] leading-snug">
+                        {t.a.text}
+                        {(t.a.rec || t.a.guess) && <span className="ml-2 inline-flex"><SrcIcon rec={t.a.rec} ev={t.a.guess ? { kind: "guess", text: t.a.guess } : undefined} onOpen={(r) => setOpenRec(r)} /></span>}
+                      </p>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-5 flex flex-wrap gap-2">
+              {ASK_QUESTIONS.map((q, i) => (
+                <button key={q} type="button" disabled={busy} onClick={() => ask(q, i)}
+                  className="rounded-full border border-line px-3.5 py-1.5 text-[15px] hover:border-inside hover:text-inside disabled:opacity-40">{q}</button>
+              ))}
+            </div>
+            <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); const q = draft.trim(); if (!q || busy) return; setDraft(""); ask(q, matchQuestion(q)); }}>
+              <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Ask a question" aria-label={`Ask ${nm(id)} a question`}
+                className="min-w-0 flex-1 border border-line bg-paper px-3 py-2 text-[16px] outline-none focus:border-inside" />
+              <button type="submit" disabled={busy || !draft.trim()} className="bg-ink px-4 text-[15px] font-semibold text-paper disabled:opacity-30">Ask</button>
+            </form>
+          </div>
         </div>
       </div>
     </div>

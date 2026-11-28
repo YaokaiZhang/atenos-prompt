@@ -26,7 +26,7 @@ const PARTIES = [
   { id: "asked", label: "4 customers", a: -135 },
   { id: "others", label: "7 others", a: -45 },
   { id: "dist", label: "Distributor", a: 45 },
-  { id: "brind", label: "Brindlemoor", a: 135 },
+  { id: "brind", label: "Key customer", a: 135 },
 ] as const;
 type PartyId = (typeof PARTIES)[number]["id"];
 const pos = (a: number, r = R) => ({ x: C + r * Math.cos((a * Math.PI) / 180), y: CY + r * Math.sin((a * Math.PI) / 180) });
@@ -135,7 +135,7 @@ export function FixStory({ p }: { p: number }) {
             lines={{ asked: lineT(0), others: lineT(1), dist: lineT(2), brind: lineT(3) }} />
         </Frame>
         <Arrow on={f4} />
-        <Frame n={4} on={f4} title="It settles or it spirals" sub={<>This fix spirals: the March orders slip, and Brindlemoor is hit on 18 Dec.</>}>
+        <Frame n={4} on={f4} title="It settles or it spirals" sub={<>This fix spirals: the March orders slip, and a key customer is hit on 18 Dec.</>}>
           <div className="flex flex-col gap-2 pt-2">
             <Outcome kind="settle" />
             <Outcome kind="spiral" picked />

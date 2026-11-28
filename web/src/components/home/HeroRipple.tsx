@@ -44,7 +44,7 @@ export function HeroRipple({ className = "" }: { className?: string }) {
   }, [ref]);
   const fs = narrow ? 1.8 : 1;
 
-  const round = Math.min(2, Math.floor(t / ROUND));
+  const round = Math.max(0, Math.min(2, Math.floor(t / ROUND)));
   const s = t - round * ROUND;
   const done = t >= 3 * ROUND;
   const fade = 1 - span(t, PERIOD - 0.5, PERIOD);

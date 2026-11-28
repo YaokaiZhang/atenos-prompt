@@ -12,19 +12,25 @@ export const REC_NAME: Record<RecordId, string> = {
   crm2024: "2024 price-rise cases", discounts: "Q4 discount report", finmemo: "Finance memo, 2025", cycle: "Deal-time report",
   svcrules: "Services rulebook", svclog: "Service log 2025", poland: "Poland launch review", exits: "Exit interviews",
   wc: "Works council notes", castings: "2023 move: who left", notice: "Labour agreement", rebates: "Distributor rebates",
-  emails4: "4 customer emails", orders: "Open orders", brind24: "Brindlemoor email, 2024", brindk: "Brindlemoor contract",
-  rushmsa: "Rushholt contract", harbor24: "Distributor email, 2024", harbork: "Distributor contract", harborlist: "Distributor's accounts",
+  emails4: "4 customer emails", orders: "Open orders", brind24: "Key customer email, 2024", brindk: "Key customer contract",
+  rushmsa: "Second customer contract", harbor24: "Distributor email, 2024", harbork: "Distributor contract", harborlist: "Distributor's accounts",
   lotusmou: "Partner agreement", lotusmail: "Partner emails", tariff: "US duty notice", fir26: "Trade press, 2026",
-  fir23: "Trade press, 2023", kpr: "Kesterline press release", kpl: "Kesterline price list", kar: "Kesterline annual report",
+  fir23: "Trade press, 2023", kpr: "Rival press release", kpl: "Rival price list", kar: "Rival annual report",
   tanjong: "Tender awards", gaz24: "2024 valve rule", upbspeech: "Regulator speech",
 };
 export const recName = (id: RecordId) => REC_NAME[id] ?? RECORDS[id].file;
 
-/** Shorter display names for a few people. */
+/** People are shown by role. Proper names stay small and secondary. */
 const NAME: Partial<Record<ActorId, string>> = {
-  harbor: "Harbor Ridge", upb: "Procurement Board", partner: "Lotus Basin", kest: "Kesterline", staff: "Brno staff",
-  plant: "Plant manager", board: "Pay committee", sellers: "US sales team", quiet: "7 other customers",
-  press: "Trade press", evp: "Head of services", coo: "Head of operations",
+  ceo: "CEO", cfo: "CFO", board: "Pay committee", cco: "Head of sales", sdir: "Sales director", sellers: "Your US sales team",
+  coo: "Head of operations", plant: "Plant manager", evp: "Head of services", staff: "Plant staff",
+  asking: "4 US customers", brindle: "Key customer", rush: "Second key customer", quiet: "7 other customers",
+  harbor: "Distributor", kest: "Main US rival", tanjong: "Local rival", upb: "Government buyer", partner: "Local partner", press: "Trade press",
+};
+/** The proper name behind a role, where there is one. */
+export const PROPER: Partial<Record<ActorId, string>> = {
+  brindle: "Brindlemoor", rush: "Rushholt", harbor: "Harbor Ridge", kest: "Kesterline Pumps", tanjong: "Tanjong Flow",
+  upb: "Utilities Procurement Board", partner: "Lotus Basin Engineering", press: "Flow Industry Review", staff: "Brno plant and works council",
 };
 export const nm = (id: ActorId) => NAME[id] ?? actor(id).name;
 
@@ -33,12 +39,12 @@ export const GROUPS: { label: string; inside: boolean; ids: ActorId[] }[] = [
   { label: "Leadership", inside: true, ids: ["ceo", "cfo", "board"] },
   { label: "Sales team", inside: true, ids: ["cco", "sdir", "sellers"] },
   { label: "Operations", inside: true, ids: ["coo", "plant", "evp"] },
-  { label: "Employees", inside: true, ids: ["staff"] },
+  { label: "Staff", inside: true, ids: ["staff"] },
   { label: "Customers", inside: false, ids: ["asking", "brindle", "rush", "quiet"] },
   { label: "Distributor", inside: false, ids: ["harbor"] },
   { label: "Partner", inside: false, ids: ["partner"] },
-  { label: "Competitors", inside: false, ids: ["kest", "tanjong"] },
-  { label: "Regulator", inside: false, ids: ["upb"] },
+  { label: "Rivals", inside: false, ids: ["kest", "tanjong"] },
+  { label: "Government", inside: false, ids: ["upb"] },
   { label: "Press", inside: false, ids: ["press"] },
 ];
 export const groupOf = (id: ActorId) => GROUPS.find((g) => g.ids.includes(id))?.label ?? "";

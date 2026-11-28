@@ -380,15 +380,15 @@ export const ROUNDS: Round[] = [
       { who: "coo", text: "We send 3 of 9 senior engineers to the launch.", carry: "partly", date: "Feb", ev: { kind: "past", text: "Same in the 2025 Poland launch." }, rec: "poland", from: 6, fromWho: "partner", q: "3 of 9 senior field engineers on site for 10 weeks." },
       { who: "plant", text: "Launch takes 40 h a week. US hours drop to 330.", carry: "partly", date: "Feb", ev: { kind: "past", text: "Poland 2025: about 40 hours a week for 6 weeks." }, rec: "poland", from: 3, fromWho: "coo", q: "Launch units took ~40 assembly h/week for 6 weeks." },
       { who: "evp", text: "Service slows from 2 to 6 days. Renewals slip.", carry: "late", date: "Mar", ev: { kind: "past", text: "2025: 2.1 → 5.8 days; renewals 91% → 84%." }, rec: "svclog" },
-      { who: "brindle", text: "Second late order. We ask Kesterline to quote.", tone: "angry", date: "Mar", ev: { kind: "contract", text: "§5.4 Second source after two late deliveries." }, rec: "brindk", from: 4, fromWho: "brindle" },
-      { who: "quiet", text: "Some of us ask for Kesterline quotes too.", tone: "ask", date: "Mar", ev: { kind: "guess", text: "Ask Head of sales by 18 Dec" } },
+      { who: "brindle", text: "Second late order. We ask your main rival to quote.", tone: "angry", date: "Mar", ev: { kind: "contract", text: "§5.4 Second source after two late deliveries." }, rec: "brindk", from: 4, fromWho: "brindle" },
+      { who: "quiet", text: "Some of us ask the rival to quote too.", tone: "ask", date: "Mar", ev: { kind: "guess", text: "Ask Head of sales by 18 Dec" } },
       { who: "staff", text: "Two senior engineers resign. Others start looking.", carry: "opposite", date: "Mar", ev: { kind: "past", text: "2023: 4 of 6 left in 10 weeks; 7 followed." }, rec: "castings", from: 6, fromWho: "press" },
     ],
     chains: [
       [
         { who: "coo", text: "Engineers and plant hours go to the launch" },
         { who: "evp", text: "Home service 2 → 6 days" },
-        { who: "brindle", text: "Late again: asks Kesterline" },
+        { who: "brindle", text: "Late again: asks the rival" },
         { who: "quiet", text: "Others may follow", guess: true },
       ],
       [
@@ -414,7 +414,7 @@ export const EVIDENCE_MIX = (() => {
 export const OPEN_QUESTIONS: { q: string; owner: string; by: string; options: OptionKey[]; from: string }[] = [
   { q: "Will the 7 other customers ask for the same deal?", owner: "Head of sales", by: "4 Dec", options: ["A", "B", "C"], from: "Fix 2" },
   { q: "Will the distributor take a flat fee?", owner: "Head of sales", by: "4 Dec", options: ["A", "C"], from: "Fix 4" },
-  { q: "Would the 7 follow Brindlemoor to a rival?", owner: "Head of sales", by: "18 Dec", options: ["A", "B", "C"], from: "Round 7" },
+  { q: "Would the 7 follow the key customer to a rival?", owner: "Head of sales", by: "18 Dec", options: ["A", "B", "C"], from: "Round 7" },
   { q: "Will the partner assemble locally if the rule passes?", owner: "CEO", by: "15 Jan", options: ["A", "C"], from: "Round 6" },
   { q: "Will senior Brno engineers stay?", owner: "Head of operations", by: "15 Jan", options: ["B"], from: "Round 7" },
   { q: "Can the plant staff the March orders?", owner: "Head of operations", by: "29 Jan", options: ["B", "C"], from: "Fix 1" },
@@ -483,7 +483,7 @@ export const FIXES: Fix[] = [
       { text: "Offered to the four customers who asked, their orders ship by 29 Jan. The plant can cover them.", tone: "settle" },
       { text: "But the seven other customers hear about it and want the same promise.", tone: "maybe" },
       { text: "That opens a gap on the March orders. No new worker can be hired and trained in time.", tone: "break", ev: { kind: "contract", text: "notice period 6–8 weeks" }, rec: "notice" },
-      { text: "The plant manager says the orders are “25% done”. The problem moves up to Brindlemoor on 18 Dec, two weeks after its renewal.", tone: "break" },
+      { text: "The plant manager says the orders are “25% done”. The problem moves up to the key customer on 18 Dec, two weeks after its renewal.", tone: "break" },
     ],
     verdict: "spirals", verdictText: "Settles for four customers. Spirals for all eleven.",
   },
@@ -535,7 +535,7 @@ export const SIGNALS = [
   { name: "Weekly US hours at the plant", value: "368 h", note: "The real figure. The dashboard still says 410." },
   { name: "The distributor's other customers", value: "7", note: "About €4M of orders that could copy any deal." },
   { name: "December pay review agenda", value: "Dec", note: "The only window to change pay until December 2027." },
-  { name: "Kesterline's regional price list", value: "6–8 d", note: "It matched the last two price cuts in 6 and 8 days. Watch the week after launch." },
+  { name: "Main rival's regional price list", value: "6–8 d", note: "It matched the last two price cuts in 6 and 8 days. Watch the week after launch." },
   { name: "Senior engineer resignations in Brno", value: "0", note: "None yet. In 2023, 4 of 6 senior welders left within 10 weeks of a move announcement." },
 ];
 
