@@ -1,70 +1,55 @@
 "use client";
 import { Scene } from "./Scene";
 import { Cascade } from "./Cascade";
+import { RoundsTimeline } from "./RoundsTimeline";
 import { MirrorFlow } from "./MirrorFlow";
-import { LoopRing } from "./LoopRing";
-import { BlindReplay } from "./BlindReplay";
+import { EvidenceCards } from "./EvidenceCards";
+import { FlipStory } from "./FlipStory";
+import { FixStory } from "./FixStory";
 import { Outputs } from "./Outputs";
+import { BlindReplay } from "./BlindReplay";
 import { BankCase } from "./BankCase";
 
-/** The case in six chapters: the problem, the mirror, the loop, trust, outputs, a second industry. */
+/** The case in chapters, building to the ranking flip. */
 export function Story() {
   return (
     <div aria-label="How Undertow works">
-      <Scene
-        id="problem"
-        index={1}
-        kicker="The problem"
-        duration={2400}
-        title={<>A fix is<br />a new move</>}
-        body="Doctors know a drug for a side effect can cause its own. Strategy teams assume a fix works the day it is decided."
-        visual={(p) => <Cascade p={p} />}
-      />
-      <Scene
-        id="mirror"
-        index={2}
-        kicker="Your own company"
-        duration={3000}
-        title={<>Your company<br />is an actor too</>}
-        body="Undertow builds a model of your company from its records. Every fix goes through it first, and may arrive late, partly, or not at all."
-        visual={(p) => <MirrorFlow p={p} />}
-      />
-      <Scene
-        id="loop"
-        index={3}
-        kicker="The loop"
-        duration={6000}
-        title={<>Every problem<br />stays on the list</>}
-        body="Each new fix is played like a new move, then checked against every problem found so far. Until things calm down, or spiral."
-        visual={(p) => <LoopRing p={p} />}
-      />
-      <Scene
-        id="trust"
-        index={4}
-        kicker="Why trust it"
-        duration={3000}
+      <Scene id="problem" index={1} kicker="The problem" duration={3200}
+        title={<>Every plan<br />makes two guesses</>}
+        body="How others will react. And that your own company will carry it out at once, perfectly."
+        visual={(p) => <Cascade p={p} />} />
+      <Scene id="rounds" index={2} kicker="Rehearse in rounds" duration={3600}
+        title={<>Played forward<br />on the real calendar</>}
+        body="Each round reacts to the one before. Vireon's growth move, round by round."
+        visual={(p) => <RoundsTimeline p={p} />} />
+      <Scene id="company" index={3} kicker="Your company is an actor" duration={3200}
+        title={<>Your company<br />answers too</>}
+        body="Other tools play the customers and rivals. Undertow also plays the company that has to carry the move out."
+        visual={(p) => <MirrorFlow p={p} />} />
+      <Scene id="evidence" index={4} kicker="Learned from records" duration={3200}
+        title={<>Every answer<br />shows its evidence</>}
+        body="Past cases, contracts, company rules. Where there are none, it says “guess” and turns it into a dated question."
+        visual={(p) => <EvidenceCards p={p} />} />
+      <Scene id="flip" index={5} kicker="The blind spot that flips the decision" duration={9000} wide threshold={0.55}
+        title={<>On paper, A wins.<br /><span className="text-break">Through Vireon, it drops.</span></>}
+        body="The Southeast Asia plan would be run by people paid to grow the US. One rule, signed at the December pay review, puts it first again."
+        visual={(p) => <FlipStory p={p} />} />
+      <Scene id="fix" index={6} kicker="Testing a fix" duration={5200}
+        title={<>Every fix is<br />played back</>}
+        body="A fix is a new move. It can settle, or set off something bigger."
+        visual={(p) => <FixStory p={p} />} />
+      <Scene id="outputs" index={7} kicker="What you leave with" duration={2600} wide
+        title={<>The options, compared</>}
+        body="Verdicts with and without the pay change, the euros at stake, the last date to act, and the questions still open."
+        visual={(p) => <Outputs p={p} />} />
+      <Scene id="trust" index={8} kicker="Why trust it" duration={3000}
         title={<>First, it replays<br />a past decision</>}
         body="It sees only what your team knew that day, then compares with what really happened."
-        visual={(p) => <BlindReplay p={p} />}
-      />
-      <Scene
-        id="outputs"
-        index={5}
-        kicker="What you get"
-        duration={2200}
-        title={<>A verdict,<br />a cost, a date</>}
-        body="Every option, played out. Plus the decision points and signals to watch."
-        visual={(p) => <Outputs p={p} />}
-      />
-      <Scene
-        id="bank"
-        index={6}
-        kicker="Any industry"
-        duration={3800}
-        title={<>Same loop,<br />a bank</>}
-        body="A promise made at the top reaches customers through a call centre built for last year."
-        visual={(p) => <BankCase p={p} />}
-      />
+        visual={(p) => <BlindReplay p={p} />} />
+      <Scene id="other" index={9} kicker="Any industry" duration={3400}
+        title={<>Same rehearsal,<br />a supermarket</>}
+        body="A price cut on 500 staples. The rival answers. So do the stores."
+        visual={(p) => <BankCase p={p} />} />
     </div>
   );
 }

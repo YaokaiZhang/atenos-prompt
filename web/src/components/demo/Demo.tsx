@@ -1,256 +1,219 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AS_PLANNED, BREAK_TEXT, MOVE, WEEKLY, actor, type ActorId, type Reaction, type Round, type Run } from "@/lib/vireon";
+import { BREAK_TEXT, IN_ROOM, MOVE, OPTION_NAME, ROUNDS, THE_RULE, actor, type ActorId, type Reaction, type Round } from "@/lib/vireon";
 import { Ring, reactionColor } from "./Ring";
 import { CountUp } from "./CountUp";
+import { RankingFlip } from "@/components/ui/RankingFlip";
+import { EvidenceChip } from "@/components/ui/Evidence";
 
 type Beat = { kind: "fix" } | { kind: "inside"; r: Reaction } | { kind: "outside"; r: Reaction } | { kind: "result" };
-type Status = "ready" | "playing" | "paused" | "awaiting" | "done";
+type Status = "ready" | "playing" | "paused" | "done";
 
-const beatsOf = (round: Round): Beat[] => [
-  { kind: "fix" },
-  ...round.inside.map((r) => ({ kind: "inside" as const, r })),
-  ...round.outside.map((r) => ({ kind: "outside" as const, r })),
-  { kind: "result" },
-];
-
-const ROOM: Record<Run["id"], ActorId[]> = {
-  "as-planned": ["ceo", "cfo", "cco"],
-  weekly: ["ceo", "cfo", "cco", "chro", "coo", "evp"],
+const beatsOf = (round: Round): Beat[] => {
+  const ins = round.inside.map((r) => ({ kind: "inside" as const, r }));
+  const outs = round.outside.map((r) => ({ kind: "outside" as const, r }));
+  return [{ kind: "fix" }, ...(round.order === "out-in" ? [...outs, ...ins] : [...ins, ...outs]), { kind: "result" }];
 };
 
-const CARRY_LABEL = { "on-time": "On time", late: "Late", partly: "Partly", "not-at-all": "Not at all", opposite: "The opposite" } as const;
-const ALL_BREAKS = ["B1", "B2", "B3", "B4"];
-
-const fmtK = (k: number) => (k >= 1000 ? `€${(k / 1000).toFixed(2)}M` : `€${Math.round(k)}k`);
+const CARRY_LABEL = { "on-time": "As planned", late: "Late", partly: "Partly", "not-at-all": "Not at all", opposite: "Pulls the other way" } as const;
+const ALL_BREAKS = ROUNDS.flatMap((r) => r.breaks.map((b) => b.id));
+const smooth = () => (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth") as ScrollBehavior;
 
 export function Demo() {
-  const [run, setRun] = useState<Run>(AS_PLANNED);
   const [ri, setRi] = useState(0);
   const [bi, setBi] = useState(-1);
   const [status, setStatus] = useState<Status>("ready");
   const [view, setView] = useState<number | null>(null);
-  const [seenPlanned, setSeenPlanned] = useState(false);
-  const verdictRef = useRef<HTMLDivElement>(null);
+  const [flip, setFlip] = useState<0 | 1 | 2>(0);
+  const [facts, setFacts] = useState(0);
   const stageRef = useRef<HTMLDivElement>(null);
+  const flipRef = useRef<HTMLDivElement>(null);
 
-  const round = run.rounds[ri];
+  const round = ROUNDS[ri];
   const beats = useMemo(() => beatsOf(round), [round]);
 
   const advance = useCallback(() => {
     if (bi < beats.length - 1) { setBi(bi + 1); return; }
-    if (ri < run.rounds.length - 1) {
-      if (run.rounds[ri].nextFix) { setStatus("awaiting"); return; }
-      setRi(ri + 1); setBi(0); return;
-    }
+    if (ri < ROUNDS.length - 1) { setRi(ri + 1); setBi(0); return; }
     setStatus("done");
-    if (run.id === "as-planned") setSeenPlanned(true);
-  }, [bi, beats.length, ri, run]);
+  }, [bi, beats.length, ri]);
 
   useEffect(() => {
     if (status !== "playing") return;
     const b = beats[bi];
-    // the first round plays slowly so the idea lands; later rounds, and the second run, go twice as fast
-    const k = run.id === "as-planned" && ri === 0 ? 1 : 0.5;
-    const ms = (!b ? 500 : b.kind === "result" ? 2700 : b.kind === "fix" ? 1900 : 2300) * k;
+    // round 1 plays slowly so the idea lands; later rounds go faster; the key round slows again
+    const k = ri === 0 ? 1 : round.key ? 0.85 : 0.55;
+    const ms = (!b ? 500 : b.kind === "result" ? 2600 : b.kind === "fix" ? 1800 : 2300) * k;
     const id = setTimeout(advance, ms);
     return () => clearTimeout(id);
-  }, [status, bi, ri, beats, advance, run.id]);
+  }, [status, bi, ri, beats, advance, round.key]);
 
+  // when the rounds finish, the ranking flip plays: on paper, then through Vireon
   useEffect(() => {
-    if (status === "done") {
-      const id = setTimeout(() => verdictRef.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" }), 600);
-      return () => clearTimeout(id);
-    }
+    if (status !== "done") return;
+    setFlip(0); setFacts(0);
+    const timers = [
+      setTimeout(() => flipRef.current?.scrollIntoView({ behavior: smooth(), block: "start" }), 500),
+      setTimeout(() => setFlip(1), 2300),
+      ...[0, 1, 2, 3].map((i) => setTimeout(() => setFacts(i + 1), 3300 + i * 550)),
+    ];
+    return () => timers.forEach(clearTimeout);
   }, [status]);
 
   const toStage = () => setTimeout(() => {
     const el = stageRef.current;
-    if (!el) return;
-    const top = el.getBoundingClientRect().top;
-    if (Math.abs(top) > 8) el.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    if (el && Math.abs(el.getBoundingClientRect().top) > 8) el.scrollIntoView({ behavior: smooth(), block: "start" });
   }, 60);
-  const start = (r: Run = run) => {
-    setRun(r); setRi(0); setBi(0); setView(null); setStatus("playing"); toStage();
-  };
-  const reset = (r: Run) => { setRun(r); setRi(0); setBi(-1); setView(null); setStatus("ready"); };
-  const playFix = () => { setRi(ri + 1); setBi(0); setStatus("playing"); setView(null); toStage(); };
+  const start = () => { setRi(0); setBi(0); setView(null); setStatus("playing"); toStage(); };
+  const reset = () => { setRi(0); setBi(-1); setView(null); setStatus("ready"); setFlip(0); setFacts(0); };
   const step = () => {
     setView(null);
-    if (status === "ready") { setBi(0); setStatus("paused"); return; }
+    if (status === "ready") { setBi(0); setStatus("paused"); toStage(); return; }
     if (status === "playing") setStatus("paused");
-    if (status === "awaiting" || status === "done") return;
+    if (status === "done") return;
     advance();
   };
-  const oneChange = () => {
-    start(WEEKLY);
-  };
+  const jumpToFlip = () => { setRi(ROUNDS.length - 1); setBi(beatsOf(ROUNDS[ROUNDS.length - 1]).length - 1); setView(null); setStatus("done"); };
 
-  // What the ring and the card show
   const shownRi = view ?? ri;
-  const shownRound = run.rounds[shownRi];
+  const shownRound = ROUNDS[shownRi];
   const shownBeats = beatsOf(shownRound);
   const shownBi = view !== null ? shownBeats.length - 1 : bi;
   const visible = shownBeats.slice(0, shownBi + 1);
-  const active = view === null && bi >= 0 ? beats[bi] : null;
+  const active = view === null && bi >= 0 && status !== "done" ? beats[bi] : null;
   const activeReaction = active && (active.kind === "inside" || active.kind === "outside") ? active.r : null;
   const reacted = new Map<ActorId, Reaction>();
   visible.forEach((b) => { if (b.kind === "inside" || b.kind === "outside") reacted.set(b.r.who, b.r); });
   const resultShown = visible.some((b) => b.kind === "result");
 
-  // Break store across the run
-  const stored = new Set<string>();
-  const verdicts = new Map<string, boolean>();
-  if (run.id === "weekly") ALL_BREAKS.forEach((b) => stored.add(b));
-  run.rounds.forEach((r, i) => {
-    const reached = i < shownRi || (i === shownRi && resultShown);
-    if (!reached) return;
-    r.breaks.forEach((b) => stored.add(b.id));
-    r.recheck.forEach((c) => verdicts.set(c.id, c.pass));
-  });
-  const prevCost = shownRi > 0 ? run.rounds[shownRi - 1].cost : 0;
-  const cost = resultShown ? shownRound.cost : prevCost;
+  const found = new Set<string>();
+  ROUNDS.forEach((r, i) => { if (i < shownRi || (i === shownRi && resultShown)) r.breaks.forEach((b) => found.add(b.id)); });
   const phase: "fix" | "inside" | "outside" | "result" | "idle" = active ? active.kind : "idle";
 
   return (
     <div>
       {/* The move */}
       <section className="mx-auto max-w-[1500px] px-4 pt-2 pb-6 md:px-10">
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center lg:gap-10">
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-10">
           <div>
-            <p className="label text-ash-500">The case · Vireon, a mid-size pump maker</p>
-            <h1 className="display mt-2 text-[clamp(2.8rem,5.4vw,5rem)]">{MOVE.title}</h1>
-            <p className="mt-2 max-w-[42ch] text-xl leading-snug text-ash-700 md:text-2xl">{MOVE.text}</p>
+            <p className="label text-ash-700">The move · Vireon, a mid-size pump maker, plant in Brno</p>
+            <h1 className="display mt-2 text-[clamp(2.8rem,4.6vw,4.4rem)]">{MOVE.title}</h1>
           </div>
-          <div className="border-2 border-ink bg-card px-5 py-4">
-            <p className="label text-ash-500">The team&rsquo;s fix · planned cost <span className="figure text-xl text-ink">€90k</span></p>
-            <p className="display mt-2 text-[clamp(2rem,3vw,2.8rem)]">&ldquo;{MOVE.teamFix}&rdquo;</p>
+          <div className="flex gap-2">
+            {(["A", "B", "C"] as const).map((k) => (
+              <div key={k} className={`flex-1 border-2 px-3 py-2.5 ${k === "A" ? "border-ink bg-ink text-paper" : "border-ink bg-card"}`}>
+                <span className="figure text-3xl">{k}</span>
+                <span className="mt-1 block text-base leading-tight font-semibold">{OPTION_NAME[k]}</span>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
       {/* Stage */}
       <section ref={stageRef} className="scroll-mt-2 border-t border-ink/80" aria-label="Round by round playback">
-        <div className="mx-auto max-w-[1500px] px-4 py-4 md:px-10">
-          {/* run selector + rounds + controls, one row */}
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <div className="grid grid-cols-2 border-2 border-ink" role="tablist" aria-label="Which version to play">
-              {[AS_PLANNED, WEEKLY].map((r) => (
-                <button key={r.id} role="tab" aria-selected={run.id === r.id} onClick={() => reset(r)}
-                  className={`px-3.5 py-2 text-left text-base leading-tight font-semibold transition-colors md:text-lg ${run.id === r.id ? (r.id === "weekly" ? "bg-settle text-paper" : "bg-ink text-paper") : "bg-paper text-ink hover:bg-mist"}`}>
-                  <span className="block text-sm font-medium opacity-75">{r.id === "weekly" ? "One change" : "As decided"}</span>
-                  {r.id === "weekly" ? "At the 1 Dec weekly" : "On a call, 26 Nov"}
-                </button>
-              ))}
-            </div>
+        <div className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur">
+          <div className="mx-auto flex max-w-[1500px] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 md:px-10">
             <ol className="flex flex-wrap items-center gap-1.5" aria-label="Rounds">
-              {run.rounds.map((r, i) => {
-                const done = i < ri || (i === ri && status === "done");
+              {ROUNDS.map((r, i) => {
+                const done = i < ri || (i === ri && (status === "done" || resultShown));
                 const live = i === ri && bi >= 0;
                 const on = shownRi === i && bi >= 0;
                 return (
                   <li key={r.n}>
-                    <button disabled={!done && !live} onClick={() => setView(i === ri && !done ? null : i)} aria-label={`Round ${r.n}`}
-                      className={`flex h-[3.4rem] items-baseline gap-1.5 border-2 px-3 pt-2 transition-colors disabled:cursor-default ${on ? "border-ink bg-ink text-paper" : done ? "border-ink hover:bg-mist" : "border-line text-ash-300"}`}>
-                      <span className="text-sm font-medium">R</span><span className="figure text-3xl">{r.n}</span>
+                    <button disabled={!done && !live} onClick={() => setView(i === ri ? null : i)} aria-label={`Round ${r.n}: ${r.title}`}
+                      className={`flex h-[3.6rem] flex-col justify-center border-2 px-3 text-left transition-colors disabled:cursor-default ${on ? (r.key ? "border-break bg-break text-paper" : "border-ink bg-ink text-paper") : done ? "border-ink hover:bg-mist" : "border-line text-ash-300"}`}>
+                      <span className="text-sm leading-none font-semibold">Round {r.n}</span>
+                      <span className="mt-1 text-sm leading-none whitespace-nowrap opacity-80">{r.key ? "Pay review" : r.title}</span>
                     </button>
                   </li>
                 );
               })}
-              {view !== null && <li><button onClick={() => setView(null)} className="px-2 text-base underline underline-offset-4">Back to live</button></li>}
             </ol>
-            <div className="flex items-baseline gap-3 border-l-2 border-ink pl-4" aria-live="polite">
-              <span className="text-base leading-tight font-medium text-ash-700">Cost<br />so far</span>
-              <span className={`figure text-5xl ${cost > 600 ? "text-break" : cost > 0 && run.id === "weekly" ? "text-settle" : ""}`}><CountUp value={cost} format={fmtK} /></span>
-              <span className="text-base text-ash-500">vs €90k</span>
+            <div className="flex items-baseline gap-3 border-l-2 border-ink pl-5" aria-live="polite">
+              <span className="text-base leading-tight font-medium text-ash-700">Blind spots<br />found</span>
+              <span className={`figure text-5xl ${found.size ? "text-break" : ""}`}><CountUp value={found.size} format={(n) => String(Math.round(n))} ms={500} /></span>
             </div>
             <div className="flex flex-wrap items-center gap-2.5 lg:ml-auto">
-              {status === "ready" && <button onClick={() => start()} className="bg-inside px-6 py-3.5 text-lg font-semibold text-paper hover:bg-ink">▶ Play round 1</button>}
+              {status === "ready" && <button onClick={start} className="bg-inside px-6 py-3.5 text-lg font-semibold text-paper hover:bg-ink">▶ Play the rounds</button>}
               {status === "playing" && <button onClick={() => setStatus("paused")} className="border-2 border-ink px-5 py-3 text-lg font-semibold hover:bg-mist">❚❚ Pause</button>}
               {status === "paused" && <button onClick={() => setStatus("playing")} className="bg-inside px-6 py-3.5 text-lg font-semibold text-paper hover:bg-ink">▶ Play</button>}
-              {(status === "ready" || status === "playing" || status === "paused") && <button onClick={step} className="border-2 border-ink px-5 py-3 text-lg font-semibold hover:bg-mist">Step →</button>}
-              {(status === "done" || status === "awaiting" || status === "paused") && <button onClick={() => reset(run)} className="px-3 py-3 text-lg font-medium underline underline-offset-4">Restart</button>}
+              {status !== "done" && <button onClick={step} className="border-2 border-ink px-5 py-3 text-lg font-semibold hover:bg-mist">Step →</button>}
+              {status !== "done" && <button onClick={jumpToFlip} className="px-2 py-3 text-lg font-medium underline underline-offset-4">Skip to the result</button>}
+              {status !== "ready" && <button onClick={reset} className="px-2 py-3 text-lg font-medium underline underline-offset-4">Restart</button>}
             </div>
           </div>
+        </div>
 
-          <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
-            {/* left: ring + store + cost */}
+        <div className="mx-auto max-w-[1500px] px-4 py-6 md:px-10">
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
             <div>
-              <div className="mx-auto max-w-[440px]"><Ring inRoom={ROOM[run.id]} reacted={reacted} active={activeReaction} activeKey={`${run.id}-${ri}-${bi}`} round={bi < 0 ? 0 : shownRound.n} phase={phase} /></div>
-              {activeReaction && (
-                <p key={`${ri}-${bi}`} className="log-in mt-3 border-l-4 bg-card py-2 pl-3 text-lg leading-snug lg:hidden" style={{ borderColor: reactionColor(activeReaction) }}>
-                  <Who id={activeReaction.who} /> {activeReaction.text}
-                </p>
-              )}
+              <div className="mx-auto max-w-[440px]">
+                <Ring inRoom={IN_ROOM} reacted={reacted} active={activeReaction} activeKey={`${ri}-${bi}`} round={bi < 0 ? 0 : shownRound.n} phase={phase} />
+              </div>
               <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2 text-base text-ash-700">
                 <span className="flex items-center gap-2"><span className="inline-block h-3.5 w-3.5 rounded-full bg-inside" />Inside Vireon</span>
-                <span className="flex items-center gap-2"><span className="inline-block h-3.5 w-3.5 border-2 border-ink" />Customers and rivals</span>
-                <span className="flex items-center gap-2"><span className="inline-block h-3.5 w-3.5 rounded-full border-2 border-dashed border-ash-500" />Not in the room</span>
+                <span className="flex items-center gap-2"><span className="inline-block h-3.5 w-3.5 border-2 border-ink" />Customers and partners</span>
+                <span className="flex items-center gap-2"><span className="inline-block h-3.5 w-3.5 rounded-full border-2 border-dashed border-ash-500" />Not at the 26 Oct meeting</span>
               </div>
-
               <div className="mt-5 border-t border-ink/70 pt-4">
-                <div>
-                  <p className="label text-ash-500">Problem list</p>
-                  <ul className="mt-3 flex gap-2">
-                    {ALL_BREAKS.map((id) => {
-                      const s = stored.has(id);
-                      const v = verdicts.get(id);
-                      return (
-                        <li key={id} title={BREAK_TEXT[id]}
-                          className={`flex h-12 w-12 items-center justify-center border-2 text-lg font-bold transition-colors duration-500 ${!s ? "border-dashed border-line text-ash-300" : v === true ? "border-settle bg-settle text-paper" : v === false ? "border-break bg-break text-paper" : "border-break text-break"}`}>
-                          {!s ? "" : v === true ? "✓" : v === false ? "✗" : "!"}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                  <p className="mt-2 text-base text-ash-500">{run.id === "weekly" ? "carried over, re-checked" : "re-checked after every fix"}</p>
-                </div>
+                <p className="label text-ash-700">Blind spots</p>
+                <ul className="mt-2 flex flex-col gap-1.5">
+                  {ALL_BREAKS.map((id) => (
+                    <li key={id} className={`flex items-baseline gap-3 text-lg leading-snug transition-colors duration-500 ${found.has(id) ? (id === "B5" ? "font-semibold text-break" : "text-ink") : "text-ash-300"}`}>
+                      <span className={`figure w-8 shrink-0 text-xl ${found.has(id) ? "text-break" : ""}`}>{id}</span>
+                      <span>{found.has(id) ? BREAK_TEXT[id] : "…"}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
 
-            {/* right: the round card */}
             <div className="min-w-0">
               {bi < 0 && view === null ? (
                 <div className="flex h-full flex-col justify-center border-2 border-dashed border-line p-6 md:p-10">
-                  <p className="display text-[clamp(2.4rem,4.5vw,4rem)]">
-                    {run.id === "weekly" ? <>Same fix.<br />Decided at the weekly.</> : <>Play the fix<br />round by round</>}
-                  </p>
-                  <p className="mt-5 max-w-[34ch] text-xl text-ash-700">
-                    {run.id === "weekly"
-                      ? "All six executives attend. Watch Services and the COO."
-                      : "First through Vireon itself, then out to customers and rivals. Only 3 of 6 executives were on the call."}
-                  </p>
-                  <button onClick={() => start()} className="mt-8 self-start bg-inside px-6 py-4 text-lg font-semibold text-paper hover:bg-ink">▶ Play round 1</button>
+                  <p className="display text-[clamp(2.4rem,4.5vw,4rem)]">Five rounds,<br />on the real calendar</p>
+                  <p className="mt-5 max-w-[36ch] text-xl text-ash-700">From the US tariff in October to the December pay review. Every answer shows its evidence.</p>
+                  <button onClick={start} className="mt-8 self-start bg-inside px-6 py-4 text-lg font-semibold text-paper hover:bg-ink">▶ Play the rounds</button>
                 </div>
               ) : (
                 <RoundCard round={shownRound} visible={visible} activeBeat={view === null ? bi : -1} />
-              )}
-
-              {status === "awaiting" && view === null && run.rounds[ri].nextFix && (
-                <p className="log-in mt-6 border-l-4 border-ink pl-4 text-xl font-semibold">Paused. Your team has a fix ready ↓</p>
               )}
             </div>
           </div>
         </div>
       </section>
 
-      {/* The team's next fix: a bar that cannot be missed */}
-      {status === "awaiting" && view === null && run.rounds[ri].nextFix && (
-        <div className="fix-bar fixed inset-x-0 bottom-0 z-50 border-t-4 border-inside bg-ink text-paper shadow-[0_-12px_40px_rgba(17,22,29,0.35)]" role="dialog" aria-label="Your team proposes a fix">
-          <div className="mx-auto flex max-w-[1500px] flex-col gap-4 px-4 py-5 md:flex-row md:items-center md:justify-between md:gap-10 md:px-10 md:py-6">
+      {/* The ranking flip */}
+      <section ref={flipRef} id="flip" className="scroll-mt-0 border-t-2 border-ink bg-card" aria-label="The ranking flip">
+        <div className="mx-auto max-w-[1500px] px-4 py-12 md:px-10">
+          <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
-              <p className="label text-[#9aa5ff]">Round {ri + 1} found problems · your team proposes a fix</p>
-              <p className="display mt-2 text-[clamp(2rem,3.4vw,3.2rem)]">{run.rounds[ri].nextFix}</p>
+              <p className="label text-break">The key result · December pay review</p>
+              <h2 className="display mt-3 text-[clamp(2.8rem,5vw,4.8rem)]">
+                {flip === 0 ? "How the options rank" : flip === 1 ? <>A drops. <span className="text-break">Paid against it.</span></> : <>One rule. <span className="text-settle">A is first again.</span></>}
+              </h2>
             </div>
-            <button onClick={playFix} className="fix-cta shrink-0 bg-paper px-6 py-4 text-lg font-semibold text-ink hover:bg-inside-soft md:text-xl">▶ Play it through Vireon, then the world</button>
+            <div className="flex flex-wrap gap-3">
+              {flip < 2 ? (
+                <button onClick={() => { setFlip(2); setFacts(4); }} disabled={flip === 0 && status !== "done"}
+                  className={`fix-cta bg-settle px-6 py-4 text-lg font-semibold text-paper hover:bg-ink disabled:opacity-40 ${flip === 1 ? "" : "[animation:none]"}`}>
+                  + Add the rule: {THE_RULE.text}
+                </button>
+              ) : (
+                <button onClick={() => { setFlip(1); setFacts(4); }} className="border-2 border-ink px-5 py-3.5 text-lg font-semibold hover:bg-paper">Remove the rule</button>
+              )}
+            </div>
+          </div>
+          <div className="mt-8">
+            <RankingFlip stage={flip} onStage={(s) => { setFlip(s); setFacts(4); }} factsShown={flip === 1 ? facts : 4} />
+          </div>
+          <div className="mt-8 grid gap-6 border-t-2 border-ink pt-6 md:grid-cols-[auto_1fr] md:items-baseline md:gap-10">
+            <p className="label text-ash-700">Last date to act</p>
+            <p className="text-2xl"><span className="display text-[2.4rem]">{THE_RULE.last}.</span> <span className="text-ash-700">{THE_RULE.window}</span></p>
           </div>
         </div>
-      )}
-
-      {/* Verdict */}
-      <div ref={verdictRef}>
-        {status === "done" && <VerdictPanel run={run} onOneChange={oneChange} onReplayPlanned={() => start(AS_PLANNED)} seenPlanned={seenPlanned} />}
-      </div>
+      </section>
     </div>
   );
 }
@@ -260,120 +223,52 @@ function Who({ id }: { id: ActorId }) {
   return <span className={`font-bold ${a.side === "inside" ? "text-inside" : "text-ink"}`}>{a.name}</span>;
 }
 
+function ReactionItem({ r, active, side }: { r: Reaction; active: boolean; side: "inside" | "outside" }) {
+  return (
+    <li className={`log-in border-l-4 py-1.5 pl-4 ${active ? (side === "inside" ? "bg-inside-soft/60" : "bg-mist") : ""}`} style={{ borderColor: reactionColor(r) }}>
+      <p className="text-lg leading-snug md:text-xl"><Who id={r.who} /> {r.text}</p>
+      <p className="mt-1.5 flex flex-wrap items-center gap-2">
+        {r.carry && <span className="px-2 py-0.5 text-sm font-bold text-paper uppercase" style={{ background: reactionColor(r) }}>{CARRY_LABEL[r.carry]}</span>}
+        {r.ev?.map((e) => <EvidenceChip key={e.text} ev={e} />)}
+        {r.date && <span className="label text-ash-700">{r.date}</span>}
+      </p>
+    </li>
+  );
+}
+
 function RoundCard({ round, visible, activeBeat }: { round: Round; visible: Beat[]; activeBeat: number }) {
   const inside = visible.filter((b): b is Extract<Beat, { kind: "inside" }> => b.kind === "inside");
   const outside = visible.filter((b): b is Extract<Beat, { kind: "outside" }> => b.kind === "outside");
   const result = visible.some((b) => b.kind === "result");
   const idx = (b: Beat) => visible.indexOf(b);
-  const quiet = round.fix.by === "—";
+  const lanes = [
+    { key: "outside", label: "Outside · customers and partners", items: outside, has: round.outside.length > 0 },
+    { key: "inside", label: "Inside · how Vireon actually behaves", items: inside, has: round.inside.length > 0 },
+  ] as const;
+  const ordered = round.order === "out-in" ? lanes : [lanes[1], lanes[0]];
   return (
     <div key={round.n} className="flex flex-col gap-6">
-      <div className="border-b-2 border-ink pb-5">
-        <p className="label text-ash-500">Round {round.n} · {round.fix.date}</p>
-        <p className={`mt-2 text-2xl leading-tight font-semibold md:text-[2rem] ${quiet ? "text-ash-500" : ""}`}>{quiet ? round.fix.text : <>Fix: {round.fix.text}</>}</p>
-        {!quiet && <p className="mt-2 text-lg text-ash-700">Decided by {round.fix.by}</p>}
+      <div className={`border-b-2 pb-4 ${round.key ? "border-break" : "border-ink"}`}>
+        <p className={`label ${round.key ? "text-break" : "text-ash-700"}`}>Round {round.n} · {round.date} · {round.flow}</p>
+        <p className={`display mt-2 text-[clamp(2.4rem,3.6vw,3.4rem)] ${round.key ? "text-break" : ""}`}>{round.title}</p>
       </div>
-
-      <div>
-        <p className="label text-inside">Inside · how Vireon carries it out</p>
-        <ul className="mt-3 flex flex-col gap-3">
-          {inside.map((b) => (
-            <li key={b.r.who + b.r.text} className={`log-in border-l-4 py-1 pl-4 ${idx(b) === activeBeat ? "bg-inside-soft/60" : ""}`} style={{ borderColor: reactionColor(b.r) }}>
-              <p className="text-lg leading-snug md:text-xl"><Who id={b.r.who} /> {b.r.text}</p>
-              <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-                {b.r.carry && <span className="px-2 py-0.5 text-sm font-bold text-paper uppercase" style={{ background: reactionColor(b.r) }}>{CARRY_LABEL[b.r.carry]}</span>}
-                {b.r.why && <span className="label text-ash-500">{b.r.why}</span>}
-              </p>
-            </li>
-          ))}
-          {inside.length === 0 && <li className="text-lg text-ash-300">…</li>}
-        </ul>
-      </div>
-
-      <div>
-        <p className="label text-ash-700">Outside · how the world answers</p>
-        <ul className="mt-3 flex flex-col gap-3">
-          {outside.map((b) => (
-            <li key={b.r.who + b.r.text} className={`log-in border-l-4 py-1 pl-4 ${idx(b) === activeBeat ? "bg-mist" : ""}`} style={{ borderColor: reactionColor(b.r) }}>
-              <p className="text-lg leading-snug md:text-xl"><Who id={b.r.who} /> {b.r.text}</p>
-              {b.r.date && <p className="mt-1 label text-ash-500">{b.r.date}</p>}
-            </li>
-          ))}
-          {outside.length === 0 && <li className="text-lg text-ash-300">…</li>}
-        </ul>
-      </div>
-
+      {ordered.filter((l) => l.has).map((l) => (
+        <div key={l.key}>
+          <p className={`label ${l.key === "inside" ? "text-inside" : "text-ash-700"}`}>{l.label}</p>
+          <ul className="mt-3 flex flex-col gap-3">
+            {l.items.map((b) => <ReactionItem key={b.r.who + b.r.text} r={b.r} side={l.key} active={idx(b) === activeBeat} />)}
+            {l.items.length === 0 && <li className="text-lg text-ash-300">…</li>}
+          </ul>
+        </div>
+      ))}
       {result && (
-        <div className="log-in grid gap-4 border-t border-ink/70 pt-5 sm:grid-cols-2">
-          <div>
-            <p className="label text-break">New problems found</p>
-            {round.breaks.length ? (
-              <ul className="mt-2 flex flex-col gap-2">
-                {round.breaks.map((b) => <li key={b.id} className="text-lg font-semibold text-break"><span className="figure mr-2">{b.id}</span>{b.text}</li>)}
-              </ul>
-            ) : <p className="mt-2 text-lg text-settle font-semibold">None</p>}
-          </div>
-          <div>
-            <p className="label text-ash-500">Earlier problems re-checked</p>
-            {round.recheck.length ? (
-              <ul className="mt-2 flex flex-wrap gap-2">
-                {round.recheck.map((c) => (
-                  <li key={c.id} className={`px-2.5 py-1 text-lg font-bold text-paper ${c.pass ? "bg-settle" : "bg-break"}`}>{c.id} {c.pass ? "✓ OK" : "✗ still open"}</li>
-                ))}
-              </ul>
-            ) : <p className="mt-2 text-lg text-ash-500">Nothing to re-check yet</p>}
-          </div>
+        <div className={`log-in border-2 p-4 ${round.key ? "border-break bg-break-soft" : "border-break/60"}`}>
+          <p className="label text-break">Blind spot found</p>
+          {round.breaks.map((b) => (
+            <p key={b.id} className={`mt-1 font-semibold text-break ${round.key ? "display text-[clamp(2rem,3vw,2.8rem)]" : "text-xl"}`}><span className="figure mr-2">{b.id}</span>{b.text}</p>
+          ))}
         </div>
       )}
     </div>
-  );
-}
-
-function VerdictPanel({ run, onOneChange, onReplayPlanned, seenPlanned }: { run: Run; onOneChange: () => void; onReplayPlanned: () => void; seenPlanned: boolean }) {
-  const spiral = run.verdict === "spirals";
-  return (
-    <section className={`border-t-2 border-ink ${spiral ? "bg-break-soft" : "bg-settle-soft"}`} aria-label="Verdict">
-      <div className="mx-auto grid max-w-[1500px] gap-10 px-4 py-14 md:px-10 md:py-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
-        <div>
-          <p className="label text-ash-700">Verdict · {run.label}</p>
-          <p className={`display stamp mt-4 text-[clamp(5rem,15vw,13rem)] ${spiral ? "text-break" : "text-settle"}`}>{spiral ? "Spirals" : "Settles"}</p>
-          <p className="mt-6 max-w-[32ch] text-2xl leading-snug text-ash-700">{run.summary}</p>
-        </div>
-        <dl className="grid grid-cols-2 gap-6 border-t-2 border-ink pt-6">
-          <div>
-            <dt className="label text-ash-700">Cost</dt>
-            <dd className={`figure mt-2 text-6xl md:text-7xl ${spiral ? "text-break" : "text-settle"}`}><CountUp value={run.cost} format={fmtK} /></dd>
-            <dd className="mt-1 text-lg text-ash-700">vs €90k planned</dd>
-          </div>
-          <div>
-            <dt className="label text-ash-700">Last date to act</dt>
-            <dd className="figure mt-2 text-6xl md:text-7xl">{run.lastDate}</dd>
-            <dd className="mt-1 text-lg text-ash-700">the last weekly before the 4 Dec renewal</dd>
-          </div>
-        </dl>
-      </div>
-      <div className="border-t border-ink/30">
-        <div className="mx-auto max-w-[1500px] px-4 py-10 md:px-10">
-          {spiral ? (
-            <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-              <div>
-                <p className="label text-ash-700">One change</p>
-                <p className="display mt-2 text-[clamp(2.2rem,4.5vw,3.8rem)]">Decide it at the 1 Dec weekly.</p>
-                <p className="mt-2 text-xl text-ash-700">All six executives attend. Same fix.</p>
-              </div>
-              <button onClick={onOneChange} className="shrink-0 bg-settle px-7 py-5 text-xl font-semibold text-paper hover:bg-ink">▶ Play with one change</button>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-              <p className="display text-[clamp(2.2rem,4.5vw,3.8rem)]">{seenPlanned ? <>€1.24M → €180k.<br />Same fix, one meeting.</> : <>Compare it with the call on 26 Nov.</>}</p>
-              <div className="flex flex-wrap gap-3">
-                {!seenPlanned && <button onClick={onReplayPlanned} className="bg-ink px-6 py-4 text-lg font-semibold text-paper hover:bg-break">▶ Play the 26 Nov call</button>}
-                <a href="#options" className="border-2 border-ink px-6 py-4 text-lg font-semibold hover:bg-paper">See options A–D ↓</a>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-    </section>
   );
 }

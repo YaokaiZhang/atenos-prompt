@@ -1,43 +1,38 @@
 "use client";
 import { ease, span } from "@/lib/motion";
-import { OPTIONS } from "@/lib/vireon";
-import { Trajectory, VERDICT_COLOR } from "@/components/ui/Trajectory";
+import { OPTION_NAME, OPTIONS_TABLE } from "@/lib/vireon";
 
-/** Chapter 5: each option gets a verdict, a cost and the last date to act. */
-export function Outputs({ p }: { p: number }) {
+const TONE = { break: "text-break", settle: "text-settle", maybe: "text-[#865800]" } as const;
+
+/** Chapter 7 and the demo: the options compared. */
+export function OptionsTable({ p = 1 }: { p?: number }) {
   return (
-    <div>
-      <div className="hidden grid-cols-[2.5rem_minmax(0,1fr)_7.5rem_7rem_5.5rem] gap-4 pb-3 label text-ash-500 md:grid">
-        <span />
-        <span>Option</span>
-        <span>Open problems</span>
-        <span>Cost</span>
-        <span>Last date</span>
+    <div className="overflow-hidden">
+      <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_4.5rem] gap-5 border-b-2 border-ink pb-3 label text-ash-700">
+        <span>Option</span><span>Pay unchanged</span><span>Pay change signed</span><span>Last date to act</span><span className="text-right">Open qs</span>
       </div>
-      <ul>
-        {OPTIONS.map((o, i) => {
-          const t = span(p, 0.02 + i * 0.12, 0.16 + i * 0.12);
-          const e = ease(t);
-          return (
-            <li key={o.key} className="grid grid-cols-[2.5rem_minmax(0,1fr)_6rem] items-center gap-x-4 gap-y-1 border-t border-ink/70 py-4 md:grid-cols-[2.5rem_minmax(0,1fr)_7.5rem_7rem_5.5rem]"
-              style={{ opacity: e, transform: `translateX(${(1 - e) * 16}px)` }}>
-              <span className="figure row-span-2 text-4xl md:row-span-1">{o.key}</span>
-              <span className="min-w-0">
-                <span className="block text-lg leading-tight font-semibold md:text-xl">{o.name.split(",")[0]}</span>
-                <span className="mt-1 block text-base font-semibold" style={{ color: VERDICT_COLOR[o.verdict], opacity: span(p, 0.14 + i * 0.17, 0.2 + i * 0.17) }}>{o.verdictText}</span>
-              </span>
-              <Trajectory series={o.series} verdict={o.verdict} t={span(p, 0.1 + i * 0.17, 0.24 + i * 0.17)} className="row-span-2 h-12 w-24 md:row-span-1 md:w-28" />
-              <span className="col-start-2 figure text-2xl md:col-start-auto md:text-3xl">{o.cost}{o.lastDate !== "—" && <span className="ml-3 text-lg font-normal text-ash-500 md:hidden">by {o.lastDate}</span>}</span>
-              <span className="hidden figure text-3xl md:block">{o.lastDate}</span>
-            </li>
-          );
-        })}
-      </ul>
-      <div className="mt-6 flex flex-wrap gap-2" style={{ opacity: span(p, 0.8, 0.92) }}>
-        {["Decision points", "Contingencies", "Risks", "Signals to watch"].map((c) => (
-          <span key={c} className="border border-ink px-3 py-1.5 text-base font-medium">{c}</span>
-        ))}
-      </div>
+      {OPTIONS_TABLE.map((o, i) => {
+        const t = ease(span(p, 0.05 + i * 0.2, 0.3 + i * 0.2));
+        return (
+          <div key={o.key} className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_4.5rem] items-start gap-5 border-b border-line py-5" style={{ opacity: 0.1 + 0.9 * t }}>
+            <div className="flex items-start gap-4">
+              <span className="figure text-5xl">{o.key}</span>
+              <div>
+                <p className="text-xl leading-tight font-semibold">{OPTION_NAME[o.key]}</p>
+                <p className="mt-1 text-base leading-snug text-ash-700">{o.euros}</p>
+              </div>
+            </div>
+            <p className={`text-xl leading-tight font-semibold ${TONE[o.unchanged.tone]}`}>{o.unchanged.text}</p>
+            <p className={`text-xl leading-tight font-semibold ${TONE[o.signed.tone]}`}>{o.signed.text}</p>
+            <p className="text-lg leading-snug">{o.last}</p>
+            <p className="figure text-right text-4xl">{o.questions}</p>
+          </div>
+        );
+      })}
     </div>
   );
+}
+
+export function Outputs({ p }: { p: number }) {
+  return <OptionsTable p={p} />;
 }

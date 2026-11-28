@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Wordmark } from "@/components/ui/Wordmark";
 import { Demo } from "@/components/demo/Demo";
-import { Options, Signals } from "@/components/demo/Options";
+import { FixCheck, Options, Signals } from "@/components/demo/Options";
 
 export const metadata: Metadata = { title: "Vireon case — Undertow" };
 
@@ -15,6 +15,7 @@ export default function DemoPage() {
       </nav>
 
       <Demo />
+      <FixCheck />
       <Options />
       <Signals />
 
@@ -22,16 +23,11 @@ export default function DemoPage() {
         <div className="mx-auto grid max-w-[1500px] gap-8 px-4 py-14 md:px-10 md:py-20 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:items-center">
           <div>
             <p className="label text-paper/60">Why trust the verdict</p>
-            <p className="display mt-4 text-[clamp(2.6rem,5vw,4.6rem)]">First, it replayed a decision Vireon already made</p>
+            <p className="display mt-4 text-[clamp(2.6rem,5vw,4.6rem)]">First, it replays a decision you already made</p>
           </div>
-          <div>
-            <p className="text-xl leading-snug text-paper/80 md:text-2xl">July&rsquo;s pricing decision, using only what the team knew that day.</p>
-            <div className="mt-6 flex flex-wrap gap-x-12 gap-y-4">
-              <p><span className="figure block text-8xl">1</span><span className="text-lg text-paper/75">reaction planned for</span></p>
-              <p><span className="figure block text-8xl text-[#ff9b80]">5</span><span className="text-lg text-paper/75">reactions came</span></p>
-              <p><span className="figure block text-8xl text-[#9aa5ff]">4</span><span className="text-lg text-paper/75">the replay would have flagged</span></p>
-            </div>
-          </div>
+          <p className="text-2xl leading-snug text-paper/80 md:text-[1.75rem]">
+            Before any verdict, Undertow replays the team&rsquo;s last real decision using only what they knew that day, then scores what it would have caught against what actually happened.
+          </p>
         </div>
       </section>
 

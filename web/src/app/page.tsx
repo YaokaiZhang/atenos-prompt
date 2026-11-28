@@ -19,15 +19,15 @@ export default function Home() {
         <div className="relative z-10 lg:row-start-1 lg:self-end">
           <p className="label text-ash-700 animate-rise">For leadership teams, before a big decision</p>
           <h1 className="display mt-4 text-[clamp(3.6rem,7.4vw,8.4rem)]">
-            <span className="block animate-rise [animation-delay:80ms]">Will your fix</span>
-            <span className="block animate-rise [animation-delay:200ms]"><span className="text-settle">settle</span> or</span>
-            <span className="block animate-rise text-break [animation-delay:320ms]">spiral?</span>
+            <span className="block animate-rise [animation-delay:80ms]">Rehearse</span>
+            <span className="block animate-rise [animation-delay:200ms]">the move.</span>
+            <span className="block animate-rise text-inside [animation-delay:320ms]">With everyone.</span>
           </h1>
         </div>
         <HeroRipple className="-mx-2 aspect-square w-[calc(100%+1rem)] max-w-[720px] sm:mx-auto sm:w-full lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center" />
         <div className="relative z-10 lg:row-start-2 lg:self-start">
           <p className="max-w-[34ch] text-xl leading-snug text-ash-700 animate-rise [animation-delay:480ms] md:text-2xl">
-            A tariff hits, a customer walks, a rival cuts prices. Your team agrees a fix. Undertow plays it through your own company, then your customers and rivals, before you commit.
+            See how customers, distributors, rivals and <span className="font-semibold text-inside">your own company</span> will respond to a strategic move, round by round, before you commit.
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-4 animate-rise [animation-delay:620ms]">
             <Link href="/demo" className="bg-ink px-6 py-4 text-lg font-semibold text-paper transition-colors hover:bg-inside">Play the Vireon case →</Link>
@@ -40,19 +40,20 @@ export default function Home() {
         <div className="mx-auto grid max-w-[1500px] gap-12 px-4 py-14 md:px-10 md:py-20 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:items-center lg:gap-16">
           <div>
             <p className="display text-[clamp(3rem,8vw,7.5rem)] [overflow-y:clip]">
-              <span className="reveal-rise block">Many spirals</span>
-              <span className="reveal-rise block text-[#9aa5ff] [--d:120ms]">start inside.</span>
+              <span className="reveal-rise block">Most tools play</span>
+              <span className="reveal-rise block [--d:60ms]">the outsiders.</span>
+              <span className="reveal-rise block text-[#9aa5ff] [--d:120ms]">We play you too.</span>
             </p>
             <p className="reveal-fade mt-8 max-w-[30ch] text-2xl leading-snug text-paper/75 [--d:300ms] md:text-3xl">
-              The fix was right. Your own company&rsquo;s wiring made it fail.
+              Who was in the room, how stale the reports are, which rules fire, what people are paid for.
             </p>
           </div>
           <ol className="flex flex-col">
             {[
-              { k: "€90k", t: "The fix: give two customers price protection. Cheap.", c: "text-paper" },
-              { k: "3 of 6", t: "Bosses on the call when it was agreed. Services wasn’t.", c: "text-[#9aa5ff]" },
-              { k: "4 Dec", t: "Services’ standing rule renews a third customer at full price.", c: "text-[#9aa5ff]" },
-              { k: "€1.24M", t: "What the cheap fix costs once customers compare notes.", c: "text-[#ff9b80]" },
+              { k: "33", t: "days Vireon’s growth decision has been open.", c: "text-paper" },
+              { k: "410", t: "hours on the dashboard, from 19 Oct. Brno really runs 368.", c: "text-[#9aa5ff]" },
+              { k: "4 Dec", t: "Services’ rule renews Brindlemoor at list price.", c: "text-[#9aa5ff]" },
+              { k: "60%", t: "of the proposal author’s bonus is on US growth.", c: "text-[#ff9b80]" },
             ].map((r, i) => (
               <li key={r.k} className="reveal-fade grid grid-cols-[7.5rem_1fr] items-baseline gap-5 border-t border-paper/20 py-5 sm:grid-cols-[10rem_1fr]" style={{ ["--d" as string]: `${200 + i * 160}ms` }}>
                 <span className={`figure text-5xl sm:text-6xl ${r.c}`}>{r.k}</span>
@@ -74,7 +75,7 @@ export default function Home() {
               <span className="reveal-rise block transition-transform duration-500 [--d:100ms] group-hover:translate-x-8">Vireon case →</span>
             </p>
             <p className="reveal-fade mt-8 max-w-[34ch] text-xl text-paper/75 [--d:300ms] md:text-2xl">
-              A pump maker, a US tariff, and a cheap fix that wasn&rsquo;t.
+              A pump maker, a bet on Southeast Asia, and a pay plan that pulls the other way.
             </p>
           </div>
         </Link>

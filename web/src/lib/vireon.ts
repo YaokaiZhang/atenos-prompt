@@ -1,251 +1,246 @@
 /**
  * The Vireon case, scripted. Vireon is a fictional mid-size industrial pump
- * maker. All names, figures and dates are simulated.
+ * maker with its plant in Brno. All names, figures and dates are simulated.
  */
 
-export type Verdict = "spirals" | "settles" | "conditional" | "no-effect";
-
 export type ActorId =
-  | "ceo" | "cfo" | "cco" | "chro" | "coo" | "evp"
-  | "halden" | "norrick" | "brindle" | "others" | "kestrel" | "distrib";
+  | "ceo" | "cfo" | "cco" | "sdir" | "coo" | "evp"
+  | "tariff" | "asking" | "brindle" | "rush" | "harbor" | "quiet";
 
-export type Actor = { id: ActorId; name: string; short: string; side: "inside" | "outside"; role?: string };
+export type Actor = { id: ActorId; name: string; short: string; side: "inside" | "outside" };
 
 export const ACTORS: Actor[] = [
   { id: "ceo", name: "CEO", short: "CEO", side: "inside" },
   { id: "cfo", name: "CFO", short: "CFO", side: "inside" },
-  { id: "cco", name: "Sales chief", short: "Sales", side: "inside" },
-  { id: "chro", name: "HR chief", short: "HR", side: "inside" },
-  { id: "coo", name: "COO", short: "COO", side: "inside" },
+  { id: "cco", name: "CCO", short: "CCO", side: "inside" },
   { id: "evp", name: "EVP Services", short: "Services", side: "inside" },
-  { id: "halden", name: "Halden Foods", short: "Halden", side: "outside", role: "food customer" },
-  { id: "norrick", name: "Norrick Dairy", short: "Norrick", side: "outside", role: "food customer" },
-  { id: "brindle", name: "Brindlemoor", short: "Brindlemoor", side: "outside", role: "service customer" },
-  { id: "others", name: "8 other customers", short: "8 others", side: "outside" },
-  { id: "kestrel", name: "Kestrel Pumps", short: "Kestrel", side: "outside", role: "rival" },
-  { id: "distrib", name: "Distributor", short: "Distributor", side: "outside" },
+  { id: "coo", name: "COO", short: "COO", side: "inside" },
+  { id: "sdir", name: "Sales director", short: "Sales dir.", side: "inside" },
+  { id: "tariff", name: "US tariff", short: "US tariff", side: "outside" },
+  { id: "asking", name: "4 US customers", short: "4 asking", side: "outside" },
+  { id: "brindle", name: "Brindlemoor", short: "Brindlemoor", side: "outside" },
+  { id: "rush", name: "Rushholt", short: "Rushholt", side: "outside" },
+  { id: "quiet", name: "7 customers who haven't asked", short: "7 quiet", side: "outside" },
+  { id: "harbor", name: "Harbor Ridge (distributor)", short: "Harbor Ridge", side: "outside" },
 ];
 
 export const actor = (id: ActorId) => ACTORS.find((a) => a.id === id)!;
 
-/** How the mirror carried a fix out. */
+/** Who was at the 26 Oct tariff meeting. */
+export const IN_ROOM: ActorId[] = ["ceo", "cfo", "cco", "sdir"];
+
+export type EvidenceKind = "measured" | "contract" | "rule" | "past" | "guess";
+export type Evidence = { kind: EvidenceKind; text: string };
+
+export const EVIDENCE_LABEL: Record<EvidenceKind, string> = {
+  measured: "measured",
+  contract: "contract",
+  rule: "company rule",
+  past: "past case",
+  guess: "guess",
+};
+
+/** How the company carried something out. */
 export type Carry = "on-time" | "late" | "partly" | "not-at-all" | "opposite";
 
 export type Reaction = {
   who: ActorId;
   text: string;
-  /** For inside reactions: how the fix was carried out, and the record that explains it. */
   carry?: Carry;
-  why?: string;
-  /** For outside reactions. */
   tone?: "calm" | "angry" | "ask";
   date?: string;
+  ev?: Evidence[];
 };
 
 export type Break = { id: string; text: string };
 
 export type Round = {
   n: number;
-  /** The fix (or move) entering this round. */
-  fix: { text: string; by: string; date: string };
+  title: string;
+  date: string;
+  flow: string;
+  /** Which lane reacts first. */
+  order: "out-in" | "in-out";
   inside: Reaction[];
   outside: Reaction[];
   breaks: Break[];
-  /** Results of re-checking every break stored so far. */
-  recheck: { id: string; pass: boolean }[];
-  /** Running cost after this round, in € thousands. */
-  cost: number;
-  /** Optional: the fix the team will propose next (spiral path). */
-  nextFix?: string;
-};
-
-export type Run = {
-  id: "as-planned" | "weekly";
-  label: string;
-  rounds: Round[];
-  verdict: Verdict;
-  cost: number;
-  lastDate: string;
-  summary: string;
+  key?: boolean;
 };
 
 export const MOVE = {
-  title: "A US tariff hits",
-  text: "Two food-industry customers ask for price protection on open orders.",
-  teamFix: "Give it to them. It's cheap.",
-  planned: 90,
+  title: "Make Southeast Asia the lead growth market",
+  short: "Southeast Asia first",
+  open: 33,
 };
 
-export const AS_PLANNED: Run = {
-  id: "as-planned",
-  label: "As decided: on a call, 26 Nov",
-  verdict: "spirals",
-  cost: 1240,
-  lastDate: "1 Dec",
-  summary: "The fix was right. Two desks carried it out in opposite ways in the same week.",
-  rounds: [
-    {
-      n: 1,
-      fix: { text: "Price protection for Halden and Norrick", by: "CEO, CFO, Sales chief on a call", date: "26 Nov" },
-      inside: [
-        { who: "coo", text: "Not on the call. Hears nothing.", carry: "not-at-all", why: "Attendance: 3 of 6 executives" },
-        { who: "evp", text: "Not on the call. Service rules unchanged.", carry: "not-at-all", why: "Attendance: 3 of 6 executives" },
-        { who: "cco", text: "Sends both letters the same day.", carry: "on-time" },
-      ],
-      outside: [
-        { who: "halden", text: "Accepts. Confirms its 3 open orders.", tone: "calm", date: "27 Nov" },
-        { who: "norrick", text: "Accepts. Mentions it at the trade association.", tone: "calm", date: "28 Nov" },
-      ],
-      breaks: [],
-      recheck: [],
-      cost: 90,
-    },
-    {
-      n: 2,
-      fix: { text: "No new fix. The world moves on.", by: "—", date: "4 Dec" },
-      inside: [
-        { who: "evp", text: "Renews Brindlemoor's service contract at full list price, tariff added.", carry: "opposite", why: "Standing rule: renew service contracts at list" },
-      ],
-      outside: [
-        { who: "brindle", text: "Hears about Norrick's deal. Asks why it pays full list.", tone: "angry", date: "6 Dec" },
-        { who: "others", text: "Three more customers ask for the same protection.", tone: "ask", date: "8 Dec" },
-      ],
-      breaks: [
-        { id: "B1", text: "Two prices, same week: generous on one desk, strict on another" },
-        { id: "B2", text: "Protection is spreading by word of mouth" },
-      ],
-      recheck: [],
-      cost: 310,
-      nextFix: "Match Brindlemoor's price with a credit note",
-    },
-    {
-      n: 3,
-      fix: { text: "Match Brindlemoor with a credit note", by: "CEO and Sales chief", date: "9 Dec" },
-      inside: [
-        { who: "evp", text: "Issues the credit three weeks late.", carry: "late", why: "Pay: Services bonus tied to contract margin" },
-        { who: "coo", text: "Plant plan still based on a 9-week-old report.", carry: "partly", why: "Report age: plant capacity, 9 weeks" },
-      ],
-      outside: [
-        { who: "brindle", text: "Credit is late. Puts the renewal out to tender.", tone: "angry", date: "2 Jan" },
-        { who: "kestrel", text: "Offers Brindlemoor a fixed price for two years.", tone: "angry", date: "5 Jan" },
-        { who: "others", text: "Six of eight now ask for protection.", tone: "ask", date: "6 Jan" },
-      ],
-      breaks: [{ id: "B3", text: "A rival is bidding for a lost account" }],
-      recheck: [
-        { id: "B1", pass: false },
-        { id: "B2", pass: false },
-      ],
-      cost: 780,
-      nextFix: "Protection for every customer who asks",
-    },
-    {
-      n: 4,
-      fix: { text: "Protection for every customer who asks", by: "CEO", date: "8 Jan" },
-      inside: [
-        { who: "cfo", text: "Margin target breached. Asks to cap it at Q1.", carry: "partly", why: "Pay: CFO scored on quarterly margin" },
-        { who: "coo", text: "Ship dates slip on four orders.", carry: "late", why: "Report age: plant capacity, 9 weeks" },
-      ],
-      outside: [
-        { who: "distrib", text: "Demands the same terms on its stock.", tone: "ask", date: "15 Jan" },
-        { who: "brindle", text: "Signs with Kestrel.", tone: "angry", date: "20 Jan" },
-      ],
-      breaks: [{ id: "B4", text: "Late ship dates on protected orders" }],
-      recheck: [
-        { id: "B1", pass: false },
-        { id: "B2", pass: false },
-        { id: "B3", pass: false },
-      ],
-      cost: 1240,
-    },
-  ],
+export const ROUNDS: Round[] = [
+  {
+    n: 1, title: "A US tariff", date: "21–26 Oct", flow: "world → company", order: "out-in",
+    outside: [{ who: "tariff", text: "A US tariff lands on Vireon's pumps.", tone: "angry", date: "21 Oct", ev: [{ kind: "measured", text: "public notice" }] }],
+    inside: [
+      { who: "ceo", text: "Tariff meeting with the CFO, CCO and sales director. Default: hold list prices.", carry: "on-time", date: "26 Oct", ev: [{ kind: "measured", text: "26 Oct minutes" }] },
+      { who: "coo", text: "Not in the room. Owns Brno's ship dates.", carry: "not-at-all", ev: [{ kind: "measured", text: "26 Oct minutes" }] },
+      { who: "evp", text: "Not in the room. Owns the renewals.", carry: "not-at-all", ev: [{ kind: "measured", text: "26 Oct minutes" }] },
+    ],
+    breaks: [{ id: "B1", text: "Ship dates and renewals left out of the tariff decision" }],
+  },
+  {
+    n: 2, title: "Four customers ask", date: "22 Oct", flow: "outside → inside", order: "out-in",
+    outside: [{ who: "asking", text: "Ask for price protection on €2.251M of the €6.2M open US orders.", tone: "ask", date: "22 Oct", ev: [{ kind: "measured", text: "open orders" }] }],
+    inside: [
+      { who: "sdir", text: "The asks land in sales. The tariff-exposure follow-up is 29 days overdue.", carry: "late", ev: [{ kind: "measured", text: "29 days overdue" }] },
+      { who: "cco", text: "No answer means no protection.", carry: "not-at-all", ev: [{ kind: "rule", text: "no answer = no" }] },
+    ],
+    breaks: [{ id: "B2", text: "€2.251M of asks, unanswered" }],
+  },
+  {
+    n: 3, title: "Brno", date: "November", flow: "inside", order: "in-out",
+    inside: [
+      { who: "coo", text: "Two fitters leave. US assembly hours fall to 372, then 368.", carry: "partly", ev: [{ kind: "measured", text: "weekly hours" }] },
+      { who: "ceo", text: "The dashboard leadership watches still reads “410, holding”, from 19 Oct.", carry: "late", ev: [{ kind: "measured", text: "dashboard, 19 Oct" }] },
+    ],
+    outside: [],
+    breaks: [{ id: "B3", text: "Nobody links ship dates to the price-protection asks" }],
+  },
+  {
+    n: 4, title: "Renewals", date: "4 and 20 Dec", flow: "inside → outside", order: "in-out",
+    inside: [
+      { who: "evp", text: "Renews Brindlemoor (€108k) and Rushholt (€183k) at list price. The renewal report only arrives mid-January.", carry: "opposite", ev: [{ kind: "rule", text: "renew at list" }, { kind: "contract", text: "renews 4 Dec" }] },
+    ],
+    outside: [
+      { who: "brindle", text: "A double “no”: silence on protection, and a list-price renewal from another desk.", tone: "angry", date: "4 Dec", ev: [{ kind: "contract", text: "renews 4 Dec" }] },
+      { who: "rush", text: "The same double “no”.", tone: "angry", date: "20 Dec", ev: [{ kind: "contract", text: "renews 20 Dec" }] },
+    ],
+    breaks: [{ id: "B4", text: "Two desks, two answers, same customers" }],
+  },
+  {
+    n: 5, title: "The December pay review", date: "December", flow: "inside", order: "in-out", key: true,
+    inside: [
+      { who: "cco", text: "The 2027 plan pays the 1.5× commission accelerator only in North America.", carry: "opposite", ev: [{ kind: "rule", text: "2027 pay plan" }] },
+      { who: "sdir", text: "Wrote the Southeast Asia proposal. 60% of his bonus is on US growth.", carry: "opposite", ev: [{ kind: "rule", text: "2027 pay plan" }] },
+      { who: "ceo", text: "Shares vest only if the Americas reach 25% of revenue. Today: 14.4%. Southeast Asia (6.1%) doesn't count.", carry: "opposite", ev: [{ kind: "rule", text: "share plan" }] },
+      { who: "cfo", text: "Southeast Asia hires get no commission for six months.", carry: "opposite", ev: [{ kind: "rule", text: "2027 pay plan" }] },
+    ],
+    outside: [],
+    breaks: [{ id: "B5", text: "The Southeast Asia plan would be run by people paid to grow the US" }],
+  },
+];
+
+export const BREAK_TEXT: Record<string, string> = Object.fromEntries(ROUNDS.flatMap((r) => r.breaks.map((b) => [b.id, b.text])));
+
+/* ---------- the ranking flip ---------- */
+
+export type OptionKey = "A" | "B" | "C";
+export const OPTION_NAME: Record<OptionKey, string> = {
+  A: "Southeast Asia lead",
+  B: "US-led, assembly forward",
+  C: "Split",
 };
 
-export const WEEKLY: Run = {
-  id: "weekly",
-  label: "One change: decide it at the 1 Dec weekly",
-  verdict: "settles",
-  cost: 180,
-  lastDate: "1 Dec",
-  summary: "All six executives in the room. One published rule, applied by every desk.",
-  rounds: [
-    {
-      n: 1,
-      fix: { text: "Price protection, as a published rule for every tariff-hit order", by: "All six executives, weekly meeting", date: "1 Dec" },
-      inside: [
-        { who: "evp", text: "Pauses the list-price renewal rule for tariff-hit accounts.", carry: "on-time", why: "In the room" },
-        { who: "coo", text: "Confirms ship dates against this week's plant hours.", carry: "on-time", why: "In the room" },
-        { who: "cco", text: "Sends the rule to all eleven customers.", carry: "on-time" },
-      ],
-      outside: [
-        { who: "halden", text: "Accepts.", tone: "calm", date: "2 Dec" },
-        { who: "norrick", text: "Accepts.", tone: "calm", date: "2 Dec" },
-      ],
-      breaks: [],
-      recheck: [],
-      cost: 120,
-    },
-    {
-      n: 2,
-      fix: { text: "No new fix. The world moves on.", by: "—", date: "4 Dec" },
-      inside: [
-        { who: "evp", text: "Renews Brindlemoor under the published rule.", carry: "on-time", why: "Rule paused on 1 Dec" },
-      ],
-      outside: [
-        { who: "brindle", text: "Renews. No complaint.", tone: "calm", date: "4 Dec" },
-        { who: "others", text: "Two ask. Both already covered by the rule.", tone: "calm", date: "8 Dec" },
-      ],
-      breaks: [],
-      recheck: [
-        { id: "B1", pass: true },
-        { id: "B2", pass: true },
-      ],
-      cost: 180,
-    },
-    {
-      n: 3,
-      fix: { text: "No new fix needed.", by: "—", date: "Jan" },
-      inside: [{ who: "coo", text: "All protected orders ship on time.", carry: "on-time" }],
-      outside: [{ who: "kestrel", text: "No opening. Stays out.", tone: "calm" }],
-      breaks: [],
-      recheck: [
-        { id: "B1", pass: true },
-        { id: "B2", pass: true },
-        { id: "B3", pass: true },
-        { id: "B4", pass: true },
-      ],
-      cost: 180,
-    },
-  ],
+export type RankStage = {
+  key: "paper" | "real" | "rule";
+  label: string;
+  order: OptionKey[];
+  note: Partial<Record<OptionKey, { text: string; tone: "break" | "settle" | "maybe" | "ash" }>>;
 };
 
-export const BREAK_TEXT: Record<string, string> = {
-  B1: "Two prices, same week",
-  B2: "Protection spreads by word of mouth",
-  B3: "Rival bids for a lost account",
-  B4: "Late ship dates on protected orders",
+export const RANK_STAGES: RankStage[] = [
+  { key: "paper", label: "On paper", order: ["A", "C", "B"], note: { A: { text: "Ranks first", tone: "ash" } } },
+  {
+    key: "real", label: "Through Vireon", order: ["C", "B", "A"],
+    note: { A: { text: "Spirals: run by people paid to grow the US", tone: "break" }, C: { text: "Ranks first", tone: "maybe" }, B: { text: "Conditional on Brno", tone: "maybe" } },
+  },
+  {
+    key: "rule", label: "Plus one rule", order: ["A", "C", "B"],
+    note: { A: { text: "Conditional, best ranked", tone: "settle" }, C: { text: "Conditional", tone: "maybe" }, B: { text: "Conditional on Brno", tone: "maybe" } },
+  },
+];
+
+export const PAY_FACTS = [
+  { k: "1.5×", t: "commission accelerator, paid only in North America" },
+  { k: "6 months", t: "with no commission for Southeast Asia hires" },
+  { k: "25%", t: "Americas share of revenue for shares to vest. Today 14.4%" },
+  { k: "60%", t: "of the proposal author's bonus is on US growth" },
+];
+
+export const THE_RULE = {
+  text: "Pay change signed at the December review",
+  detail: "The accelerator also counts Southeast Asia. The share target counts Americas + Southeast Asia: 20.5% today.",
+  last: "December pay review",
+  window: "The only window to change pay until December 2027.",
 };
 
-export type Option = {
-  key: "A" | "B" | "C" | "D";
-  name: string;
-  verdict: Verdict;
+/* ---------- fixes, played back as moves ---------- */
+
+export type FixVerdict = "settles" | "spirals" | "reopens" | "conditional";
+
+export type Fix = {
+  id: string;
+  title: string;
+  steps: { text: string; tone?: "break" | "settle" | "maybe" | "ink"; ev?: Evidence }[];
+  verdict: FixVerdict;
   verdictText: string;
-  cost: string;
-  lastDate: string;
-  note: string;
-  /** Open problems per round, for the small chart. */
-  series: number[];
+  /** For the live sequence: a break marker that moves on a Dec–Mar timeline. */
+  timeline?: boolean;
 };
 
-export const OPTIONS: Option[] = [
-  { key: "A", name: "Surcharge all 11 orders", verdict: "spirals", verdictText: "Spirals", cost: "€1.4M+", lastDate: "—", note: "Customers' boards meet in December. Two put orders on hold.", series: [1, 2, 4, 6, 9] },
-  { key: "B", name: "Hold list price", verdict: "settles", verdictText: "Settles, costly", cost: "€620k", lastDate: "15 Dec", note: "Vireon absorbs the tariff. Nobody else moves.", series: [1, 1, 0, 0, 0] },
-  { key: "C", name: "Move assembly to the US", verdict: "no-effect", verdictText: "Doesn't touch these orders", cost: "€4.1M capex", lastDate: "Q2", note: "Right for 2027. These 11 orders ship before it exists.", series: [1, 1, 1, 1, 1] },
-  { key: "D", name: "Ship-date rule for all 11, after a retention offer for plant fitters", verdict: "conditional", verdictText: "Settles, if the plant has the hours", cost: "€260k", lastDate: "1 Dec", note: "Holds only if the fitters stay. The retention offer buys the hours.", series: [1, 2, 1, 0, 0] },
+export const FIXES: Fix[] = [
+  {
+    id: "ship", title: "A guaranteed ship date instead of a price cut", timeline: true,
+    steps: [
+      { text: "Offered to the four who asked: their orders ship by 29 Jan. Brno covers them in every case.", tone: "settle", ev: { kind: "measured", text: "weekly hours" } },
+      { text: "Played as a move: the seven who haven't asked want the same.", tone: "maybe", ev: { kind: "past", text: "Harbor Ridge customers" } },
+      { text: "The gap opens on the March orders. No fitter can be hired and trained in time.", tone: "break", ev: { kind: "contract", text: "fitter notice 6–8 weeks" } },
+      { text: "Plant manager: “orders 25% done”. The break jumps to Brindlemoor on 18 Dec, two weeks after its renewal.", tone: "break", ev: { kind: "measured", text: "plant reply" } },
+    ],
+    verdict: "spirals", verdictText: "Settles for four. Spirals for eleven.",
+  },
+  {
+    id: "protect", title: "Price-protect the two customers who renew in December",
+    steps: [
+      { text: "Costs €0–114.9k.", tone: "ink" },
+      { text: "The seven who haven't asked (€3.949M) ship through Harbor Ridge and can see the deal.", tone: "maybe", ev: { kind: "contract", text: "same distributor" } },
+      { text: "If they copy, exposure reaches €620k.", tone: "break" },
+      { text: "Whether they copy is a guess: a question for Harbor Ridge before 4 Dec.", tone: "maybe", ev: { kind: "guess", text: "ask Harbor Ridge by 4 Dec" } },
+    ],
+    verdict: "spirals", verdictText: "Spirals if they copy",
+  },
+  {
+    id: "accel", title: "Change only the accelerator",
+    steps: [
+      { text: "The accelerator now counts Southeast Asia.", tone: "settle", ev: { kind: "rule", text: "2027 pay plan" } },
+      { text: "Re-run: the proposal's author is still paid against his own proposal.", tone: "break", ev: { kind: "rule", text: "60% on US growth" } },
+    ],
+    verdict: "reopens", verdictText: "Reopens a break",
+  },
+  {
+    id: "both", title: "Change both pay terms, and swap Harbor Ridge's rebate for a fixed fee",
+    steps: [
+      { text: "Pay now points at Southeast Asia too.", tone: "settle", ev: { kind: "rule", text: "pay change" } },
+      { text: "A new chain opens: the distributor's US push weakens.", tone: "maybe" },
+      { text: "Its rebates totalled only €32,068 in two years.", tone: "ink", ev: { kind: "measured", text: "rebates, 2 years" } },
+    ],
+    verdict: "conditional", verdictText: "Settles if Harbor Ridge agrees",
+  },
+];
+
+/* ---------- what the team leaves with ---------- */
+
+export const OPTIONS_TABLE: {
+  key: OptionKey;
+  unchanged: { text: string; tone: "break" | "maybe" | "settle" };
+  signed: { text: string; tone: "break" | "maybe" | "settle" };
+  euros: string;
+  last: string;
+  questions: number;
+}[] = [
+  { key: "A", unchanged: { text: "Spirals: paid against it", tone: "break" }, signed: { text: "Conditional, best ranked", tone: "settle" }, euros: "Protection €0–620k + pay change ~€32–80k a year", last: "4 Dec and the December pay review", questions: 3 },
+  { key: "B", unchanged: { text: "Conditional on Brno", tone: "maybe" }, signed: { text: "Conditional on Brno", tone: "maybe" }, euros: "Protection €0–620k; retention and assembly cost not in the data", last: "About 29 Jan (fitter notice 6–8 weeks)", questions: 3 },
+  { key: "C", unchanged: { text: "Conditional", tone: "maybe" }, signed: { text: "Conditional", tone: "maybe" }, euros: "Both", last: "4 Dec", questions: 4 },
 ];
 
 export const SIGNALS = [
-  { name: "Plant weekly hours", value: "352 h", target: "needs 376 h", level: 352 / 376 },
-  { name: "Customers' board agendas", value: "2 of 11", target: "mention the tariff", level: 0.4 },
-  { name: "Renewal asks", value: "1 this week", target: "alarm at 3", level: 0.33 },
+  { name: "Brno weekly US hours", value: "368 h", note: "The real figure. The dashboard still says 410." },
+  { name: "Harbor Ridge's other customers", value: "7", note: "€3.949M of orders that could copy any deal." },
+  { name: "December pay review agenda", value: "Dec", note: "The only window to change pay until December 2027." },
 ];
