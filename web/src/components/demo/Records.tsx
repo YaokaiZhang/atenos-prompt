@@ -1,5 +1,6 @@
 "use client";
-import { RECORDS, actor, type ActorId, type Evidence, type RecordId, type RecordOrigin } from "@/lib/vireon";
+import { OPTION_NAME, RECORDS, actor, type ActorId, type Evidence, type OptionKey, type RecordId, type RecordOrigin } from "@/lib/vireon";
+import type { ReactNode } from "react";
 
 /** Opens a person's profile, optionally with one record highlighted. */
 export type OpenRecord = (rec: RecordId) => void;
@@ -91,5 +92,42 @@ export function Source({ ev, rec, also, onOpen }: { ev?: Evidence; rec?: RecordI
       <FileChip id={rec} onOpen={onOpen} note={ev?.text} />
       {also && <FileChip id={also} onOpen={onOpen} />}
     </span>
+  );
+}
+
+/** The three options, in two or three words. The full name stays on hover. */
+export const OPT: Record<OptionKey, string> = { A: "SE Asia first", B: "US first", C: "Split" };
+export const optTitle = (k: OptionKey) => OPTION_NAME[k];
+
+/** A hover card: invisible (and out of the reading flow) until its parent `.group` is hovered or focused. */
+export function Tip({ children, side = "top", className = "" }: { children: ReactNode; side?: "top" | "bottom"; className?: string }) {
+  return (
+    <span role="tooltip" className={`pointer-events-none invisible absolute left-1/2 z-40 w-max max-w-[22rem] -translate-x-1/2 rounded bg-ink px-3 py-2 text-left text-[13.5px] leading-snug font-normal text-paper opacity-0 shadow-lg transition-opacity duration-150 group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100 ${side === "top" ? "bottom-full mb-2" : "top-full mt-2"} ${className}`}>
+      {children}
+    </span>
+  );
+}
+
+/** Where a line comes from, as one small icon: a record (hover for the quote, click to open) or a guess. */
+export function SrcIcon({ ev, rec, also, onOpen }: { ev?: Evidence; rec?: RecordId; also?: RecordId; onOpen?: OpenRecord }) {
+  if (ev?.kind === "guess" || !rec) {
+    return (
+      <span tabIndex={0} className="group relative inline-flex h-5 w-5 shrink-0 translate-y-[2px] items-center justify-center rounded-full border border-dashed border-maybe text-[12px] font-bold text-[#865800]" aria-label="No record: a guess">
+        ?
+        <Tip>No record: a guess{ev?.text ? <><br /><span className="opacity-70">{ev.text}</span></> : null}</Tip>
+      </span>
+    );
+  }
+  const d = RECORDS[rec];
+  return (
+    <button type="button" onClick={() => onOpen?.(rec)} aria-label={`Source: ${recName(rec)}`}
+      className="group relative inline-flex h-5 w-5 shrink-0 translate-y-[2px] items-center justify-center rounded text-ash-500/70 transition-colors hover:text-inside">
+      <DocIcon origin={d.origin} />
+      <Tip>
+        <span className="font-semibold">{recName(rec)}</span><span className="opacity-60"> · {d.date}</span>
+        <span className="mt-1 block opacity-80">&ldquo;{d.excerpt}&rdquo;</span>
+        {also && <span className="mt-1 block opacity-60">+ {recName(also)}</span>}
+      </Tip>
+    </button>
   );
 }

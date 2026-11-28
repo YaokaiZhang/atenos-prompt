@@ -2,17 +2,19 @@
 import { useState } from "react";
 import { EVIDENCE_MIX, OPEN_QUESTIONS, OPTIONS_TABLE, OPTION_NAME, SIGNALS, type OptionKey } from "@/lib/vireon";
 import { StepHead } from "./Check";
+import { OPT } from "./Records";
 
 type Tone = "break" | "maybe" | "settle";
 const TONE: Record<Tone, string> = { break: "text-break", maybe: "text-[#865800]", settle: "text-settle" };
 
 /** Where each option stands, in a few words. */
-const ROWS: Record<OptionKey, { asIs: [string, Tone]; fixed: [string, Tone]; by: string }> = {
-  A: { asIs: ["Fails", "break"], fixed: ["Best", "settle"], by: "Dec pay review" },
-  B: { asIs: ["Holds if plant keeps up", "maybe"], fixed: ["Holds if plant keeps up", "maybe"], by: "29 Jan" },
-  C: { asIs: ["Holds, with conditions", "maybe"], fixed: ["Holds, with conditions", "maybe"], by: "4 Dec" },
+const ROWS: Record<OptionKey, { asIs: [string, Tone]; fixed: [string, Tone]; by: string; why: string }> = {
+  A: { asIs: ["✕", "break"], fixed: ["✓", "settle"], by: "Dec", why: "Fails as pay stands; best with the pay fix" },
+  B: { asIs: ["?", "maybe"], fixed: ["?", "maybe"], by: "29 Jan", why: "Holds if the plant keeps up" },
+  C: { asIs: ["?", "maybe"], fixed: ["?", "maybe"], by: "4 Dec", why: "With conditions" },
 };
-const WATCH = ["Weekly US plant hours", "Distributor's other customers", "Last chance to change pay", "Kesterline price match", "Senior engineers leaving"];
+/** Three numbers to watch, each in two or three words. */
+const WATCH: { i: number; t: string }[] = [{ i: 0, t: "US plant h/week" }, { i: 3, t: "Rival price match" }, { i: 4, t: "Engineers leaving" }];
 
 /** The result: options compared, what the answers rest on, what to watch, and what is still open. */
 export function Result() {
@@ -32,39 +34,39 @@ export function Result() {
           </div>
         } />
 
-        <table className="mt-8 w-full text-left">
-          <thead>
-            <tr className="text-[13px] text-ash-500">
-              <th className="pb-2 font-normal">Option</th>
-              <th className="pb-2 font-normal">Pay as is</th>
-              <th className="pb-2 font-normal">With pay fix</th>
-              <th className="pb-2 font-normal">Act by</th>
-              <th className="pb-2 text-right font-normal">Open questions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {OPTIONS_TABLE.map((o) => {
-              const r = ROWS[o.key];
-              return (
-                <tr key={o.key} className="border-t border-line">
-                  <td className="py-4"><span className="figure mr-3 text-2xl">{o.key}</span><span className="text-[18px] font-semibold">{OPTION_NAME[o.key]}</span></td>
-                  <td className={`py-4 text-[17px] font-semibold ${TONE[r.asIs[1]]}`}>{r.asIs[0]}</td>
-                  <td className={`py-4 text-[17px] font-semibold ${TONE[r.fixed[1]]}`}>{r.fixed[0]}</td>
-                  <td className="py-4 text-[17px]">{r.by}</td>
-                  <td className="figure py-4 text-right text-2xl">{o.questions}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+        <div className="mt-10 grid grid-cols-[minmax(0,1fr)_22rem] gap-20">
+          <table className="w-full text-left">
+            <thead>
+              <tr className="text-[14px] text-ash-500">
+                <th className="pb-3 font-normal"><span className="sr-only">Option</span></th>
+                <th className="pb-3 text-center font-normal">Pay as is</th>
+                <th className="pb-3 text-center font-normal">With fix</th>
+                <th className="pb-3 text-center font-normal">Act by</th>
+                <th className="pb-3 text-center font-normal">Questions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {OPTIONS_TABLE.map((o) => {
+                const r = ROWS[o.key];
+                return (
+                  <tr key={o.key} className="border-t border-line" title={`${OPTION_NAME[o.key]}: ${r.why}`}>
+                    <td className="py-5"><span className="figure mr-4 text-2xl">{o.key}</span><span className="text-[19px] font-semibold">{OPT[o.key]}</span>{o.key !== "A" && <span className="ml-3 text-[15px] text-[#865800]">{r.why}</span>}</td>
+                    <td className={`py-5 text-center text-[24px] font-bold ${TONE[r.asIs[1]]}`}>{r.asIs[0]}</td>
+                    <td className={`py-5 text-center text-[24px] font-bold ${TONE[r.fixed[1]]}`}>{r.fixed[0]}</td>
+                    <td className="py-5 text-center text-[18px]">{r.by}</td>
+                    <td className="figure py-5 text-center text-2xl text-ash-500">{o.questions}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
 
-        <div className="mt-12">
-          <p className="text-[15px] font-semibold">Watch</p>
-          <ul className="mt-3 grid grid-cols-5 gap-8">
-            {SIGNALS.map((s, i) => (
-              <li key={s.name} title={s.note}>
-                <p className="figure text-[2.2rem] leading-none">{s.value}</p>
-                <p className="mt-2 text-[15px] leading-snug text-ash-700">{WATCH[i]}</p>
+          <ul className="flex flex-col gap-6 border-l border-line pl-10">
+            <li className="-mb-2 text-[14px] text-ash-500">Watch</li>
+            {WATCH.map(({ i, t }) => (
+              <li key={t} title={SIGNALS[i].note}>
+                <p className="figure text-[2.4rem] leading-none">{SIGNALS[i].value}</p>
+                <p className="mt-1.5 text-[15px] text-ash-500">{t}</p>
               </li>
             ))}
           </ul>
@@ -73,7 +75,7 @@ export function Result() {
         <div className="mt-12">
           <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex items-center gap-2 text-[16px] font-semibold hover:text-inside">
             <span className="figure flex h-7 min-w-7 items-center justify-center rounded-full bg-maybe-soft px-2 text-[15px] text-[#865800]">{OPEN_QUESTIONS.length}</span>
-            Questions to answer before deciding {open ? "▴" : "▾"}
+            Questions before deciding {open ? "▴" : "▾"}
           </button>
           {open && (
             <ul className="log-in mt-3">

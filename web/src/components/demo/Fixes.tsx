@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import { FIXES, type FixVerdict, type RecordId } from "@/lib/vireon";
 import { StepHead } from "./Check";
-import { FileChip, GuessChip } from "./Records";
+import { SrcIcon } from "./Records";
+import { Working } from "@/lib/stream";
 
 type Tone = "break" | "settle" | "maybe" | "ink";
 type Step = { text: string; tone: Tone; rec?: RecordId; guess?: string };
@@ -10,36 +11,34 @@ type Step = { text: string; tone: Tone; rec?: RecordId; guess?: string };
 /** Each fix the team proposed, in a few words, and what happened when it was rehearsed again. */
 const SHORT: Record<string, { title: string; verdict: string; steps: Step[] }> = {
   ship: {
-    title: "Promise ship dates, not discounts", verdict: "Works for 4. Spreads to all 11.",
+    title: "Ship dates, not discounts", verdict: "Spreads to all 11 customers",
     steps: [
-      { text: "The 4 customers get a 29 Jan ship date.", tone: "settle" },
-      { text: "The other 7 want the same.", tone: "maybe" },
-      { text: "March orders fall short. Hiring takes 6–8 weeks.", tone: "break", rec: "notice" },
-      { text: "It hits Brindlemoor on 18 Dec.", tone: "break" },
+      { text: "4 customers get 29 Jan", tone: "settle" },
+      { text: "The other 7 want it too", tone: "maybe" },
+      { text: "March orders fall short", tone: "break", rec: "notice" },
+      { text: "It hits Brindlemoor 18 Dec", tone: "break" },
     ],
   },
   protect: {
-    title: "Hold the price for December renewals", verdict: "Spreads if others copy",
+    title: "Hold December prices", verdict: "Spreads if others copy",
     steps: [
-      { text: "Costs up to €115k.", tone: "ink" },
-      { text: "7 other customers can see the deal.", tone: "maybe" },
-      { text: "If they ask too: €620k.", tone: "break", rec: "orders" },
-      { text: "Will they?", tone: "maybe", guess: "ask distributor by 4 Dec" },
+      { text: "Costs up to €115k", tone: "ink" },
+      { text: "If the other 7 ask: €620k", tone: "break", rec: "orders" },
+      { text: "Will they?", tone: "maybe", guess: "Ask distributor by 4 Dec" },
     ],
   },
   accel: {
-    title: "Change the commission only", verdict: "The problem comes back",
+    title: "Change commission only", verdict: "The problem comes back",
     steps: [
-      { text: "Top commission now counts SE Asia.", tone: "settle" },
-      { text: "Plan author still paid on US growth.", tone: "break", rec: "comp" },
+      { text: "Top commission counts SE Asia", tone: "settle" },
+      { text: "Plan author still paid on US", tone: "break", rec: "comp" },
     ],
   },
   both: {
-    title: "Change all pay terms, flat fee for distributor", verdict: "Works if the distributor agrees",
+    title: "Change all pay terms", verdict: "Works if the distributor agrees",
     steps: [
-      { text: "Pay now rewards SE Asia too.", tone: "settle" },
-      { text: "Distributor pushes US sales less.", tone: "maybe" },
-      { text: "Its rebates were only ~€32k in 2 years.", tone: "ink", rec: "rebates" },
+      { text: "Pay rewards SE Asia too", tone: "settle" },
+      { text: "Distributor gets a flat fee", tone: "maybe", rec: "rebates" },
     ],
   },
 };
@@ -108,35 +107,30 @@ export function Fixes() {
               return (
                 <li key={f.id}>
                   <button onClick={() => { setSel(i); setRun((n) => n + 1); setSeen(true); }} aria-pressed={on}
-                    className={`flex w-full items-baseline gap-4 border-l-4 py-3.5 pr-3 pl-4 text-left transition-colors ${on ? "border-inside bg-inside-soft" : "border-transparent hover:bg-mist"}`}>
+                    className={`flex w-full items-baseline gap-4 border-l-4 py-4 pr-3 pl-5 text-left transition-colors ${on ? "border-inside bg-inside-soft" : "border-transparent hover:bg-mist"}`}>
                     <span className={`w-5 shrink-0 text-center text-[17px] font-bold ${VERDICT[f.verdict]}`} aria-hidden>{MARK[f.verdict]}</span>
-                    <span className="min-w-0">
-                      <span className="block text-[17px] leading-snug font-semibold">{SHORT[f.id].title}</span>
-                      <span className={`block text-[15px] ${VERDICT[f.verdict]}`}>{SHORT[f.id].verdict}</span>
-                    </span>
+                    <span className="min-w-0 text-[18px] leading-snug font-semibold">{SHORT[f.id].title}</span>
                   </button>
                 </li>
               );
             })}
           </ul>
 
-          <div className="min-h-[24rem] min-w-0" aria-live="polite">
-            <p className="text-[14px] text-ash-500">{verdict ? "Rehearsed again" : "Rehearsing…"}</p>
-            <p className="mt-1 text-[1.6rem] leading-tight font-semibold">{t.title}</p>
+          <div className="min-h-[22rem] min-w-0" aria-live="polite">
+            {!verdict && <Working text="Rehearsing again" />}
             {fix.timeline && shown > 0 && <div className="log-in mt-4"><Timeline shown={shown} /></div>}
-            <ol className="mt-4 flex flex-col gap-3">
+            <ol className="mt-4 flex flex-col gap-3.5">
               {t.steps.slice(0, shown).map((s) => (
-                <li key={s.text} className={`log-in flex flex-wrap items-center gap-x-3 gap-y-1 border-l-4 py-0.5 pl-4 ${TONE[s.tone]}`}>
-                  <span className="text-[18px] leading-snug">{s.text}</span>
-                  {s.rec && <FileChip id={s.rec} />}
-                  {s.guess && <GuessChip text={s.guess} />}
+                <li key={s.text} className={`log-in flex items-baseline gap-2 border-l-4 py-0.5 pl-5 ${TONE[s.tone]}`}>
+                  <span className="text-[20px] leading-snug">{s.text}</span>
+                  {(s.rec || s.guess) && <SrcIcon rec={s.rec} ev={s.guess ? { kind: "guess", text: s.guess } : undefined} />}
                 </li>
               ))}
             </ol>
             {verdict && (
-              <p className={`log-in mt-6 flex items-baseline gap-3 text-[1.5rem] font-semibold ${VERDICT[fix.verdict]}`}>
+              <p className={`log-in mt-8 flex items-baseline gap-3 text-[1.7rem] font-semibold ${VERDICT[fix.verdict]}`}>
                 <span aria-hidden>{MARK[fix.verdict]}</span>{t.verdict}
-                <button onClick={() => setRun((n) => n + 1)} className="ml-auto text-[14px] font-normal text-ash-500 hover:text-ink" aria-label="Replay">↺ Replay</button>
+                <button onClick={() => setRun((n) => n + 1)} className="ml-auto text-[18px] font-normal text-ash-500 hover:text-ink" aria-label="Replay" title="Replay">↺</button>
               </p>
             )}
           </div>

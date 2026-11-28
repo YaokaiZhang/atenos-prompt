@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { RECORDS, ROUNDS, actor, type ActorId, type RecordId } from "@/lib/vireon";
 import { DocIcon, GuessChip, groupOf, nm, recName } from "./Records";
 
@@ -8,6 +8,8 @@ export function Profile({ id, rec, onClose, onRound }: { id: ActorId; rec?: Reco
   const a = actor(id);
   const ref = useRef<HTMLDivElement>(null);
   const recs = a.records.concat(a.learned.map((l) => l.rec).filter((r): r is RecordId => !!r && !a.records.includes(r)));
+  const [openRec, setOpenRec] = useState<RecordId | undefined>(rec ?? recs[0]);
+  useEffect(() => setOpenRec(rec ?? recs[0]), [rec, id]); // eslint-disable-line react-hooks/exhaustive-deps
   const answers = ROUNDS.flatMap((r, i) => r.items.filter((it) => it.who === id).map((it) => ({ i, r, it })));
 
   useEffect(() => {
@@ -34,26 +36,27 @@ export function Profile({ id, rec, onClose, onRound }: { id: ActorId; rec?: Reco
 
         <div className="px-8 pb-10">
           <ul className="flex flex-col gap-2">
-            {a.learned.map((l) => (
-              <li key={l.text} className="text-[17px] leading-snug">
+            {a.learned.slice(0, 2).map((l) => (
+              <li key={l.text} className="text-[18px] leading-snug">
                 {l.text} {l.kind === "guess" && <GuessChip />}
               </li>
             ))}
           </ul>
 
           <p className="mt-8 flex items-center gap-2 text-[14px] text-ash-500">
-            <DocIcon origin="internal" />Learned from {recs.length} {recs.length === 1 ? "record" : "records"}
+            <DocIcon origin="internal" />{recs.length} {recs.length === 1 ? "record" : "records"}
           </p>
           <ul className="mt-2 flex flex-col">
             {recs.map((r) => {
               const d = RECORDS[r];
+              const on = r === openRec;
               return (
-                <li key={r} data-rec={r} className={`scroll-my-24 border-t border-line py-3 ${r === rec ? "-mx-3 rounded bg-inside-soft px-3" : ""}`} title={d.file}>
-                  <p className="flex items-baseline justify-between gap-3">
-                    <span className="flex items-center gap-2 text-[15px] font-semibold"><DocIcon origin={d.origin} />{recName(r)}</span>
+                <li key={r} data-rec={r} className={`scroll-my-24 border-t border-line ${on ? "-mx-3 rounded bg-inside-soft px-3" : ""}`} title={d.file}>
+                  <button type="button" onClick={() => setOpenRec(on ? undefined : r)} aria-expanded={on} className="flex w-full items-baseline justify-between gap-3 py-3 text-left">
+                    <span className="flex items-center gap-2 text-[16px] font-semibold"><DocIcon origin={d.origin} />{recName(r)}</span>
                     <span className="shrink-0 text-[13px] text-ash-500">{d.date}</span>
-                  </p>
-                  <p className="mt-1 text-[14.5px] leading-snug text-ash-700">&ldquo;{d.excerpt}&rdquo;</p>
+                  </button>
+                  {on && <p className="-mt-1 pb-3 text-[15px] leading-snug text-ash-700">&ldquo;{d.excerpt}&rdquo;</p>}
                 </li>
               );
             })}
@@ -61,11 +64,11 @@ export function Profile({ id, rec, onClose, onRound }: { id: ActorId; rec?: Reco
 
           {answers.length > 0 && (
             <>
-              <p className="mt-8 text-[14px] text-ash-500">In this rehearsal</p>
+              <p className="mt-8 text-[14px] text-ash-500">Rounds</p>
               <ul className="mt-2 flex flex-col">
                 {answers.map(({ i, r, it }) => (
                   <li key={i + it.text} className="flex items-baseline gap-3 border-t border-line py-2.5">
-                    <button type="button" onClick={() => onRound?.(i)} className="w-16 shrink-0 text-left text-[13px] text-ash-500 hover:text-inside hover:underline">Round {r.n}</button>
+                    <button type="button" onClick={() => onRound?.(i)} aria-label={`Round ${r.n}`} className="figure w-8 shrink-0 text-left text-[20px] text-ash-300 hover:text-inside">{r.n}</button>
                     <p className="text-[16px] leading-snug">{it.text}</p>
                   </li>
                 ))}
