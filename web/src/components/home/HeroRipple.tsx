@@ -79,8 +79,6 @@ export function HeroRipple({ className = "" }: { className?: string }) {
           {/* rings */}
           <circle cx={C} cy={C} r={R_IN} fill="var(--color-inside-soft)" fillOpacity={0.55} stroke="var(--color-inside)" strokeOpacity={0.35} />
           <circle cx={C} cy={C} r={R_OUT} fill="none" stroke="var(--color-ink)" strokeOpacity={0.18} strokeDasharray="2 6" />
-          <text x={C} y={C + 62} textAnchor="middle" className="svg-label" fontSize={narrow ? 26 : 16} fill="var(--color-inside)">your company</text>
-          <text x={C} y={C - R_OUT - 22} textAnchor="middle" className="svg-label" fontSize={narrow ? 28 : 19} fill="var(--color-ash-700)">the world</text>
 
           {/* spokes */}
           {INSIDE.map((_, i) => {
@@ -140,6 +138,20 @@ export function HeroRipple({ className = "" }: { className?: string }) {
               </g>
             );
           })}
+
+          {/* ring names, on paper chips so the spiral never runs through them */}
+          {(() => {
+            const f1 = narrow ? 26 : 16, f2 = narrow ? 28 : 19;
+            const w1 = f1 * 0.62 * 12 + 18, w2 = f2 * 0.62 * 9 + 18;
+            return (
+              <g>
+                <rect x={C - w1 / 2} y={C + 62 - f1 - 2} width={w1} height={f1 + 12} rx={3} fill="var(--color-card)" stroke="var(--color-inside)" strokeOpacity={0.35} />
+                <text x={C} y={C + 62} textAnchor="middle" className="svg-label" fontSize={f1} fontWeight={500} fill="var(--color-inside)">your company</text>
+                <rect x={C - w2 / 2} y={C - R_OUT - 22 - f2 - 2} width={w2} height={f2 + 12} rx={3} fill="var(--color-paper)" />
+                <text x={C} y={C - R_OUT - 22} textAnchor="middle" className="svg-label" fontSize={f2} fontWeight={500} fill="var(--color-ash-700)">the world</text>
+              </g>
+            );
+          })()}
 
           {/* centre */}
           <circle cx={C} cy={C} r={30} fill="var(--color-ink)" />
