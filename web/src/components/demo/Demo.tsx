@@ -10,6 +10,7 @@ import { Check } from "./Check";
 import { Roster, reactionColor } from "./Roster";
 import { Profile } from "./Profile";
 import { RunMap } from "./RunMap";
+import { BacktestProof } from "./Backtest";
 import { Ranking } from "./Ranking";
 import { StepHead } from "./Check";
 import { DocIcon, OPT, SrcIcon, nm, optTitle, recName } from "./Records";
@@ -146,7 +147,8 @@ export function Demo() {
                   <li key={r.n} className="flex items-center">
                     {i === FIRST_REHEARSED && <span aria-hidden title="Today" className="mr-2 h-6 border-l-2 border-dashed border-ash-300" />}
                     <button onClick={() => goTo(i)} aria-label={`Round ${r.n}: ${r.title}`} aria-current={on ? "step" : undefined} title={r.tab}
-                      className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors ${on ? "" : "hover:bg-mist"}`}>
+                      className={`relative flex h-8 w-8 items-center justify-center rounded-full transition-colors ${on ? "" : "hover:bg-mist"}`}>
+                      {!fc && <span aria-hidden title="Matched what happened" className="absolute -top-1 -right-0.5 text-[11px] leading-none font-bold text-settle">✓</span>}
                       <span className={`block rounded-full transition-all ${on ? "h-4 w-4" : "h-2.5 w-2.5"} ${on ? (r.key ? "bg-break" : "bg-ink") : seen ? "bg-ink" : fc ? "border-[1.5px] border-dashed border-ash-500" : "bg-ash-300"}`} />
                     </button>
                   </li>
@@ -262,7 +264,7 @@ function Intro({ onStart, onOpen }: { onStart: () => void; onOpen: (id: ActorId)
           );
         })}
       </ul>
-      <button onClick={onStart} className="mt-12 bg-inside px-6 py-3 text-[17px] font-semibold text-paper hover:bg-ink">Start →</button>
+      <BacktestProof onStart={onStart} />
     </div>
   );
 }
@@ -311,6 +313,7 @@ function RoundCard({ round, instant, onDone, onProgress, onOpen }: {
 
   return (
     <div>
+      {round.tag === "records" && <p className="mb-3 text-[15px] font-semibold text-settle">✓ Matched what happened</p>}
       <p className={`display text-[clamp(2.4rem,3.4vw,3.2rem)] ${round.key ? "text-break" : ""}`}>{round.title}</p>
 
       <ul className="mt-6 flex flex-col divide-y divide-line/70">

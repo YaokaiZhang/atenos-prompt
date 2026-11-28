@@ -4,12 +4,12 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Streamed, Working, useScript } from "@/lib/stream";
 import { DocIcon, SrcIcon, recName, type OpenRecord } from "./Records";
 
-/** Each conflict, in a few words. */
-const SHORT: Record<CheckKind, { title: string; a: string; b: string }> = {
-  contradiction: { title: "Pay plan vs. growth plan", a: "SE Asia plan", b: "US pay" },
-  stale: { title: "Plant figure is 5 weeks old", a: "410 h", b: "368 h" },
-  collision: { title: "Customers asking for a deal", a: "Deal asked", b: "Full price" },
-  owner: { title: "Tariff call without its owners", a: "4 decided", b: "Ops absent" },
+/** Each conflict: what's wrong in plain words, then the two records that disagree. */
+const SHORT: Record<CheckKind, { title: string; a: [string, string]; b: [string, string] }> = {
+  contradiction: { title: "The pay plan pulls the other way", a: ["Growth plan", "Lead with Southeast Asia"], b: ["2027 pay plan", "Bonus paid on US growth"] },
+  stale: { title: "Leaders watch an old plant figure", a: ["Dashboard", "410 hours a week"], b: ["Plant, last week", "368 hours a week"] },
+  collision: { title: "Customers who asked for a deal get full price", a: ["Brindlemoor, Rushholt", "Asked for a better price"], b: ["Services, December", "Renew at full price"] },
+  owner: { title: "Tariff call made without the people who run it", a: ["26 Oct meeting", "Decided by 4"], b: ["Operations, services", "Not in the room"] },
 };
 
 /** A step's heading: number, name, and one figure on the right. */
@@ -69,7 +69,7 @@ export function Check({ onRehearse, onOpen }: { onRehearse: () => void; onOpen: 
       <div className="mx-auto max-w-[1400px] px-10 pt-12 pb-14">
         <StepHead n={1} title="Check the records" aside={
           <p className="text-[15px] text-ash-500" aria-live="polite">
-            {complete ? <span className="font-semibold text-break"><span className="figure text-[26px]">{CHECKS.length}</span> conflicts</span> : run ? `Comparing ${SOURCE_FILES} records…` : ""}
+            {complete ? <span className="font-semibold text-break"><span className="figure text-[26px]">{CHECKS.length}</span> things don&rsquo;t add up</span> : run ? `Comparing ${SOURCE_FILES} records…` : ""}
             {!complete && run && <button onClick={() => setAll(true)} className="ml-3 underline underline-offset-4">Show all</button>}
           </p>
         } />
@@ -84,14 +84,20 @@ export function Check({ onRehearse, onOpen }: { onRehearse: () => void; onOpen: 
               <li key={c.kind} className={`flex min-h-[8rem] flex-col border-t-2 pt-4 ${st.phase === "hidden" ? "border-line" : key ? "border-break" : "border-ink"}`}>
                 {st.phase === "status" && <Working wrap text={`Comparing ${c.files.map(recName).join(" and ")}`} />}
                 {(st.phase === "streaming" || done) && (
-                  <p className="text-[1.6rem] leading-tight font-semibold">
-                    {done ? <>{t.a} <span className={`figure mx-1 ${key ? "text-break" : "text-ash-300"}`} aria-label="does not match">≠</span> {t.b}</> : <Streamed text={`${t.a} ≠ ${t.b}`} s={{ ...st, chars: Math.round(st.chars * (t.a.length + t.b.length + 3) / t.title.length) }} />}
+                  <p className="text-[1.35rem] leading-snug font-semibold">
+                    {done ? t.title : <Streamed text={t.title} s={st} />}
                   </p>
                 )}
                 {done && (
-                  <div className="log-in mt-auto flex items-baseline justify-between gap-3 pt-4">
-                    <p className="text-[16px] leading-snug text-ash-500">{t.title}</p>
-                    <span className="flex shrink-0 gap-0.5">{c.files.map((f) => <SrcIcon key={f} rec={f} onOpen={onOpen} />)}</span>
+                  <div className="log-in mt-5 space-y-3">
+                    {[t.a, t.b].map(([who, what], j) => (
+                      <div key={j}>
+                        {j === 1 && <p className={`figure -mt-1 mb-1 text-[18px] leading-none ${key ? "text-break" : "text-ash-300"}`} aria-label="does not match">≠</p>}
+                        <p className="text-[13px] text-ash-500">{who}</p>
+                        <p className="text-[17px] leading-snug">{what}</p>
+                      </div>
+                    ))}
+                    <span className="flex gap-0.5 pt-1">{c.files.map((f) => <SrcIcon key={f} rec={f} onOpen={onOpen} />)}</span>
                   </div>
                 )}
               </li>

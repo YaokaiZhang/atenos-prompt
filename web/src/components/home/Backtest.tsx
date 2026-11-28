@@ -3,27 +3,16 @@
  * from before it, and is scored on how many real reactions it matched.
  * Same case and numbers as the demo: the 2025 US price rise, 9 of 11.
  */
+import { BACKTEST, BACKTEST_MATCHED, BACKTEST_REACTIONS } from "@/lib/backtest";
 
-const REACTIONS: { label: string; hit: boolean }[] = [
-  { label: "Key accounts push back", hit: true },
-  { label: "Distributor asks for a rebate", hit: true },
-  { label: "Sales discounts in Q4", hit: true },
-  { label: "Two OEMs delay orders", hit: true },
-  { label: "Rival holds its price", hit: true },
-  { label: "Rival matched in 3 weeks", hit: false },
-  { label: "Finance slows approvals", hit: true },
-  { label: "Plant overtime rises", hit: true },
-  { label: "Service renewals slip", hit: true },
-  { label: "Regulator stays quiet", hit: true },
-  { label: "Largest dealer switched", hit: false },
-];
+const REACTIONS = BACKTEST_REACTIONS;
 
 export function Backtest() {
-  const matched = REACTIONS.filter((r) => r.hit).length;
+  const matched = BACKTEST_MATCHED;
   return (
     <div className="border-2 border-ink bg-card p-6 md:p-8">
       <p className="font-mono text-[0.95rem] tracking-[0.02em] text-ash-700 uppercase">
-        Replayed: <span className="font-medium text-ink">the 2025 US price rise</span> · records up to the day before
+        Replayed: <span className="font-medium text-ink">{BACKTEST.replayed}</span> · {BACKTEST.recordsTo}
       </p>
 
       <p className="reveal-fade mt-6 flex items-baseline gap-5 [--d:150ms]">
