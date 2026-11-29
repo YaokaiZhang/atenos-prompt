@@ -38,7 +38,7 @@ export function CruxCard({ c, answer, onAnswer, big = false }: { c: Crux; answer
     <article className={`flex flex-col border-2 bg-card p-6 ${asked ? "border-settle" : "border-ink"}`}>
       <div className="flex items-start justify-between gap-4">
         <span className="flex items-center gap-3">
-          <KindTag kind={c.kind} />
+          {!(big && c.kind === "check") && <KindTag kind={c.kind} />}
           {asked && <span className="log-in text-[15px] font-semibold text-settle">✓ Asked</span>}
         </span>
         <span className="text-right" title={c.basis}>

@@ -1,11 +1,9 @@
 "use client";
 import { Fragment, useState } from "react";
-import { BACKTEST_MATCHED, BACKTEST_REACTIONS, BACKTEST_ROUNDS } from "@/lib/backtest";
+import { BACKTEST_EVENTS as EVENT, BACKTEST_MATCHED, BACKTEST_REACTIONS, BACKTEST_ROUNDS } from "@/lib/backtest";
 import { actor, type ActorId, type RecordId } from "@/lib/vireon";
 import { DocIcon, SrcIcon, nm } from "./Records";
 
-/** Plain names for the three replayed events. */
-const EVENT: Record<number, string> = { 1: "US tariff", 2: "Customers ask for a deal", 3: "The plant" };
 
 /**
  * Why believe the twist: the same cast replayed the last few weeks from the records
@@ -15,7 +13,6 @@ const EVENT: Record<number, string> = { 1: "US tariff", 2: "Customers ask for a 
 export function Proof({ onOpen }: { onOpen: (id: ActorId, rec?: RecordId) => void }) {
   const [open, setOpen] = useState(false);
   const total = BACKTEST_REACTIONS.length;
-  const recOf = (round: number, who: ActorId) => BACKTEST_ROUNDS.find((r) => r.n === round)?.items.find((it) => it.who === who)?.rec;
 
   return (
     <div>
@@ -25,18 +22,18 @@ export function Proof({ onOpen }: { onOpen: (id: ActorId, rec?: RecordId) => voi
           <span className="label text-ash-700">real reactions<br />matched</span>
         </p>
         <div className="flex gap-8 pb-1">
-          {BACKTEST_ROUNDS.map((r) => (
-            <div key={r.n}>
-              <ol className="flex gap-1.5" aria-label={EVENT[r.n]}>
-                {BACKTEST_REACTIONS.filter((x) => x.round === r.n).map((x) => (
-                  <li key={x.who} tabIndex={0} title={x.label}
+          {BACKTEST_ROUNDS.map((n) => (
+            <div key={n}>
+              <ol className="flex gap-1.5" aria-label={EVENT[n]}>
+                {BACKTEST_REACTIONS.filter((x) => x.round === n).map((x) => (
+                  <li key={x.label} tabIndex={0} title={x.label}
                     className={`flex h-10 w-10 items-center justify-center text-xl font-bold ${x.hit ? "bg-settle text-paper" : "border-[3px] border-break text-break"}`}>
                     <span aria-hidden>{x.hit ? "✓" : "✕"}</span>
                     <span className="sr-only">{x.hit ? "Matched: " : "Missed: "}{x.label}</span>
                   </li>
                 ))}
               </ol>
-              <p className="mt-2 text-[14px] text-ash-500">{EVENT[r.n]}</p>
+              <p className="mt-2 text-[14px] text-ash-500">{EVENT[n]}</p>
             </div>
           ))}
         </div>
@@ -56,13 +53,13 @@ export function Proof({ onOpen }: { onOpen: (id: ActorId, rec?: RecordId) => voi
             </tr>
           </thead>
           <tbody>
-            {BACKTEST_ROUNDS.map((r) => (
-              <Fragment key={r.n}>
-                <tr><td colSpan={4} className="pt-5 pb-1 text-[13px] font-semibold tracking-wide text-ash-500 uppercase">{EVENT[r.n]}</td></tr>
-                {BACKTEST_REACTIONS.filter((x) => x.round === r.n).map((x) => {
-                  const rec = recOf(x.round, x.who);
+            {BACKTEST_ROUNDS.map((n) => (
+              <Fragment key={n}>
+                <tr><td colSpan={4} className="pt-5 pb-1 text-[13px] font-semibold tracking-wide text-ash-500 uppercase">{EVENT[n]}</td></tr>
+                {BACKTEST_REACTIONS.filter((x) => x.round === n).map((x) => {
+                  const rec = x.rec;
                   return (
-                    <tr key={`${r.n}${x.who}`} className="border-t border-line text-[17px]">
+                    <tr key={`${n}${x.who}${x.label}`} className="border-t border-line text-[17px]">
                       <td className="py-2.5 pr-4">
                         <button onClick={() => onOpen(x.who, rec)} className={`font-semibold hover:underline ${actor(x.who).side === "inside" ? "text-inside" : "text-ash-700"}`}>{nm(x.who)}</button>
                       </td>

@@ -7,45 +7,39 @@ export type OpenRecord = (rec: RecordId) => void;
 
 /** Plain names for the records, as a person would say them. The file name stays on hover. */
 export const REC_NAME: Record<RecordId, string> = {
-  min1026: "Tariff meeting notes", dash: "Leadership dashboard", hours: "Plant hours log", proposal: "SE Asia proposal",
-  comp: "2027 pay plan", ltip: "Share plan terms", paycom: "Board calendar", crmtasks: "Sales task list",
-  crm2024: "2024 price-rise cases", discounts: "Q4 discount report", finmemo: "Finance memo, 2025", cycle: "Deal-time report",
-  svcrules: "Services rulebook", svclog: "Service log 2025", poland: "Poland launch review", exits: "Exit interviews",
-  wc: "Works council notes", castings: "2023 move: who left", notice: "Labour agreement", rebates: "Distributor rebates",
-  emails4: "4 customer emails", orders: "Open orders", brind24: "Key customer email, 2024", brindk: "Key customer contract",
-  rushmsa: "Second customer contract", harbor24: "Distributor email, 2024", harbork: "Distributor contract", harborlist: "Distributor's accounts",
-  lotusmou: "Partner agreement", lotusmail: "Partner emails", tariff: "US duty notice", fir26: "Trade press, 2026",
-  fir23: "Trade press, 2023", kpr: "Rival press release", kpl: "Rival price list", kar: "Rival annual report",
-  tanjong: "Tender awards", gaz24: "2024 valve rule", upbspeech: "Regulator speech",
+  meeting: "Tariff meeting notes", decHold: "Price decision log", decRenew: "Renewal rule", proposal: "SE Asia proposal",
+  budget: "SE Asia budget", payBonus: "2027 pay plan", payAccel: "2027 pay plan", payHires: "2027 pay plan",
+  payLtip: "2027 pay plan", payReview: "2027 pay plan", hours: "Brno hours log", dash: "Leadership dashboard",
+  resign: "Brno resignations", orders: "Open US orders", renewals: "Renewal history", renewQ: "Renewal report",
+  pipeline: "Lost-deal log", lostPrice: "Lost-on-price report", followups: "Follow-up list", shipped: "Shipments log",
+  asks: "Distributor report, 22 Oct", rebates: "Distributor rebates", harborTerms: "Distributor terms",
+  tariff: "US tariff schedule", rivals: "Rival price moves", seaRival: "Rival moves, SE Asia", odds: "Tariff odds",
 };
 export const recName = (id: RecordId) => REC_NAME[id] ?? RECORDS[id].file;
 
 /** People are shown by role. Proper names stay small and secondary. */
 const NAME: Partial<Record<ActorId, string>> = {
-  ceo: "CEO", cfo: "CFO", board: "Pay committee", cco: "Head of sales", sdir: "Sales director", sellers: "Your US sales team",
-  coo: "Head of operations", plant: "Plant manager", evp: "Head of services", staff: "Plant staff",
+  ceo: "CEO", cfo: "CFO", board: "Pay review", cco: "Head of sales", sdir: "Sales director", sellers: "Your sales team",
+  sea: "Singapore team", coo: "Head of operations", plant: "Plant manager", evp: "Head of services", staff: "Brno fitters",
   asking: "4 US customers", brindle: "Key customer", rush: "Second key customer", quiet: "7 other customers",
-  harbor: "Distributor", kest: "Main US rival", tanjong: "Local rival", upb: "Government buyer", partner: "Local partner", press: "Trade press",
+  harbor: "Distributor", kest: "Main US rival", tanjong: "Regional rival",
 };
-/** The proper name behind a role, where there is one. */
+/** The proper name behind a role, where the data pack gives one. */
 export const PROPER: Partial<Record<ActorId, string>> = {
-  brindle: "Brindlemoor", rush: "Rushholt", harbor: "Harbor Ridge", kest: "Kesterline Pumps", tanjong: "Tanjong Flow",
-  upb: "Utilities Procurement Board", partner: "Lotus Basin Engineering", press: "Flow Industry Review", staff: "Brno plant and works council",
+  ceo: "Elina Kallio", cfo: "Mikko Saar", cco: "Jonas Lehto", coo: "Aino Niemi", evp: "Oskari Laine",
+  brindle: "Brindlemoor Regional Water Utility", rush: "Rushholt Produce Packers", harbor: "Harbor Ridge", kest: "Keelson Metering",
 };
 export const nm = (id: ActorId) => NAME[id] ?? actor(id).name;
 
-/** Everyone in the rehearsal, by type. */
+/** Everyone who takes part, by type. */
 export const GROUPS: { label: string; inside: boolean; ids: ActorId[] }[] = [
   { label: "Leadership", inside: true, ids: ["ceo", "cfo", "board"] },
-  { label: "Sales team", inside: true, ids: ["cco", "sdir", "sellers"] },
+  { label: "Sales teams", inside: true, ids: ["cco", "sdir", "sellers", "sea"] },
   { label: "Operations", inside: true, ids: ["coo", "plant", "evp"] },
   { label: "Staff", inside: true, ids: ["staff"] },
   { label: "Customers", inside: false, ids: ["asking", "brindle", "rush", "quiet"] },
   { label: "Distributor", inside: false, ids: ["harbor"] },
-  { label: "Partner", inside: false, ids: ["partner"] },
   { label: "Rivals", inside: false, ids: ["kest", "tanjong"] },
-  { label: "Government", inside: false, ids: ["upb"] },
-  { label: "Press", inside: false, ids: ["press"] },
 ];
 export const groupOf = (id: ActorId) => GROUPS.find((g) => g.ids.includes(id))?.label ?? "";
 

@@ -6,10 +6,14 @@
 
 export const HERO = {
   kicker: "For leadership teams, before a big decision",
-  /** Display lines; the last one is highlighted. */
-  lines: ["Rehearse", "the move.", "With everyone."],
-  /** Subline: text before, the highlighted phrase, text after. */
-  sub: ["Your customers, rivals and your own team, each ", "learned from your records", ". See how they respond before you commit."] as const,
+  /** Display lines; `hl` lines are highlighted. */
+  lines: [
+    { text: "See how everyone", hl: false },
+    { text: "will respond,", hl: false },
+    { text: "learned from what", hl: true },
+    { text: "they actually did.", hl: true },
+  ],
+  sub: "Tested on your past first. Shows which fixes settle it, and the calls to make before you commit.",
   cta: "Play the Vireon case →",
 };
 
@@ -26,11 +30,11 @@ export type PillarCopy = {
 };
 
 export const PILLARS: PillarCopy[] = [
-  { id: "learned", label: "Learned, not imagined", title: ["What people do,", "not what they say."], line: "Every party is learned from its records. Other tools make up personas." },
+  { id: "learned", label: "Learned, not imagined", title: ["What people do,", "not what they say."], line: "Each party is learned from its records, not made up from a persona." },
   { id: "inside", label: "Finds the problem inside", title: ["Your own sales team", "sinks plan A."], line: "They are paid on US growth. The surprise is rarely the rival." },
-  { id: "proven", label: "Proven on your past", title: ["Tested on your past", "first."], line: "Before it looks ahead, it replays the last 5 weeks from older records." },
-  { id: "fixes", label: "Test fixes", title: ["Try a fix.", "See if it settles."], line: "Change the pay plan, run it again. Every real outcome sharpens it." },
-  { id: "check", label: "Tells you what to check", title: ["Know what to check", "before you decide."], line: "Every unknown gets a price, an owner and a date." },
+  { id: "proven", label: "Proven on your past", title: ["Tested on your past", "first."], line: "Given only June's records, it plays out July to November and is scored on what really happened." },
+  { id: "fixes", label: "Test fixes", title: ["Try a fix.", "See if it settles."], line: "Change the pay plan and play it out again." },
+  { id: "check", label: "The calls to make", title: ["Leave with", "the calls to make."], line: "Who to call, by when, and what each answer changes." },
 ];
 
 export const pillarNo = (id: PillarId) => PILLARS.findIndex((p) => p.id === id) + 1;

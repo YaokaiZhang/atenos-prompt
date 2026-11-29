@@ -5,8 +5,8 @@ import "@fontsource/ibm-plex-mono/500.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Undertow — rehearse the move",
-  description: "Rehearse a strategic move with everyone who will respond to it, your own company included, before you commit.",
+  title: "Undertow — see how everyone will respond",
+  description: "See how everyone will respond to a strategic move, learned from what they actually did, before you commit.",
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#f6f5f1" };

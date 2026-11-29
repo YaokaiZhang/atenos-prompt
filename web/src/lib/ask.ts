@@ -1,5 +1,5 @@
 /**
- * Questions a leader can put to any person in the rehearsal. Each answer rests on
+ * Questions a leader can put to any party. Each answer rests on
  * that person's own records (or is marked as a guess, with who should answer it).
  */
 import { actor, type ActorId, type RecordId } from "./vireon";
@@ -9,84 +9,79 @@ export const ASK_QUESTIONS = ["Why?", "What would change your mind?", "What are 
 
 const WRITTEN: Partial<Record<ActorId, [Answer, Answer, Answer]>> = {
   sellers: [
-    { text: "60% of our bonus is US growth. Last Q4 we took discounts from 6% to 11% to hit it.", rec: "discounts" },
-    { text: "Commission that counts Southeast Asia, signed this December.", rec: "comp" },
-    { text: "New Southeast Asia hires get no commission for 6 months. Will they stay?", rec: "comp" },
+    { text: "The 1.5× commission pays only on North American bookings.", rec: "payAccel" },
+    { text: "A 1.5× that counts Southeast Asia too, signed this December.", rec: "payReview" },
+    { text: "New Southeast Asia hires get no commission for 6 months. Will they stay?", rec: "payHires" },
   ],
   sdir: [
-    { text: "I wrote the Southeast Asia plan. But 60% of my bonus is US growth.", rec: "comp" },
-    { text: "A bonus weighted on the plan I wrote.", rec: "comp" },
-    { text: "Four price requests are still open. Nobody owns the answer.", rec: "crmtasks" },
+    { text: "I wrote the Southeast Asia plan. But 60% of my bonus is US bookings growth.", rec: "payBonus" },
+    { text: "A bonus weighted on the plan I wrote.", rec: "payBonus" },
+    { text: "Four price requests are still open. Nobody owns the answer.", rec: "decHold" },
   ],
   cco: [
-    { text: "Top commission pays on North American sales only.", rec: "comp" },
-    { text: "The accelerator counting Southeast Asia too.", rec: "comp" },
-    { text: "Whether the distributor's 7 customers ask for the same deal.", guess: "Ask the distributor by 4 Dec" },
+    { text: "I own “hold US list prices”. Its tripwire fired on 21 Oct.", rec: "decHold" },
+    { text: "The accelerator counting Southeast Asia too.", rec: "payAccel" },
+    { text: "Whether the other 7 customers ask for the same deal.", guess: "Ask Harbor Ridge by 2 Dec" },
   ],
   board: [
-    { text: "We meet once a year, in December. What we sign runs a full year.", rec: "paycom" },
-    { text: "A pay change on the December agenda.", rec: "paycom" },
-    { text: "What a pay change costs. There is no estimate yet.", guess: "Ask the CFO by 4 Dec" },
+    { text: "Pay is reviewed each December and changes only at the start of a year.", rec: "payReview" },
+    { text: "A pay change on the December agenda.", rec: "payReview" },
+    { text: "What a pay change costs. There is no estimate yet.", guess: "Ask the CFO by 2 Dec" },
   ],
   ceo: [
-    { text: "Our shares vest only if the Americas reach 25% of revenue.", rec: "ltip" },
-    { text: "A share target that counts Southeast Asia.", rec: "ltip" },
+    { text: "Our shares vest only if the Americas reach 25% of revenue by 2028.", rec: "payLtip" },
+    { text: "A share target that counts Southeast Asia.", rec: "payLtip" },
     { text: "My plant figure is from 19 Oct. The plant says it has changed.", rec: "dash" },
   ],
   cfo: [
-    { text: "After the Q4 2024 discounting, every discount above 8% needs my sign-off.", rec: "finmemo" },
-    { text: "Discounts back under 8%.", rec: "discounts" },
-    { text: "That rule added 12 days to the median deal. Tenders can't wait that long.", rec: "cycle" },
+    { text: "I own the assumption that the tariff stays under 10%. It is 15%.", rec: "tariff" },
+    { text: "Tariff odds above 70%, the proposal's own trigger.", rec: "odds" },
+    { text: "The tariff adds €620k to the open orders. Who pays it is open.", rec: "orders" },
+  ],
+  sea: [
+    { text: "New hires earn no commission for their first six months.", rec: "payHires" },
+    { text: "Commission from day one for new hires.", rec: "payHires" },
+    { text: "Whether we can hire €2.5M worth of sellers on those terms.", rec: "budget" },
   ],
   kest: [
-    { text: "We matched the last two price cuts in the region within 6 and 8 days.", rec: "kpl" },
-    { text: "Nothing on price. We move on accounts where a rival delivers late.", rec: "kar" },
-    { text: "Whether Vireon assembles locally.", guess: "Watch the trade press" },
+    { text: "We raised list prices with the market in 2025 and 2026.", rec: "rivals" },
+    { text: "Nothing on price. We win where a rival delivers late.", rec: "pipeline" },
+    { text: "Whether Vireon fixes its lead times.", guess: "No record" },
   ],
   tanjong: [
-    { text: "We won 4 of 6 utility tenders, each 10–14% under the lowest foreign bid.", rec: "tanjong" },
-    { text: "A foreign bidder with local assembly.", rec: "tanjong" },
-    { text: "Whether the local-content rule passes.", guess: "Ask the CEO by 15 Jan" },
-  ],
-  partner: [
-    { text: "Utility tenders need a price within 5 working days. Vireon's median reply took 16.", rec: "lotusmail" },
-    { text: "A price desk that answers within a week.", rec: "lotusmail" },
-    { text: "Final assembly needs a separate agreement. We don't have one.", rec: "lotusmou" },
-  ],
-  upb: [
-    { text: "Our chair wants public tenders to build local industry.", rec: "upbspeech" },
-    { text: "Local final assembly by a partner.", rec: "gaz24" },
-    { text: "There is one past case: valves, 2024, 14 months after entry.", rec: "gaz24" },
+    { text: "We opened a service centre in Ho Chi Minh City in February.", rec: "seaRival" },
+    { text: "No record on that.", guess: "No record" },
+    { text: "Whether Vireon builds local service.", guess: "No record" },
   ],
   brindle: [
-    { text: "After two late deliveries in 12 months, we may qualify a second source.", rec: "brindk" },
-    { text: "Deliveries back on time, and an answer to our price request.", rec: "brindk" },
-    { text: "We renewed angry in 2024 too. Would we again?", rec: "brind24" },
+    { text: "We asked for price protection on 22 Oct. No answer yet.", rec: "asks" },
+    { text: "An answer on price before our 4 Dec renewal.", rec: "renewals" },
+    { text: "We bought from Tallgrass on lead time in April. Would we again?", rec: "pipeline" },
   ],
   evp: [
-    { text: "Our rule: renewals go out at full list price.", rec: "svcrules" },
-    { text: "Engineers kept at home during the launch.", rec: "svclog" },
-    { text: "When engineers left in 2025, renewals fell from 91% to 84%.", rec: "svclog" },
+    { text: "Our rule: renewals go out at list price, no discounts.", rec: "decRenew" },
+    { text: "The rule says revisit under 90%. We are at 84%.", rec: "renewQ" },
+    { text: "Of 6 customers refused a discount, 5 let service lapse.", rec: "renewals" },
   ],
   coo: [
-    { text: "For the Poland launch we sent 3 of 9 senior engineers for 10 weeks.", rec: "poland" },
-    { text: "Launch staffing planned before the launch, not during it.", rec: "poland" },
-    { text: "Can we staff the March orders? Hiring takes 6–8 weeks' notice.", rec: "notice" },
+    { text: "I own the assumption that Brno gives 400 hours a week to US orders.", rec: "hours" },
+    { text: "Being in the room when the tariff is decided.", rec: "meeting" },
+    { text: "Can we staff the March orders with 10 fitters?", rec: "hours" },
   ],
   plant: [
-    { text: "US assembly hours: 372, then 368 a week.", rec: "hours" },
-    { text: "Two more assemblers, hired before February.", rec: "notice" },
-    { text: "Whether launch units take 40 hours a week again, as in Poland.", rec: "poland" },
+    { text: "US-order hours: 372, 368, then 376 planned.", rec: "hours" },
+    { text: "Two more fitters on US orders.", rec: "hours" },
+    { text: "Whether Tampere can take some March orders.", guess: "Ask the head of operations by 29 Jan" },
   ],
   staff: [
-    { text: "Both October leavers said the line's future was unclear.", rec: "exits" },
-    { text: "A clear answer on whether the plant is in the growth plan.", rec: "wc" },
-    { text: "In 2023, 4 of 6 senior welders left within 10 weeks of a move announcement.", rec: "castings" },
+    { text: "Two of us resigned in September.", rec: "resign" },
+    { text: "A clear answer on Brno's place in the plan.", guess: "No record" },
+    { text: "Whether more leave.", guess: "Ask the head of operations by 15 Jan" },
   ],
   harbor: [
-    { text: "We passed Vireon's 2024 rebate terms to other dealers within 6 days.", rec: "harbor24" },
-    { text: "A flat fee instead of a rebate.", rec: "rebates" },
-    { text: "We have no order history by account to share.", rec: "harborlist" },
+    { text: "We earn 23% commission. The growth rebate paid €32k in two years.", rec: "rebates" },
+    { text: "A flat fee instead of a rebate.", rec: "harborTerms" },
+    { text: "Whether the other 7 customers ask for the same deal.", guess: "No record" },
   ],
 };
 

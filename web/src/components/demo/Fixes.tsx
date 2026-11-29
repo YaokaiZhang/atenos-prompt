@@ -7,15 +7,15 @@ import { Working } from "@/lib/stream";
 type Tone = "break" | "settle" | "maybe" | "ink";
 type Step = { text: string; tone: Tone; rec?: RecordId; guess?: string };
 
-/** Each fix the team proposed, in a few words, and what happened when it was rehearsed again. */
+/** Each fix the team proposed, in a few words, and what happened when it was played out again. */
 const SHORT: Record<string, { title: string; verdict: string; steps: Step[] }> = {
   ship: {
     title: "Ship dates, not discounts", verdict: "Spreads to all 11 customers",
     steps: [
       { text: "4 customers get 29 Jan", tone: "settle" },
       { text: "The other 7 want it too", tone: "maybe" },
-      { text: "March orders fall short", tone: "break", rec: "notice" },
-      { text: "Hits a key customer 18 Dec", tone: "break" },
+      { text: "March orders fall short", tone: "break", rec: "hours" },
+      { text: "Hits the key customer 18 Dec", tone: "break" },
     ],
   },
   protect: {
@@ -23,14 +23,14 @@ const SHORT: Record<string, { title: string; verdict: string; steps: Step[] }> =
     steps: [
       { text: "Costs up to €115k", tone: "ink" },
       { text: "If the other 7 ask: €620k", tone: "break", rec: "orders" },
-      { text: "Will they?", tone: "maybe", guess: "Ask distributor by 4 Dec" },
+      { text: "Will they?", tone: "maybe", guess: "Ask Harbor Ridge by 2 Dec" },
     ],
   },
   accel: {
     title: "Change commission only", verdict: "The problem comes back",
     steps: [
       { text: "Top commission counts SE Asia", tone: "settle" },
-      { text: "Plan author still paid on US", tone: "break", rec: "comp" },
+      { text: "Plan author still paid on US", tone: "break", rec: "payBonus" },
     ],
   },
   both: {
@@ -68,7 +68,7 @@ function Timeline({ shown }: { shown: number }) {
   );
 }
 
-/** Other fixes the team tried: pick one, watch it rehearsed again, read the result. */
+/** Other fixes the team tried: pick one, watch it played out again, read the result. */
 export function Fixes() {
   const [sel, setSel] = useState(0);
   const [shown, setShown] = useState(0);
@@ -115,7 +115,7 @@ export function Fixes() {
           </ul>
 
           <div className="min-h-[22rem] min-w-0" aria-live="polite">
-            {!verdict && <Working text="Rehearsing again" />}
+            {!verdict && <Working text="Playing it out again" />}
             {fix.timeline && shown > 0 && <div className="log-in mt-4"><Timeline shown={shown} /></div>}
             <ol className="mt-4 flex flex-col gap-3.5">
               {t.steps.slice(0, shown).map((s) => (

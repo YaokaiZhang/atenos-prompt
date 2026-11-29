@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import {
-  CAST, CRUX_REST, CRUX_TOP, DECISION_DAY, OPTION_NAME, ROUNDS, SOURCE_FILES,
+  CAST, CRUX_REST, CRUX_TOP, DECISION_DAY, NOT_WORTH, OPTIONS_TABLE, OPTION_NAME, OVERRULED, ROUNDS, SOURCE_FILES, TRIPWIRES,
   actor, type ActorId, type OptionKey, type Reaction, type RecordId, type Round,
 } from "@/lib/vireon";
 import { Working } from "@/lib/stream";
@@ -16,25 +16,25 @@ import { RankList, type RankTone } from "./Ranking";
 import { Fixes } from "./Fixes";
 import { CruxCard, CruxRow, Pillar, type Answer } from "@/components/ui/Crux";
 
-/* ---------- the run: what the rehearsal computes from the setup ---------- */
+/* ---------- the run: what playing it out computes from the setup ---------- */
 
 const ALL: OptionKey[] = ["A", "B", "C"];
-const FORECAST = ROUNDS.filter((r) => r.tag === "rehearsed");
+const FORECAST = ROUNDS;
 const SALES: ActorId[] = ["sellers", "sdir", "cco"];
 const DEFAULT_QUESTION = "Should Vireon lead with Southeast Asia?";
 
 /** Each forecast round in plain words: when, what happens, who carries it, what it costs. */
 const STORY: Record<number, { when: string; title: string; top: ActorId[]; result: string }> = {
-  4: { when: "Dec", title: "Full-price renewals", top: ["evp", "brindle"], result: "Two key customers renew, angry." },
-  5: { when: "Dec", title: "Pay plan signed", top: ["sellers", "cfo"], result: "Every deal slows, Southeast Asia too." },
-  6: { when: "Jan", title: "Southeast Asia launch", top: ["partner", "kest"], result: "Rivals react in a week. Vireon takes 16 days." },
-  7: { when: "Mar", title: "Strain at home", top: ["evp", "brindle"], result: "A key customer asks the rival to quote." },
+  1: { when: "Dec", title: "Full-price renewals", top: ["brindle"], result: "Two key customers lapse: €291k a year of service." },
+  2: { when: "Dec", title: "Pay plan signed", top: ["sellers"], result: "Sales effort stays on the US." },
+  3: { when: "Jan", title: "Southeast Asia launch", top: ["sea"], result: "The €2.5M hiring line stalls." },
+  4: { when: "Mar", title: "Strain at home", top: ["kest"], result: "The key customer asks a rival to quote." },
 };
 
 type Lever = { w: 60 | 45 | 30; when: "now" | "later" };
 type Ranked = { order: OptionKey[]; note?: { k: OptionKey; text: string; tone: RankTone } };
 
-/** The ranking the rehearsal lands on, for the cast and options chosen and an optional pay change. */
+/** The ranking playing it out lands on, for the cast and options chosen and an optional pay change. */
 function rehearse(opts: OptionKey[], salesIn: boolean, pay: Lever | null): Ranked {
   const keep = (o: OptionKey[]) => o.filter((k) => opts.includes(k));
   if (!salesIn) return { order: keep(ALL), note: { k: "A", text: "Sales team not in the cast: pay untested", tone: "ash" } };
@@ -108,7 +108,7 @@ export function Demo() {
   const answer: { label: string; tone: "ink" | "break" | "settle" } =
     phase !== "ranked" ? { label: `On paper: ${paper[0] === "A" ? "yes" : "no"}`, tone: "ink" }
       : fixed ? { label: `With one fix: ${isA(fixed) ? "yes" : "no"}`, tone: isA(fixed) ? "settle" : "break" }
-        : { label: `Rehearsed: ${isA(rehearsed) ? "yes" : "no"}`, tone: isA(rehearsed) ? "settle" : "break" };
+        : { label: `Played out: ${isA(rehearsed) ? "yes" : "no"}`, tone: isA(rehearsed) ? "settle" : "break" };
 
   return (
     <div className="grid min-h-screen grid-cols-[248px_minmax(0,1fr)]">
@@ -139,9 +139,9 @@ export function Demo() {
         <Setup question={question} setQuestion={setQuestion} opts={opts} setOpts={setOpts} cast={cast} setCast={setCast}
           locked={phase !== "setup"} onRun={run} />
 
-        {/* the rehearsal, a round at a time */}
+        {/* played out, a round at a time */}
         {phase !== "setup" && (
-          <section className={`bg-card px-12 pt-4 ${phase === "running" ? "pb-[45vh]" : "pb-16"}`} aria-label="Rehearsal">
+          <section className={`bg-card px-12 pt-4 ${phase === "running" ? "pb-[45vh]" : "pb-16"}`} aria-label="Rounds">
             <div className="flex flex-col">
               {FORECAST.slice(0, started).map((r, i) => (
                 <div key={`${runId}-${r.n}`} ref={(el) => { roundRefs.current[i] = el; }} className="scroll-mt-24 border-t border-line py-10 first:border-t-0">
@@ -149,6 +149,7 @@ export function Demo() {
                 </div>
               ))}
             </div>
+            {finished > 0 && <Overruled n={ROUNDS.slice(0, finished).reduce((k, r) => k + r.items.filter((it) => it.persona && cast.has(it.who)).length, 0)} />}
             {phase === "running" && !computing && (
               <button onClick={nextRound} className={`log-in mt-2 px-6 py-3 text-[17px] font-semibold text-paper hover:bg-ink ${lastDone ? "bg-break" : "bg-inside"}`}>
                 {lastDone ? "Rank the options →" : `Next round: ${STORY[FORECAST[started].n].title} →`}
@@ -162,7 +163,7 @@ export function Demo() {
             <Twist ref={twistRef} paper={paper} rehearsed={rehearsed} found={canFix} onOpen={openWho} onEdit={newRun} />
 
             <section className="border-b border-line px-12 py-16" aria-label="Why believe this">
-              <SectionHead k={<Pillar id="proven" />} title="Why believe this? It replayed the last 5 weeks first." />
+              <SectionHead k={<Pillar id="proven" />} title="Why believe this? From June’s records alone, it matched what came next." />
               <div className="mt-10"><Proof onOpen={openWho} /></div>
             </section>
 
@@ -257,14 +258,14 @@ function Setup({ question, setQuestion, opts, setOpts, cast, setCast, locked, on
             </li>
           ))}
         </ol>
-        <span className="ml-auto text-ash-500">{cast.size} people, learned from {SOURCE_FILES} records</span>
+        <span className="ml-auto text-ash-500">{SOURCE_FILES.toLocaleString("en-GB")} records</span>
       </section>
     );
   }
   return (
     <section className="px-12 pt-14 pb-16" aria-label="Set up">
       <label className="block">
-        <input value={question} onChange={(e) => setQuestion(e.target.value)} disabled={locked} aria-label="Decision to rehearse"
+        <input value={question} onChange={(e) => setQuestion(e.target.value)} disabled={locked} aria-label="Decision"
           className="display block w-full border-b-2 border-transparent bg-transparent pb-1 text-[clamp(2.4rem,3.6vw,3.4rem)] outline-none hover:border-line focus:border-inside disabled:text-ink" />
       </label>
       <p className="mt-4 inline-block rounded-full bg-mist px-3.5 py-1 text-[15px] font-semibold">On paper: {paper[0] === "A" ? "yes" : "no"}</p>
@@ -301,7 +302,7 @@ function Setup({ question, setQuestion, opts, setOpts, cast, setCast, locked, on
         <div>
           <p className="flex items-baseline justify-between gap-3">
             <Pillar id="learned" />
-            <span className="text-[15px] text-ash-500"><span className="font-semibold text-ink">{cast.size}</span> people · <span className="font-semibold text-ink">{SOURCE_FILES}</span> records</span>
+            <span className="text-[15px] text-ash-500"><span className="font-semibold text-ink">{cast.size}</span> parties · <span className="font-semibold text-ink">{SOURCE_FILES.toLocaleString("en-GB")}</span> records</span>
           </p>
           {!edit ? (
             <div className="mt-4">
@@ -345,7 +346,7 @@ function Setup({ question, setQuestion, opts, setOpts, cast, setCast, locked, on
       {!locked && (
         <div className="mt-12 flex items-center gap-5">
           <button onClick={onRun} disabled={paper.length < 2 || cast.size === 0}
-            className="bg-inside px-7 py-3.5 text-[18px] font-semibold text-paper hover:bg-ink disabled:opacity-40">Run rehearsal</button>
+            className="bg-inside px-7 py-3.5 text-[18px] font-semibold text-paper hover:bg-ink disabled:opacity-40">Play it out</button>
           <span className="text-[15px] text-ash-500">{paper.length < 2 ? "Pick at least two options" : `${FORECAST.length} rounds, December to March`}</span>
         </div>
       )}
@@ -383,7 +384,7 @@ function RoundBlock({ round, cast, onDone, onOpen }: { round: Round; cast: Set<A
   return (
     <div>
       <div className="flex items-baseline gap-5">
-        <span className="figure w-10 text-[2.4rem] text-ash-300">{round.n - 3}</span>
+        <span className="figure w-10 text-[2.4rem] text-ash-300">{round.n}</span>
         <p className="text-[1.9rem] leading-tight font-semibold tracking-tight">{story.title}</p>
       </div>
 
@@ -413,7 +414,7 @@ function RoundBlock({ round, cast, onDone, onOpen }: { round: Round; cast: Set<A
               ))}
             </ul>
             <div className="mt-1 flex items-center gap-5 text-[14px] text-ash-500">
-              {order.length > (top.length || 3) && (
+              {!top.length && order.length > 3 && (
                 <button onClick={() => setMore((v) => !v)} aria-expanded={more} className="hover:text-ink">{more ? "Less ▴" : `+${order.length - (top.length || 3)} more`}</button>
               )}
             </div>
@@ -433,17 +434,28 @@ function ReactionRow({ r, onOpen }: { r: Reaction; onOpen: (id: ActorId, rec?: R
     <li className="grid grid-cols-[14px_13rem_minmax(0,1fr)] items-baseline gap-x-5 border-b border-line/70 py-3.5 last:border-b-0">
       <span aria-hidden className="h-3 w-3 translate-y-[-1px] rounded-full" style={{ background: reactionColor(r) }} />
       <button onClick={() => onOpen(r.who)} className={`text-left text-[16px] font-semibold hover:underline ${a.side === "inside" ? "text-inside" : "text-ash-700"}`}>{nm(r.who)}</button>
-      <p className="text-[21px] leading-snug">
-        <button onClick={() => onOpen(r.who, r.rec)} className="text-left hover:text-inside">{r.text}</button>
-        <span className="ml-2 inline-flex"><SrcIcon ev={r.ev} rec={r.rec} also={r.also} onOpen={(rec) => onOpen(r.who, rec)} /></span>
-      </p>
+      <div>
+        {r.persona && (
+          <p className="mb-1 flex items-baseline gap-2.5 text-[17px] text-ash-500">
+            <span className="w-[5.5rem] shrink-0 text-[12px] font-semibold tracking-wider uppercase">Generic AI</span>
+            <s className="decoration-break decoration-2">{r.persona}</s>
+          </p>
+        )}
+        <p className={`text-[21px] leading-snug ${r.persona ? "flex items-baseline gap-2.5" : ""}`}>
+          {r.persona && <span className="w-[5.5rem] shrink-0 text-[12px] font-semibold tracking-wider text-inside uppercase">Records</span>}
+          <span>
+            <button onClick={() => onOpen(r.who, r.rec)} className="text-left hover:text-inside">{r.text}</button>
+            <span className="ml-2 inline-flex"><SrcIcon ev={r.ev} rec={r.rec} also={r.also} onOpen={(rec) => onOpen(r.who, rec)} /></span>
+          </span>
+        </p>
+      </div>
     </li>
   );
 }
 
 /* ---------- 3. the twist ---------- */
 
-const CHAIN = ["Paid on US growth", "Discount to win US deals", "Southeast Asia starves"];
+const CHAIN = ["Paid 1.5× on US only", "Chases US deals", "Southeast Asia starves"];
 
 function Twist({ ref, paper, rehearsed, found, onOpen, onEdit }: {
   ref: React.Ref<HTMLElement>; paper: OptionKey[]; rehearsed: Ranked; found: boolean;
@@ -454,17 +466,17 @@ function Twist({ ref, paper, rehearsed, found, onOpen, onEdit }: {
   const moved = order.join("") !== paper.join("");
 
   return (
-    <section ref={ref} className="flex min-h-[calc(100vh-4rem)] scroll-mt-16 flex-col justify-center bg-ink px-12 py-16 text-paper" aria-label="What the rehearsal found">
+    <section ref={ref} className="flex min-h-[calc(100vh-4rem)] scroll-mt-16 flex-col justify-center bg-ink px-12 py-16 text-paper" aria-label="What it found">
       <Pillar id="inside" dark />
       {found ? (
         <>
           <h2 className="display mt-5 text-[clamp(5rem,8.6vw,8.4rem)]">Your own sales team<br /><span className="text-[#ff8a6b]">sinks plan A.</span></h2>
           <div className="mt-14 grid grid-cols-[minmax(0,6fr)_minmax(0,5fr)] gap-16">
             <div>
-              <button onClick={() => onOpen("sdir", "comp")} className="group block text-left">
+              <button onClick={() => onOpen("sdir", "payBonus")} className="group block text-left">
                 <span className="block text-[2.2rem] leading-tight font-semibold">&ldquo;60% of my bonus is US growth.&rdquo;</span>
                 <span className="mt-2 flex items-center gap-2 text-[16px] text-white/60 group-hover:text-paper">
-                  {nm("sdir")}, plan A&rsquo;s author · <DocIcon origin="internal" /> {recName("comp")}
+                  {nm("sdir")} · <DocIcon origin="internal" /> {recName("payBonus")}
                 </span>
               </button>
               <ol className="mt-10 grid grid-cols-3 gap-4">
@@ -474,6 +486,7 @@ function Twist({ ref, paper, rehearsed, found, onOpen, onEdit }: {
                   </li>
                 ))}
               </ol>
+              <p className="mt-8 text-[17px] text-white/60"><span className="figure text-[1.6rem] text-[#ff8a6b]">{OVERRULED}×</span> records overruled the generic AI guess</p>
             </div>
             <div>
               <RankList dark order={order} base={paper}
@@ -557,7 +570,7 @@ function Seg({ on, onClick, children }: { on: boolean; onClick: () => void; chil
 
 /** Who is re-run when pay changes, each finishing in turn. */
 function ReRunStatus() {
-  const lines: [ActorId, string][] = [["board", "re-signing the pay plan"], ["sellers", "re-reading the 2027 pay plan"], ["partner", "re-pricing tenders"]];
+  const lines: [ActorId, string][] = [["board", "re-signing the pay plan"], ["sellers", "re-reading the 2027 pay plan"], ["sea", "re-reading hiring terms"]];
   const [n, setN] = useState(0);
   useEffect(() => { const t = [500, 1100, 1700].map((ms, i) => setTimeout(() => setN(i + 1), ms)); return () => t.forEach(clearTimeout); }, []);
   return (
@@ -572,7 +585,19 @@ function ReRunStatus() {
   );
 }
 
+/** The running count of generic guesses the records overruled. */
+function Overruled({ n }: { n: number }) {
+  if (n === 0) return null;
+  return (
+    <p key={n} className="log-in mb-6 flex items-baseline gap-3 text-[18px] text-ash-700">
+      <span className="figure text-[1.8rem] text-break">{n}×</span>Records overruled the generic AI guess
+    </p>
+  );
+}
+
 /* ---------- 6. before you decide ---------- */
+
+const TONE_TEXT = { break: "text-break", maybe: "text-[#865800]", settle: "text-settle" } as const;
 
 function Decide({ fixed, rehearsed }: { fixed: Ranked | null; rehearsed: Ranked }) {
   const [ans, setAns] = useState<Record<string, Answer>>({});
@@ -594,15 +619,67 @@ function Decide({ fixed, rehearsed }: { fixed: Ranked | null; rehearsed: Ranked 
         {adds.map((a, i) => <span key={a}>{i === adds.length - 1 ? ", and " : ", "}{a}</span>)}.
       </p>
 
-      <p className="mt-10 text-[16px] text-ash-500">Pick the answer you get.</p>
-      <div className="mt-3 grid grid-cols-2 gap-6">
+      <div className="mt-10 grid grid-cols-2 gap-6">
         {CRUX_TOP.map((c) => <CruxCard key={c.id} c={c} big answer={ans[c.id] ?? null} onAnswer={(a) => answer(c.id, a)} />)}
       </div>
 
-      <button data-crux-more onClick={() => setMore((v) => !v)} aria-expanded={more} className="mt-8 text-[17px] font-semibold text-ash-700 hover:text-ink">
+      {/* not worth a call: quieter than the two calls */}
+      <ul className="mt-6 max-w-[1100px]" aria-label="Stop debating">
+        {NOT_WORTH.map((x) => (
+          <li key={x.q} className="flex items-baseline gap-4 border-t border-line py-3 text-[17px] text-ash-700" title={x.basis}>
+            <span className="shrink-0 rounded-full border border-ash-300 px-3 py-0.5 text-[14px] font-semibold text-ash-500">{x.tag}</span>
+            <span><span className="font-semibold text-ink">{x.q}</span> {x.line}<span className="ml-1.5 inline-flex"><SrcIcon rec={x.rec} /></span></span>
+          </li>
+        ))}
+      </ul>
+
+      <button data-crux-more onClick={() => setMore((v) => !v)} aria-expanded={more} className="mt-4 text-[16px] font-semibold text-ash-500 hover:text-ink">
         {more ? "Less ▴" : `+${CRUX_REST.length} more`}
       </button>
       {more && <ul className="log-in mt-3 max-w-[1100px]">{CRUX_REST.map((c) => <CruxRow key={c.id} c={c} />)}</ul>}
+
+      <LeaveWith />
     </section>
+  );
+}
+
+/** The one-screen summary the team takes into the meeting. */
+function LeaveWith() {
+  const th = "pb-2 text-[14px] font-normal text-ash-500";
+  return (
+    <div className="mt-16 border-t-2 border-ink pt-10" aria-label="What you leave with">
+      <h3 className="text-[2rem] leading-tight font-semibold tracking-tight">What you leave with</h3>
+      <table className="mt-6 w-full max-w-[1100px] text-left text-[18px]">
+        <thead>
+          <tr><th className={`${th} w-[30%]`}>Option</th><th className={`${th} w-[26%]`}>Pay as is</th><th className={`${th} w-[22%]`}>With the fix</th><th className={th}>Act by</th></tr>
+        </thead>
+        <tbody>
+          {OPTIONS_TABLE.map((o) => (
+            <tr key={o.key} className="border-t border-line" title={OPTION_NAME[o.key]}>
+              <td className="py-2.5 pr-4 font-semibold"><span className="figure mr-3 inline-flex h-7 w-7 items-center justify-center bg-mist text-[15px]">{o.key}</span>{OPT[o.key]}</td>
+              <td className={`py-2.5 pr-4 font-semibold ${TONE_TEXT[o.unchanged.tone]}`}>{o.unchanged.text}</td>
+              <td className={`py-2.5 pr-4 font-semibold ${TONE_TEXT[o.signed.tone]}`}>{o.signed.text === o.unchanged.text ? <span className="font-normal text-ash-500">Same</span> : o.signed.text}</td>
+              <td className="py-2.5">{o.last}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <table className="mt-10 w-full max-w-[1100px] text-left text-[18px]">
+        <thead>
+          <tr><th className={`${th} w-[48%]`}>Watch for these</th><th className={`${th} w-[22%]`}>Owner</th><th className={th}>Then</th></tr>
+        </thead>
+        <tbody>
+          {TRIPWIRES.map((t) => (
+            <tr key={t.signal} className="border-t border-line">
+              <td className="py-2.5 pr-4">{t.signal}<span className="ml-1.5 inline-flex"><SrcIcon rec={t.rec} /></span></td>
+              <td className="py-2.5 pr-4 font-semibold">{t.owner}</td>
+              <td className="py-2.5">{t.action}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="mt-5 border-l-4 border-inside pl-4 text-[18px] font-semibold">No tripwire is owned by the person who proposed the plan.</p>
+    </div>
   );
 }

@@ -3,13 +3,13 @@
  * reactions come out on the right. A missing record comes out marked "guess".
  */
 
-type Row = { record: string; who: string; reaction: string; inside?: boolean; none?: boolean };
+type Row = { record: string; who: string; reaction: string; inside?: boolean; none?: boolean; guess?: string };
 const ROWS: Row[] = [
-  { record: "Pay plan", who: "Sales", reaction: "Sticks to the US", inside: true },
-  { record: "Discount reports", who: "Distributor", reaction: "Wants 8% off" },
-  { record: "Approval rules", who: "Finance", reaction: "Waits 3 weeks", inside: true },
-  { record: "Plant capacity", who: "Plant", reaction: "Full until Q2", inside: true },
-  { record: "No record", who: "Rival", reaction: "Guess", none: true },
+  { record: "Pay plan", who: "Sales", reaction: "Chases US deals", inside: true },
+  { record: "Renewals", who: "Customer", reaction: "Lets service lapse" },
+  { record: "Lost-deal log", who: "Rival", reaction: "Wins on lead time", guess: "Cuts prices" },
+  { record: "Plant hours", who: "Plant", reaction: "Below 400 h", inside: true },
+  { record: "No record", who: "Regulator", reaction: "Guess", none: true },
 ];
 
 function Doc({ empty }: { empty?: boolean }) {
@@ -29,7 +29,7 @@ function Bar({ first, last, children }: { first?: boolean; last?: boolean; child
 
 export function RecordsFlow() {
   return (
-    <div className="grid grid-cols-[13rem_5rem_minmax(0,1fr)]" role="img" aria-label="Records of what people do go in. The AI reads them. Realistic reactions come out. No record means a guess.">
+    <div className="grid grid-cols-[12rem_4rem_minmax(0,1fr)]" role="img" aria-label="Records of what people do go in. The AI reads them. Realistic reactions come out. No record means a guess.">
       <p className="label pb-3 text-ash-700">What they do</p>
       <div className="relative"><Bar first><span className="pt-2 text-lg font-bold text-paper" style={{ fontStretch: "70%" }}>AI</span></Bar></div>
       <p className="label pb-3 pl-4 text-ash-700">How they react</p>
@@ -50,11 +50,14 @@ export function RecordsFlow() {
               <Bar last={last} />
             </div>
             <div className={`reveal-fade flex items-center gap-3 border-t border-line py-4 pl-4 ${r.none ? "border-dashed" : ""}`} style={{ ["--d" as string]: `${420 + i * 140}ms` }}>
-              <span className={`label w-[8.75rem] shrink-0 ${r.inside ? "text-inside" : "text-ash-700"}`}>{r.who}</span>
+              <span className={`label w-[7.5rem] shrink-0 ${r.inside ? "text-inside" : "text-ash-700"}`}>{r.who}</span>
               {r.none ? (
                 <span className="border-2 border-dashed border-maybe bg-maybe-soft px-2 py-0.5 text-base font-semibold uppercase tracking-wide text-[#865800]">Guess</span>
               ) : (
-                <span className="text-xl leading-tight font-semibold whitespace-nowrap">{r.reaction}</span>
+                <span className="text-xl leading-tight font-semibold whitespace-nowrap">
+                  {r.guess && <s className="block text-base font-normal text-ash-500" title="What a made-up persona would guess">{r.guess}</s>}
+                  {r.reaction}
+                </span>
               )}
             </div>
           </div>

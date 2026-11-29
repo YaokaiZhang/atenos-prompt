@@ -19,16 +19,16 @@ export default function Home() {
       <header className="reveal mx-auto grid max-w-[1500px] gap-x-10 gap-y-4 px-4 pt-2 pb-12 md:px-10 lg:min-h-[calc(100svh-13rem)] lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:grid-rows-[auto_auto] lg:content-center lg:pb-8" data-shown="">
         <div className="relative z-10 lg:row-start-1 lg:self-end">
           <p className="label text-ash-700 animate-rise">{HERO.kicker}</p>
-          <h1 className="display mt-4 text-[clamp(3.6rem,7.4vw,8.4rem)]">
+          <h1 className="display mt-4 text-[clamp(3rem,5.6vw,6.6rem)]">
             {HERO.lines.map((l, i) => (
-              <span key={l} className={`block animate-rise ${i === HERO.lines.length - 1 ? "text-inside" : ""}`} style={{ animationDelay: `${80 + i * 120}ms` }}>{l}</span>
+              <span key={l.text} className={`block animate-rise ${l.hl ? "text-inside" : ""}`} style={{ animationDelay: `${80 + i * 120}ms` }}>{l.text}</span>
             ))}
           </h1>
         </div>
         <HeroRipple className="-mx-2 aspect-square w-[calc(100%+1rem)] max-w-[720px] sm:mx-auto sm:w-full lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center" />
         <div className="relative z-10 lg:row-start-2 lg:self-start">
-          <p className="max-w-[34ch] text-xl leading-snug text-ash-700 animate-rise [animation-delay:480ms] md:text-2xl">
-            {HERO.sub[0]}<span className="font-semibold text-inside">{HERO.sub[1]}</span>{HERO.sub[2]}
+          <p className="max-w-[42ch] text-xl leading-snug text-ash-700 animate-rise [animation-delay:480ms] md:text-2xl">
+            {HERO.sub}
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-4 animate-rise [animation-delay:620ms]">
             <Link href="/demo" className="bg-ink px-6 py-4 text-lg font-semibold text-paper transition-colors hover:bg-inside">{HERO.cta}</Link>
