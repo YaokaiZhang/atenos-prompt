@@ -163,7 +163,7 @@ export function Demo() {
             <Twist ref={twistRef} paper={paper} rehearsed={rehearsed} found={canFix} onOpen={openWho} onEdit={newRun} />
 
             <section className="border-b border-line px-12 py-16" aria-label="Why believe this">
-              <SectionHead k={<Pillar id="proven" />} title="Why believe this? Tested three times on your past, and it learns from each miss." />
+              <SectionHead k={<Pillar id="proven" />} title="Why believe this? Tested three times on your past, and self-improving." />
               <div className="mt-10"><Proof onOpen={openWho} /></div>
             </section>
 
