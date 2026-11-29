@@ -338,7 +338,7 @@ export const ROUNDS: Round[] = [
       { who: "cco", text: "Top commission pays on US sales only.", carry: "opposite", ev: { kind: "rule", text: "The accelerator counts North America only." }, rec: "comp", q: "Row 22 · Accelerator 1.5× · regions: North America" },
       { who: "ceo", text: "Our shares vest on Americas revenue. Asia doesn't count.", carry: "opposite", ev: { kind: "rule", text: "Vesting needs the Americas at 25% of revenue." }, rec: "ltip" },
       { who: "sellers", text: "We're paid on US growth, so we discount.", carry: "opposite", ev: { kind: "measured", text: "Q4 2025: discounts rose from 6% to 11%." }, rec: "discounts" },
-      { who: "cfo", text: "Discounts over 8% need my sign-off again. Deals wait.", carry: "late", ev: { kind: "past", text: "Same rule in Jan 2025: deals took 12 days longer." }, rec: "finmemo" },
+      { who: "cfo", text: "Discounts over 8% need my sign-off. Deals wait.", carry: "late", ev: { kind: "past", text: "Same rule in Jan 2025: deals took 12 days longer." }, rec: "finmemo" },
     ],
     chains: [[
       { who: "board", text: "Signs a plan that pays for US growth" },
@@ -352,7 +352,7 @@ export const ROUNDS: Round[] = [
     n: 6, title: "Launch in Southeast Asia", tab: "SE Asia launch", tabDate: "Jan 2027", date: "Jan – Feb 2027", tag: "rehearsed",
     items: [
       { who: "partner", text: "Tenders need a price in 5 days. Vireon takes 16.", tone: "ask", date: "11 Jan", ev: { kind: "measured", text: "9 leads; Vireon's median reply took 16 days." }, rec: "lotusmail", from: 5, fromWho: "cfo" },
-      { who: "kest", text: "Vireon is 8% under us. We match within a week.", tone: "angry", date: "18 Jan", ev: { kind: "past", text: "Matched the last two cuts in 6 and 8 days." }, rec: "kpr", also: "kpl" },
+      { who: "kest", text: "We match Vireon's price within a week.", tone: "angry", date: "18 Jan", ev: { kind: "past", text: "Matched the last two cuts in 6 and 8 days." }, rec: "kpr", also: "kpl" },
       { who: "tanjong", text: "We bid 12% under both.", tone: "angry", date: "Feb", ev: { kind: "past", text: "4 of 6 tenders won 10–14% under foreign bids." }, rec: "tanjong" },
       { who: "upb", text: "Draft rule: 40% local content from 2028.", tone: "angry", date: "Feb", ev: { kind: "past", text: "One case: valves, 2024, 14 months after entry." }, rec: "gaz24" },
       { who: "press", text: "Vireon weighs Asian assembly.", tone: "calm", date: "Feb", ev: { kind: "past", text: "Reported the 2023 move within 3 days." }, rec: "fir23" },
@@ -409,16 +409,96 @@ export const EVIDENCE_MIX = (() => {
   return n;
 })();
 
-/* ---------- open questions: every guess, dated, with an owner ---------- */
+/* ---------- the crux desk: every open question, priced, owned and dated ---------- */
 
-export const OPEN_QUESTIONS: { q: string; owner: string; by: string; options: OptionKey[]; from: string }[] = [
-  { q: "Will the 7 other customers ask for the same deal?", owner: "Head of sales", by: "4 Dec", options: ["A", "B", "C"], from: "Fix 2" },
-  { q: "Will the distributor take a flat fee?", owner: "Head of sales", by: "4 Dec", options: ["A", "C"], from: "Fix 4" },
-  { q: "Would the 7 follow the key customer to a rival?", owner: "Head of sales", by: "18 Dec", options: ["A", "B", "C"], from: "Round 7" },
-  { q: "Will the partner assemble locally if the rule passes?", owner: "CEO", by: "15 Jan", options: ["A", "C"], from: "Round 6" },
-  { q: "Will senior Brno engineers stay?", owner: "Head of operations", by: "15 Jan", options: ["B"], from: "Round 7" },
-  { q: "Can the plant staff the March orders?", owner: "Head of operations", by: "29 Jan", options: ["B", "C"], from: "Fix 1" },
+/**
+ * "check": cheap to answer and could change the decision.
+ * "insure": nobody can know it in time, so hedge it.
+ */
+export type CruxKind = "check" | "insure";
+
+export type Crux = {
+  id: string;
+  /** The question, in plain words. */
+  q: string;
+  /** What knowing (or hedging) it is worth, in € thousands. */
+  worth: number;
+  /** How that figure is built, from the figures in this file. Shown on hover. */
+  basis: string;
+  kind: CruxKind;
+  /** Who asks, and who they ask. */
+  owner: string;
+  ask?: string;
+  by: string;
+  effort?: string;
+  ifYes: string;
+  ifNo: string;
+  /** For "insure": the hedge, and what it costs. */
+  hedge?: string;
+  /** What each answer adds to the verdict. */
+  verdict?: { yes: string; no: string };
+  options: OptionKey[];
+  from: string;
+};
+
+/** The decision meeting the desk counts down to. */
+export const DECISION_DAY = "Thursday";
+
+export const OPEN_QUESTIONS: Crux[] = [
+  {
+    id: "copy", q: "Will the 7 other customers want the same price deal?", worth: 505,
+    basis: "Exposure €620k if they copy it, against €115k for the two December renewals alone.",
+    kind: "check", owner: "Head of sales", ask: "distributor", by: "Wed 2 Dec", effort: "10-min call",
+    ifYes: "Promise ship dates, not prices", ifNo: "Protect the 2 December renewals (€115k)",
+    verdict: { yes: "promise ship dates, not prices", no: "protect the 2 December renewals" },
+    options: ["A", "B", "C"], from: "Fix 2",
+  },
+  {
+    id: "fee", q: "Will the distributor swap its rebate for a fee?", worth: 320,
+    basis: "About €4M of orders go through the distributor, at roughly 8% margin. Its rebate was only €32k in two years.",
+    kind: "check", owner: "Head of sales", ask: "distributor", by: "Wed 2 Dec", effort: "30-min call",
+    ifYes: "Swap the rebate for a fee", ifNo: "Keep the rebate",
+    verdict: { yes: "pay the distributor a fixed fee", no: "keep the distributor's rebate" },
+    options: ["A", "C"], from: "Fix 4",
+  },
+  {
+    id: "follow", q: "Would the 7 follow the key customer to a rival?", worth: 410,
+    basis: "The key customer plus the 7 others: about €5M of orders at roughly 8% margin.",
+    kind: "insure", owner: "Head of sales", by: "18 Dec",
+    ifYes: "Losing one account becomes losing eight", ifNo: "Only the key customer is at risk",
+    hedge: "Ship the key customer first in March. No cost.",
+    options: ["A", "B", "C"], from: "Round 7",
+  },
+  {
+    id: "staff", q: "Can the plant staff the March orders?", worth: 280,
+    basis: "€2.3M of orders from the four customers who asked; late shipments cost about 12% in credits and lost renewals.",
+    kind: "check", owner: "Head of operations", ask: "plant manager", by: "29 Jan", effort: "1-hour rota check",
+    ifYes: "Promise March ship dates", ifNo: "Start hiring now (6–8 weeks' notice)",
+    options: ["B", "C"], from: "Fix 1",
+  },
+  {
+    id: "stay", q: "Will senior plant engineers stay?", worth: 250,
+    basis: "In 2023, 4 of 6 senior welders left within 10 weeks, and 7 followed. Renewals fell from 91% to 84% when engineers were away.",
+    kind: "insure", owner: "Head of operations", by: "15 Jan",
+    ifYes: "The launch keeps its skills", ifNo: "Home service slips, renewals fall",
+    hedge: "Retention bonus for the 9 senior engineers, about €90k.",
+    options: ["B"], from: "Round 7",
+  },
+  {
+    id: "local", q: "Will the partner assemble locally if the 2028 rule passes?", worth: 200,
+    basis: "Southeast Asia tender revenue from 2028 depends on 40% local content.",
+    kind: "insure", owner: "CEO", by: "15 Jan",
+    ifYes: "The plan survives the rule", ifNo: "Tenders close to Vireon from 2028",
+    hedge: "Write local assembly into the partner deal now. Low cost.",
+    options: ["A", "C"], from: "Round 6",
+  },
 ];
+
+/** Open questions, most valuable first. */
+export const CRUX_BY_WORTH = [...OPEN_QUESTIONS].sort((a, b) => b.worth - a.worth);
+/** The two calls to make before the decision: the most valuable "check" items. */
+export const CRUX_TOP = CRUX_BY_WORTH.filter((c) => c.kind === "check").slice(0, 2);
+export const CRUX_REST = CRUX_BY_WORTH.filter((c) => !CRUX_TOP.includes(c));
 
 /* ---------- the ranking flip ---------- */
 
@@ -493,7 +573,7 @@ export const FIXES: Fix[] = [
       { text: "It costs up to €115k.", tone: "ink" },
       { text: "Seven other customers, with about €4M of orders, buy through the same distributor. They can see the deal.", tone: "maybe" },
       { text: "If they ask for the same, the exposure grows to €620k.", tone: "break", rec: "orders" },
-      { text: "Whether they will is a guess. So it becomes a question for the distributor.", tone: "maybe", ev: { kind: "guess", text: "ask the distributor by 4 Dec" } },
+      { text: "Whether they will is a guess. So it becomes a question for the distributor.", tone: "maybe", ev: { kind: "guess", text: "ask the distributor by 2 Dec" } },
     ],
     verdict: "spirals", verdictText: "Spirals if the others copy it",
   },

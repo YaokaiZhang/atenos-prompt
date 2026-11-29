@@ -1,7 +1,7 @@
 /**
  * The backtest: Undertow replays a past real decision using only the records
  * from before it, and is scored on how many real reactions it matched.
- * Same case and numbers as the demo: the last 6 weeks at Vireon, 9 of 11.
+ * Same case and numbers as the demo: the last 5 weeks at Vireon, 9 of 11.
  */
 import { BACKTEST, BACKTEST_MATCHED, BACKTEST_MISSES, BACKTEST_REACTIONS } from "@/lib/backtest";
 

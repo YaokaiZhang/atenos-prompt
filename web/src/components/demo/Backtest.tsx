@@ -1,6 +1,6 @@
 "use client";
 import { Fragment, useState } from "react";
-import { BACKTEST, BACKTEST_MATCHED, BACKTEST_REACTIONS, BACKTEST_ROUNDS } from "@/lib/backtest";
+import { BACKTEST_MATCHED, BACKTEST_REACTIONS, BACKTEST_ROUNDS } from "@/lib/backtest";
 import { actor, type ActorId, type RecordId } from "@/lib/vireon";
 import { DocIcon, SrcIcon, nm } from "./Records";
 
@@ -41,7 +41,6 @@ export function Proof({ onOpen }: { onOpen: (id: ActorId, rec?: RecordId) => voi
           ))}
         </div>
       </div>
-      <p className="mt-6 text-[17px] text-ash-700">Each person saw only the {BACKTEST.recordsTo}.</p>
 
       <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="mt-6 flex items-center gap-2 text-[16px] font-semibold hover:text-inside">
         <DocIcon origin="internal" />Predicted vs actual {open ? "▴" : "▾"}

@@ -7,7 +7,7 @@
 import { ROUNDS, type ActorId } from "./vireon";
 
 export const BACKTEST = {
-  replayed: "the last 6 weeks",
+  replayed: "the last 5 weeks",
   recordsTo: "records up to the day before",
 };
 

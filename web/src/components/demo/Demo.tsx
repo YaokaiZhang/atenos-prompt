@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import {
-  CAST, OPEN_QUESTIONS, OPTION_NAME, ROUNDS, SOURCE_FILES,
+  CAST, CRUX_REST, CRUX_TOP, DECISION_DAY, OPTION_NAME, ROUNDS, SOURCE_FILES,
   actor, type ActorId, type OptionKey, type Reaction, type RecordId, type Round,
 } from "@/lib/vireon";
 import { Working } from "@/lib/stream";
@@ -14,6 +14,7 @@ import { Profile } from "./Profile";
 import { Proof } from "./Backtest";
 import { RankList, type RankTone } from "./Ranking";
 import { Fixes } from "./Fixes";
+import { CruxCard, CruxRow, Pillar, type Answer } from "@/components/ui/Crux";
 
 /* ---------- the run: what the rehearsal computes from the setup ---------- */
 
@@ -24,10 +25,10 @@ const DEFAULT_QUESTION = "Should Vireon lead with Southeast Asia?";
 
 /** Each forecast round in plain words: when, what happens, who carries it, what it costs. */
 const STORY: Record<number, { when: string; title: string; top: ActorId[]; result: string }> = {
-  4: { when: "Dec", title: "Customers who asked for a deal get full price", top: ["evp", "brindle"], result: "Two key customers renew, angry." },
-  5: { when: "Dec", title: "The 2027 pay plan is signed", top: ["board", "sellers", "cfo"], result: "Every deal slows, Southeast Asia too." },
-  6: { when: "Jan", title: "The Southeast Asia launch", top: ["partner", "kest"], result: "Rivals react in a week. Vireon takes 16 days." },
-  7: { when: "Mar", title: "Strain at home", top: ["evp", "brindle"], result: "Home service slips. A key customer asks the rival to quote." },
+  4: { when: "Dec", title: "Full-price renewals", top: ["evp", "brindle"], result: "Two key customers renew, angry." },
+  5: { when: "Dec", title: "Pay plan signed", top: ["sellers", "cfo"], result: "Every deal slows, Southeast Asia too." },
+  6: { when: "Jan", title: "Southeast Asia launch", top: ["partner", "kest"], result: "Rivals react in a week. Vireon takes 16 days." },
+  7: { when: "Mar", title: "Strain at home", top: ["evp", "brindle"], result: "A key customer asks the rival to quote." },
 };
 
 type Lever = { w: 60 | 45 | 30; when: "now" | "later" };
@@ -161,7 +162,7 @@ export function Demo() {
             <Twist ref={twistRef} paper={paper} rehearsed={rehearsed} found={canFix} onOpen={openWho} onEdit={newRun} />
 
             <section className="border-b border-line px-12 py-16" aria-label="Why believe this">
-              <SectionHead k="Why believe this?" title="It replayed the last 6 weeks first." aside={<LearnedMark />} />
+              <SectionHead k={<Pillar id="proven" />} title="Why believe this? It replayed the last 5 weeks first." />
               <div className="mt-10"><Proof onOpen={openWho} /></div>
             </section>
 
@@ -182,8 +183,6 @@ export function Demo() {
 
 /* ---------- app chrome ---------- */
 
-const CONNECTED = ["Salesforce", "Workday", "SAP", "Outlook", "SharePoint", "DocuSign", "ServiceNow", "Public web"];
-
 function Sidebar() {
   return (
     <aside className="sticky top-0 flex h-screen flex-col border-r border-line bg-card px-6 py-5">
@@ -195,29 +194,16 @@ function Sidebar() {
         </span>
       </div>
 
-      <p className="mt-9 text-[12px] font-semibold tracking-wider text-ash-500 uppercase">Decision</p>
-      <div className="mt-2 border-l-2 border-inside bg-inside-soft px-3 py-2.5">
-        <p className="text-[15px] leading-snug font-semibold">Southeast Asia first</p>
-        <p className="mt-0.5 text-[13px] text-ash-700">Run 7</p>
-      </div>
-
-      <p className="mt-9 text-[12px] font-semibold tracking-wider text-ash-500 uppercase">Sources</p>
-      <p className="mt-2 flex items-start gap-2.5 text-[14.5px] leading-snug text-ash-700" title={CONNECTED.join(" · ")}>
-        <span className="mt-[7px] h-2 w-2 shrink-0 rounded-full bg-settle" aria-hidden />
-        <span>{CONNECTED.slice(0, 4).join(", ")} +{CONNECTED.length - 4}</span>
-      </p>
-      <p className="mt-1.5 pl-[18px] text-[13px] text-ash-500">Synced 09:12</p>
-
       <Link href="/" className="mt-auto text-[14px] text-ash-500 hover:text-ink">← Home</Link>
     </aside>
   );
 }
 
-function SectionHead({ k, title, aside }: { k: string; title: ReactNode; aside?: ReactNode }) {
+function SectionHead({ k, title, aside }: { k: ReactNode; title: ReactNode; aside?: ReactNode }) {
   return (
     <div className="flex items-end justify-between gap-8">
       <div>
-        <p className="text-[14px] font-semibold tracking-wider text-ash-500 uppercase">{k}</p>
+        <div>{k}</div>
         <h2 className="mt-1.5 text-[2rem] leading-tight font-semibold tracking-tight">{title}</h2>
       </div>
       {aside}
@@ -233,19 +219,6 @@ function Rail({ n, started, finished }: { n: number; started: number; finished: 
         <span key={i} className={`h-2.5 w-2.5 rounded-full ${i < finished ? "bg-ink" : i < started ? "animate-pulse-dot bg-inside" : "border-[1.5px] border-ash-300"}`} />
       ))}
     </span>
-  );
-}
-
-/** Records in, people out: the whole idea of the cast, once, as a picture. */
-function LearnedMark() {
-  return (
-    <p className="flex shrink-0 items-center gap-3 text-[15px] text-ash-500" title={`${CAST.length} people, each learned from their own records`}>
-      <span className="flex -space-x-1">{[0, 1, 2].map((i) => <span key={i} className="flex h-7 w-6 items-center justify-center border border-line bg-card"><DocIcon origin="internal" /></span>)}</span>
-      <span><span className="figure text-[22px] text-ink">{SOURCE_FILES}</span> records</span>
-      <svg viewBox="0 0 24 12" className="h-3 w-7" aria-hidden><path d="M0 6h21M16 1l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
-      <span className="flex gap-1">{[0, 1, 2].map((i) => <span key={i} className={`h-4 w-4 rounded-full ${i < 2 ? "bg-inside" : "bg-ash-500"}`} />)}</span>
-      <span><span className="figure text-[22px] text-ink">{CAST.length}</span> people</span>
-    </p>
   );
 }
 
@@ -284,7 +257,7 @@ function Setup({ question, setQuestion, opts, setOpts, cast, setCast, locked, on
             </li>
           ))}
         </ol>
-        <span className="ml-auto text-ash-500">{cast.size} people</span>
+        <span className="ml-auto text-ash-500">{cast.size} people, learned from {SOURCE_FILES} records</span>
       </section>
     );
   }
@@ -327,8 +300,8 @@ function Setup({ question, setQuestion, opts, setOpts, cast, setCast, locked, on
         {/* the cast */}
         <div>
           <p className="flex items-baseline justify-between gap-3">
-            <span className="text-[14px] font-semibold tracking-wider text-ash-500 uppercase">Cast</span>
-            <span className="text-[14px] text-ash-500"><span className="font-semibold text-ink">{cast.size}</span> people, learned from their records</span>
+            <Pillar id="learned" />
+            <span className="text-[15px] text-ash-500"><span className="font-semibold text-ink">{cast.size}</span> people · <span className="font-semibold text-ink">{SOURCE_FILES}</span> records</span>
           </p>
           {!edit ? (
             <div className="mt-4">
@@ -406,13 +379,11 @@ function RoundBlock({ round, cast, onDone, onOpen }: { round: Round; cast: Set<A
   const top = story.top.map((id) => items.find((r) => r.who === id)).filter((r): r is Reaction => !!r);
   const rest = items.filter((r) => !top.includes(r));
   const order = [...top, ...rest];
-  const records = new Set(items.map((r) => r.rec).filter(Boolean)).size;
 
   return (
     <div>
       <div className="flex items-baseline gap-5">
         <span className="figure w-10 text-[2.4rem] text-ash-300">{round.n - 3}</span>
-        <span className="text-[15px] font-semibold text-ash-500 uppercase">{story.when}</span>
         <p className="text-[1.9rem] leading-tight font-semibold tracking-tight">{story.title}</p>
       </div>
 
@@ -445,7 +416,6 @@ function RoundBlock({ round, cast, onDone, onOpen }: { round: Round; cast: Set<A
               {order.length > (top.length || 3) && (
                 <button onClick={() => setMore((v) => !v)} aria-expanded={more} className="hover:text-ink">{more ? "Less ▴" : `+${order.length - (top.length || 3)} more`}</button>
               )}
-              <span className="font-mono">✓ {items.length} people · {records} records</span>
             </div>
             {top.length > 0 && (
               <p className="mt-6 border-l-4 border-break py-1 pl-5 text-[1.35rem] leading-snug font-semibold text-break">{story.result}</p>
@@ -473,7 +443,7 @@ function ReactionRow({ r, onOpen }: { r: Reaction; onOpen: (id: ActorId, rec?: R
 
 /* ---------- 3. the twist ---------- */
 
-const CHAIN = ["Paid on US growth", "Keep selling the US, discounting", "Southeast Asia launch starves", "Home service slips"];
+const CHAIN = ["Paid on US growth", "Discount to win US deals", "Southeast Asia starves"];
 
 function Twist({ ref, paper, rehearsed, found, onOpen, onEdit }: {
   ref: React.Ref<HTMLElement>; paper: OptionKey[]; rehearsed: Ranked; found: boolean;
@@ -484,20 +454,20 @@ function Twist({ ref, paper, rehearsed, found, onOpen, onEdit }: {
   const moved = order.join("") !== paper.join("");
 
   return (
-    <section ref={ref} className="scroll-mt-16 bg-ink px-12 pt-16 pb-20 text-paper" aria-label="What the rehearsal found">
-      <p className="text-[15px] font-semibold tracking-wider text-[#ff8a6b] uppercase">What the rehearsal found</p>
+    <section ref={ref} className="flex min-h-[calc(100vh-4rem)] scroll-mt-16 flex-col justify-center bg-ink px-12 py-16 text-paper" aria-label="What the rehearsal found">
+      <Pillar id="inside" dark />
       {found ? (
         <>
-          <h2 className="display mt-4 max-w-[22ch] text-[clamp(4rem,6.4vw,6.4rem)]">Your own sales team sinks plan A.</h2>
+          <h2 className="display mt-5 text-[clamp(5rem,8.6vw,8.4rem)]">Your own sales team<br /><span className="text-[#ff8a6b]">sinks plan A.</span></h2>
           <div className="mt-14 grid grid-cols-[minmax(0,6fr)_minmax(0,5fr)] gap-16">
             <div>
               <button onClick={() => onOpen("sdir", "comp")} className="group block text-left">
                 <span className="block text-[2.2rem] leading-tight font-semibold">&ldquo;60% of my bonus is US growth.&rdquo;</span>
                 <span className="mt-2 flex items-center gap-2 text-[16px] text-white/60 group-hover:text-paper">
-                  {nm("sdir")}, who wrote plan A · <DocIcon origin="internal" /> {recName("comp")}
+                  {nm("sdir")}, plan A&rsquo;s author · <DocIcon origin="internal" /> {recName("comp")}
                 </span>
               </button>
-              <ol className="mt-10 grid grid-cols-4 gap-3">
+              <ol className="mt-10 grid grid-cols-3 gap-4">
                 {CHAIN.map((c, i) => (
                   <li key={c} className="relative border-t-2 border-[#ff8a6b] pt-3 text-[17px] leading-snug">
                     <span className="figure mb-1 block text-[20px] text-white/40">{i + 1}</span>{c}
@@ -506,8 +476,7 @@ function Twist({ ref, paper, rehearsed, found, onOpen, onEdit }: {
               </ol>
             </div>
             <div>
-              <p className="mb-3 text-[14px] text-white/60">{moved ? "Rehearsed" : "On paper"}</p>
-              <RankList dark order={order} base={paper} note={moved ? rehearsed.note : undefined}
+              <RankList dark order={order} base={paper}
                 highlight={moved ? { k: "A", tone: "break" } : undefined} />
             </div>
           </div>
@@ -534,10 +503,10 @@ function FixSection({ lever, setLever, busy, ran, onRun, from, result }: {
   const good = result?.order[0] === "A";
   return (
     <section className="border-b border-line bg-card px-12 py-16" aria-label="The fix">
-      <SectionHead k="The fix" title={result && good ? "Change the pay plan this December." : "Change the sales pay plan."} />
+      <SectionHead k={<Pillar id="fixes" />} title={result && good ? "Change the pay plan this December." : "Change the sales pay plan."} />
       <div className="mt-10 grid grid-cols-[minmax(0,5fr)_minmax(0,6fr)] gap-16">
         <div>
-          <Control label="US growth share of sales bonus">
+          <Control label="US share of sales bonus">
             {([60, 45, 30] as const).map((w) => (
               <Seg key={w} on={lever.w === w} onClick={() => setLever({ ...lever, w })}>{w}%</Seg>
             ))}
@@ -553,7 +522,6 @@ function FixSection({ lever, setLever, busy, ran, onRun, from, result }: {
           {busy && <ReRunStatus />}
         </div>
         <div>
-          <p className="mb-3 text-[14px] text-ash-500">{result ? `With ${ran?.w}% · ${ran?.when === "now" ? "this December" : "Dec 2027"}` : "Pay as is"}</p>
           <RankList order={shown.order} base={from.order} note={shown.note}
             highlight={{ k: "A", tone: result ? (good ? "settle" : "break") : "break" }} />
           {result && !busy && (
@@ -561,7 +529,6 @@ function FixSection({ lever, setLever, busy, ran, onRun, from, result }: {
               {good ? "A is first again." : ran?.when === "later" ? "Too late: A stays last." : result.order[0] !== "A" && result.order.indexOf("A") === 1 ? "Not enough: A is second." : "A stays last."}
             </p>
           )}
-          {result && good && <p className="mt-1 text-[16px] text-ash-500">Next chance after December: Dec 2027.</p>}
         </div>
       </div>
 
@@ -608,55 +575,34 @@ function ReRunStatus() {
 /* ---------- 6. before you decide ---------- */
 
 function Decide({ fixed, rehearsed }: { fixed: Ranked | null; rehearsed: Ranked }) {
+  const [ans, setAns] = useState<Record<string, Answer>>({});
+  const [more, setMore] = useState(false);
   const good = fixed?.order[0] === "A";
-  const verdict = good ? <>Lead with Southeast Asia, <span className="text-settle">and change pay this December.</span></>
-    : rehearsed.order[0] === "A" ? <>Lead with Southeast Asia.</>
-      : <>As pay stands, <span className="text-break">don&rsquo;t lead with Southeast Asia.</span></>;
-  const ROWS: { k: OptionKey; asIs: string; fix: string; by: string }[] = [
-    { k: "A", asIs: "✕", fix: "✓", by: "Dec" },
-    { k: "B", asIs: "?", fix: "?", by: "29 Jan" },
-    { k: "C", asIs: "?", fix: "?", by: "4 Dec" },
-  ];
-  const tone = (s: string) => (s === "✓" ? "text-settle" : s === "✕" ? "text-break" : "text-[#865800]");
+  const left = CRUX_TOP.filter((c) => !ans[c.id]).length;
+  const adds = CRUX_TOP.map((c) => (ans[c.id] && c.verdict ? c.verdict[ans[c.id]] : null)).filter((x): x is string => !!x);
+  const base = good ? "Lead with Southeast Asia, change pay this December"
+    : rehearsed.order[0] === "A" ? "Lead with Southeast Asia" : "As pay stands, don\u2019t lead with Southeast Asia";
+  const answer = (id: string, a: Answer | null) => setAns((m) => { const n = { ...m }; if (a) n[id] = a; else delete n[id]; return n; });
   return (
-    <section className="px-12 py-16" aria-label="Before you decide">
-      <SectionHead k="Before you decide" title={verdict} />
-      <table className="mt-10 w-full max-w-[720px] text-left">
-        <thead>
-          <tr className="text-[14px] text-ash-500">
-            <th className="pb-3 font-normal"><span className="sr-only">Option</span></th>
-            <th className="pb-3 text-center font-normal">Pay as is</th>
-            <th className="pb-3 text-center font-normal">With the fix</th>
-            <th className="pb-3 text-center font-normal">Act by</th>
-          </tr>
-        </thead>
-        <tbody>
-          {ROWS.map((r) => (
-            <tr key={r.k} className="border-t border-line" title={OPTION_NAME[r.k]}>
-              <td className="py-4"><span className="figure mr-4 text-2xl">{r.k}</span><span className="text-[19px] font-semibold">{OPT[r.k]}</span></td>
-              <td className={`py-4 text-center text-[24px] font-bold ${tone(r.asIs)}`}>{r.asIs}</td>
-              <td className={`py-4 text-center text-[24px] font-bold ${tone(r.fix)}`}>{r.fix}</td>
-              <td className="py-4 text-center text-[18px]">{r.by}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <section className="px-12 pt-16 pb-24" aria-label="Before you decide">
+      <Pillar id="check" />
+      <h2 className="display mt-4 text-[clamp(3.4rem,5vw,5rem)]">
+        {left > 0 ? <>Before {DECISION_DAY}: <span className="text-inside">{left} call{left > 1 ? "s" : ""} to make</span></> : <>Ready for <span className="text-settle">{DECISION_DAY}.</span></>}
+      </h2>
+      <p key={adds.join("|")} aria-live="polite" className="log-in mt-6 max-w-[60ch] text-[1.45rem] leading-snug font-semibold">
+        <span className={good || rehearsed.order[0] === "A" ? "text-settle" : "text-break"}>{base}</span>
+        {adds.map((a, i) => <span key={a}>{i === adds.length - 1 ? ", and " : ", "}{a}</span>)}.
+      </p>
 
-      <details className="group mt-10">
-        <summary className="flex cursor-pointer list-none items-center gap-2 text-[16px] font-semibold hover:text-inside">
-          <span className="figure flex h-7 min-w-7 items-center justify-center rounded-full bg-maybe-soft px-2 text-[15px] text-[#865800]">{OPEN_QUESTIONS.length}</span>
-          Open questions, with owners <span className="group-open:hidden">▾</span><span className="hidden group-open:inline">▴</span>
-        </summary>
-        <ul className="mt-3 max-w-[960px]">
-          {OPEN_QUESTIONS.map((q) => (
-            <li key={q.q} className="grid grid-cols-[minmax(0,1fr)_12rem_5rem] items-baseline gap-4 border-t border-line py-2.5">
-              <span className="text-[16.5px]">{q.q}</span>
-              <span className="text-[15px] text-ash-700">{q.owner}</span>
-              <span className="text-[15px] font-semibold">{q.by}</span>
-            </li>
-          ))}
-        </ul>
-      </details>
+      <p className="mt-10 text-[16px] text-ash-500">Pick the answer you get.</p>
+      <div className="mt-3 grid grid-cols-2 gap-6">
+        {CRUX_TOP.map((c) => <CruxCard key={c.id} c={c} big answer={ans[c.id] ?? null} onAnswer={(a) => answer(c.id, a)} />)}
+      </div>
+
+      <button data-crux-more onClick={() => setMore((v) => !v)} aria-expanded={more} className="mt-8 text-[17px] font-semibold text-ash-700 hover:text-ink">
+        {more ? "Less ▴" : `+${CRUX_REST.length} more`}
+      </button>
+      {more && <ul className="log-in mt-3 max-w-[1100px]">{CRUX_REST.map((c) => <CruxRow key={c.id} c={c} />)}</ul>}
     </section>
   );
 }
