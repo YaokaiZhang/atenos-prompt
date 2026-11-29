@@ -24,11 +24,11 @@ const SALES: ActorId[] = ["sellers", "sdir", "cco"];
 const DEFAULT_QUESTION = "Should Vireon lead with Southeast Asia?";
 
 /** Each forecast round in plain words: when, what happens, who carries it, what it costs. */
-const STORY: Record<number, { when: string; title: string; top: ActorId[]; result: string }> = {
-  1: { when: "Dec", title: "Full-price renewals", top: ["brindle"], result: "Two key customers lapse: €291k a year of service." },
-  2: { when: "Dec", title: "Pay plan signed", top: ["sellers"], result: "Sales effort stays on the US." },
-  3: { when: "Jan", title: "Hiring sellers for Southeast Asia", top: ["sea"], result: "Too few sellers sign. The launch stalls." },
-  4: { when: "Mar", title: "US orders ship late", top: ["plant", "kest"], result: "Late again: your key customer asks this rival for a quote." },
+const STORY: Record<number, { when: string; title: string; why: string; top: ActorId[]; result: string }> = {
+  1: { when: "Dec", title: "Customers ask for a discount. You say no.", why: "The US tariff raised prices. Two key customers want a discount on their service renewal. Your rule: no discounts.", top: ["brindle"], result: "Two key customers leave: €291k a year of service lost." },
+  2: { when: "Dec", title: "Next year’s sales pay is set", why: "Leading with Southeast Asia needs sellers to push it. But 2027 pay still rewards US sales most.", top: ["sellers"], result: "Nobody pushes Southeast Asia." },
+  3: { when: "Jan", title: "Hiring sellers for Southeast Asia", why: "The plan spends €2.5M on new sellers in the region.", top: ["sea"], result: "Too few sellers sign. The launch stalls." },
+  4: { when: "Mar", title: "US orders ship late", why: "Your Brno plant builds the US orders, and it is short of fitters.", top: ["plant", "kest"], result: "Late again: your key customer asks this rival for a quote." },
 };
 
 type Lever = { w: 60 | 45 | 30; when: "now" | "later" };
@@ -268,6 +268,7 @@ function Setup({ question, setQuestion, opts, setOpts, cast, setCast, locked, on
         <input value={question} onChange={(e) => setQuestion(e.target.value)} disabled={locked} aria-label="Decision"
           className="display block w-full border-b-2 border-transparent bg-transparent pb-1 text-[clamp(2.4rem,3.6vw,3.4rem)] outline-none hover:border-line focus:border-inside disabled:text-ink" />
       </label>
+      <p className="mt-3 max-w-[52rem] text-[19px] leading-snug text-ash-700">Vireon makes pumps in Europe. A new 15% US tariff just hit its US sales. Leadership must pick where to grow next, by {DECISION_DAY}.</p>
       <p className="mt-4 inline-block rounded-full bg-mist px-3.5 py-1 text-[15px] font-semibold">On paper: {paper[0] === "A" ? "yes" : "no"}</p>
 
       <div className="mt-12 grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-16">
@@ -387,6 +388,7 @@ function RoundBlock({ round, cast, onDone, onOpen }: { round: Round; cast: Set<A
         <span className="figure w-10 text-[2.4rem] text-ash-300">{round.n}</span>
         <p className="text-[1.9rem] leading-tight font-semibold tracking-tight">{story.title}</p>
       </div>
+      <p className="mt-2 pl-[4.5rem] text-[18px] leading-snug text-ash-700">{story.why}</p>
 
       <div className="mt-5 pl-[4.5rem]">
         {!ready ? (
@@ -437,12 +439,12 @@ function ReactionRow({ r, onOpen }: { r: Reaction; onOpen: (id: ActorId, rec?: R
       <div>
         {r.persona && (
           <p className="mb-1 flex items-baseline gap-2.5 text-[17px] text-ash-500">
-            <span className="w-[5.5rem] shrink-0 text-[12px] font-semibold tracking-wider uppercase">Generic AI</span>
+            <span className="w-[8.5rem] shrink-0 whitespace-nowrap text-[12px] font-semibold tracking-wider uppercase">Generic AI guess</span>
             <s className="decoration-break decoration-2">{r.persona}</s>
           </p>
         )}
         <p className={`text-[21px] leading-snug ${r.persona ? "flex items-baseline gap-2.5" : ""}`}>
-          {r.persona && <span className="w-[5.5rem] shrink-0 text-[12px] font-semibold tracking-wider text-inside uppercase">Records</span>}
+          {r.persona && <span className="w-[8.5rem] shrink-0 whitespace-nowrap text-[12px] font-semibold tracking-wider text-inside uppercase">Records show</span>}
           <span>
             <button onClick={() => onOpen(r.who, r.rec)} className="text-left hover:text-inside">{r.text}</button>
             <span className="ml-2 inline-flex"><SrcIcon ev={r.ev} rec={r.rec} also={r.also} onOpen={(rec) => onOpen(r.who, rec)} /></span>

@@ -218,14 +218,14 @@ export const ROUNDS: Round[] = [
     n: 1, title: "Renewals", date: "4 and 20 Dec",
     items: [
       { who: "evp", text: "Our rule: renew at list price.", carry: "opposite", ev: { kind: "rule", text: "Renew at list, no discounts." }, rec: "decRenew" },
-      { who: "brindle", text: "Lets service lapse, as 5 of 6 did when refused a discount.", persona: "Complains, then renews.", tone: "angry", date: "4 Dec", ev: { kind: "past", text: "Refused a discount: 5 of 6 lapsed." }, rec: "renewals" },
+      { who: "brindle", text: "Cancels service. 5 of 6 customers did when refused a discount.", persona: "Grumbles, then renews.", tone: "angry", date: "4 Dec", ev: { kind: "past", text: "Refused a discount: 5 of 6 lapsed." }, rec: "renewals" },
       { who: "rush", text: "Same for us, on 20 Dec.", tone: "angry", date: "20 Dec", ev: { kind: "measured", text: "Renewal due 20 Dec, €183k a year." }, rec: "renewals" },
     ],
   },
   {
     n: 2, title: "Pay plan signed", date: "December",
     items: [
-      { who: "sellers", text: "Chases US deals, where the 1.5× commission pays.", persona: "Backs the new strategy.", carry: "opposite", ev: { kind: "rule", text: "1.5× commission: North America only." }, rec: "payAccel" },
+      { who: "sellers", text: "Keeps selling in the US, where they earn 1.5× commission.", persona: "Pushes Southeast Asia, as asked.", carry: "opposite", ev: { kind: "rule", text: "1.5× commission: North America only." }, rec: "payAccel" },
       { who: "sdir", text: "I wrote the plan. 60% of my bonus is US growth.", carry: "opposite", ev: { kind: "rule", text: "Bonus weight on US growth: 60%." }, rec: "payBonus" },
       { who: "board", text: "Pay is set once a year. This runs all of 2027.", tone: "calm", ev: { kind: "rule", text: "Reviewed each December." }, rec: "payReview" },
       { who: "ceo", text: "Our shares vest on the Americas. Asia doesn't count.", carry: "opposite", ev: { kind: "rule", text: "Americas at 25% of revenue." }, rec: "payLtip" },
