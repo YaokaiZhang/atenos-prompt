@@ -13,6 +13,9 @@ export const REC_NAME: Record<RecordId, string> = {
   resign: "Factory resignations", orders: "Open US orders", renewals: "Renewal history", renewQ: "Renewal report",
   pipeline: "Lost-deal log", lostPrice: "Deals lost on price", followups: "Follow-up list", shipped: "Shipments log",
   asks: "Distributor report, 22 Oct", rebates: "Distributor bonuses", harborTerms: "Distributor terms",
+  lostEarly: "Deals lost on price", renewEarly: "Renewal report", lapseFeb: "Renewal history", lostMar: "Lost-deal log",
+  lostApr: "Lost-deal log", priceIndex: "Rival price index", dealsMay: "Lost-deal log", pumps: "Distributor sales",
+  separators: "Separator sales", headcount: "Headcount",
   tariff: "US tariff schedule", rivals: "Rival price moves", seaRival: "Rival moves, SE Asia", odds: "Tariff odds",
 };
 export const recName = (id: RecordId) => REC_NAME[id] ?? RECORDS[id].file;

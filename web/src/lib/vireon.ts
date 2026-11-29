@@ -55,6 +55,17 @@ export const RECORDS: Record<RecordId, Doc> = {
   pipeline: { file: "us_pipeline_deals.csv", source: "Harbor Ridge pipeline", date: "21 Nov 2026", origin: "internal", excerpt: "Oct 2026 lead-time losses: 4, three to Keelson Metering. Apr 2026: Brindlemoor buys from Tallgrass on lead time." },
   lostPrice: { file: "us_lost_deals_price_share_monthly.csv", source: "Harbor Ridge pipeline", date: "4 Nov 2026", origin: "internal", excerpt: "Lost on price: 30% in October. Trailing 12 months: 43%." },
   followups: { file: "follow_ups.csv", source: "Leadership weekly", date: "28 Oct 2026", origin: "internal", excerpt: "Tariff exposure by order, due 25 Oct: in progress. Call the 3 lapsed accounts, due 28 Oct: in progress." },
+  /* earlier months, read by the tests on the past */
+  lostEarly: { file: "us_lost_deals_price_share_monthly.csv", source: "Distributor pipeline", date: "Jun 2026", origin: "internal", excerpt: "Lost on price: 43% in Jan – Mar 2026 (13 of 30), 46% in Apr – Jun (16 of 35). The top reason every quarter." },
+  renewEarly: { file: "us_service_renewals_quarterly.csv", source: "Renewal report", date: "Jun 2026", origin: "internal", excerpt: "Q1 2026: 15 of 16 renewed (94%). Q2 2026: 17 of 18 (94%)." },
+  lapseFeb: { file: "us_service_contract_renewals.csv · SC-US-036", source: "Service contracts", date: "19 Feb 2026", origin: "internal", excerpt: "Customer asked for a discount, was refused, and let its €140k service contract lapse." },
+  lostMar: { file: "us_pipeline_deals.csv · HR-2026-0293", source: "Distributor pipeline", date: "27 Mar 2026", origin: "internal", excerpt: "Key customer: €397k separator order lost to a rival on price." },
+  lostApr: { file: "us_pipeline_deals.csv · HR-2026-0298", source: "Distributor pipeline", date: "2 Apr 2026", origin: "internal", excerpt: "Key customer: €233k of pumps lost to a rival on slow delivery." },
+  priceIndex: { file: "price_position_monthly.csv · US dosing pumps", source: "Price position", date: "Jun 2026", origin: "internal", excerpt: "Rival price index: 101.5 → 103.5 in March 2026. Flat at 103.5 since." },
+  dealsMay: { file: "deals_closed_monthly.csv · US 2026-05", source: "Distributor pipeline", date: "May 2026", origin: "internal", excerpt: "Deals lost in May 2026: 5 on price, 5 on slow delivery." },
+  pumps: { file: "harbor_ridge_monthly.csv", source: "Distributor", date: "Jun 2026", origin: "customer", excerpt: "Dosing pumps sold: 939 in Jan – Mar 2026 (1,065 a year earlier), 917 in Apr – Jun (1,136)." },
+  separators: { file: "us_equipment_margin_monthly.csv · Separators", source: "Equipment sales", date: "Jun 2026", origin: "internal", excerpt: "Apr – Jun 2026: 9 separators, €5.19M. A year earlier: 8, €4.46M." },
+  headcount: { file: "headcount_monthly.csv", source: "Headcount", date: "Jun 2026", origin: "internal", excerpt: "US field team: 29, no hires in Jan – Mar 2026. Brno factory: 379 → 377 in Apr – Jun (13 joined, 15 left)." },
   shipped: { file: "events_log.csv · 31 Oct 2026", source: "Event log", date: "31 Oct 2026", origin: "internal", excerpt: "US separator shipments pulled forward before the 15% tariff: 5 units in October, none in November." },
 
   /* customers and distributor */
