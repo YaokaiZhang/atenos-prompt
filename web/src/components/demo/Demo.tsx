@@ -27,7 +27,7 @@ const DEFAULT_QUESTION = "Should Vireon lead with Southeast Asia?";
 const STORY: Record<number, { when: string; title: string; top: ActorId[]; result: string }> = {
   1: { when: "Dec", title: "Full-price renewals", top: ["brindle"], result: "Two key customers lapse: €291k a year of service." },
   2: { when: "Dec", title: "Pay plan signed", top: ["sellers"], result: "Sales effort stays on the US." },
-  3: { when: "Jan", title: "Southeast Asia launch", top: ["sea"], result: "The €2.5M hiring line stalls." },
+  3: { when: "Jan", title: "Hiring sellers for Southeast Asia", top: ["sea"], result: "Too few sellers sign. The launch stalls." },
   4: { when: "Mar", title: "Strain at home", top: ["kest"], result: "The key customer asks a rival to quote." },
 };
 

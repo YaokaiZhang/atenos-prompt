@@ -122,7 +122,7 @@ export const ACTORS: Actor[] = [
   { id: "sellers", name: "Your sales team", short: "Sales team", side: "inside", kind: "Sales",
     records: ["payAccel", "payBonus"],
     learned: [{ text: "Paid 1.5× commission on North American bookings only.", kind: "rule", rec: "payAccel" }] },
-  { id: "sea", name: "Singapore team", short: "Singapore team", side: "inside", kind: "Sales",
+  { id: "sea", name: "Southeast Asia sales", short: "SE Asia sales", side: "inside", kind: "Sales",
     records: ["payHires", "budget"],
     learned: [
       { text: "New hires earn no commission for their first six months.", kind: "rule", rec: "payHires" },
@@ -234,7 +234,7 @@ export const ROUNDS: Round[] = [
   {
     n: 3, title: "Southeast Asia launch", date: "Jan – Feb 2027",
     items: [
-      { who: "sea", text: "New hires earn nothing for 6 months. Few sign.", carry: "partly", date: "Jan", ev: { kind: "rule", text: "No commission in the first six months." }, rec: "payHires", also: "budget" },
+      { who: "sea", text: "No commission for the first 6 months. Most candidates say no.", carry: "partly", date: "Jan", ev: { kind: "rule", text: "No commission in the first six months." }, rec: "payHires", also: "budget" },
       { who: "tanjong", text: "We already service customers in Ho Chi Minh City.", tone: "calm", date: "Feb", ev: { kind: "measured", text: "Service centre opened Feb 2026." }, rec: "seaRival" },
       { who: "cco", text: "Top commission still pays on US sales only.", carry: "opposite", ev: { kind: "rule", text: "1.5× counts North America only." }, rec: "payAccel" },
     ],

@@ -20,7 +20,7 @@ export const recName = (id: RecordId) => REC_NAME[id] ?? RECORDS[id].file;
 /** People are shown by role. Proper names stay small and secondary. */
 const NAME: Partial<Record<ActorId, string>> = {
   ceo: "CEO", cfo: "CFO", board: "Pay review", cco: "Head of sales", sdir: "Sales director", sellers: "Your sales team",
-  sea: "Singapore team", coo: "Head of operations", plant: "Plant manager", evp: "Head of services", staff: "Brno fitters",
+  sea: "Southeast Asia sales", coo: "Head of operations", plant: "Plant manager", evp: "Head of services", staff: "Brno fitters",
   asking: "4 US customers", brindle: "Key customer", rush: "Second key customer", quiet: "7 other customers",
   harbor: "Distributor", kest: "Main US rival", tanjong: "Regional rival",
 };
