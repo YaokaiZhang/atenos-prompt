@@ -94,8 +94,8 @@ export const ACTORS: Actor[] = [
     records: ["meeting", "dash", "payLtip"],
     learned: [
       { text: "Decided the tariff response with four people in the room.", kind: "measured", rec: "meeting" },
-      { text: "Watches a plant figure last read on 19 Oct.", kind: "measured", rec: "dash" },
-      { text: "Shares vest only if the Americas reach 25% of revenue.", kind: "rule", rec: "payLtip" },
+      { text: "Watches a factory figure last updated on 19 Oct.", kind: "measured", rec: "dash" },
+      { text: "Gets shares only if the Americas reach 25% of revenue.", kind: "rule", rec: "payLtip" },
     ] },
   { id: "cfo", name: "CFO", short: "CFO", side: "inside", kind: "Finance",
     records: ["meeting", "orders", "odds"],
@@ -109,19 +109,19 @@ export const ACTORS: Actor[] = [
   { id: "cco", name: "Head of sales", short: "Head of sales", side: "inside", kind: "Sales",
     records: ["decHold", "payAccel", "asks"],
     learned: [
-      { text: "Owns “hold US list prices”. Its tripwire fired on 21 Oct; no response yet.", kind: "measured", rec: "decHold" },
-      { text: "The 1.5× commission pays only on North American bookings.", kind: "rule", rec: "payAccel" },
+      { text: "Owns the decision to hold US prices. Its warning sign went off on 21 Oct; no response yet.", kind: "measured", rec: "decHold" },
+      { text: "The 1.5× commission pays only on North American sales.", kind: "rule", rec: "payAccel" },
     ] },
   { id: "sdir", name: "Sales director", short: "Sales director", side: "inside", kind: "Sales",
     records: ["proposal", "payBonus", "followups"],
     learned: [
       { text: "Wrote the Southeast Asia proposal.", kind: "measured", rec: "proposal" },
-      { text: "60% of the bonus depends on US bookings growth.", kind: "rule", rec: "payBonus" },
-      { text: "The tariff exposure list, due 25 Oct, is still in progress.", kind: "measured", rec: "followups" },
+      { text: "60% of the bonus depends on US sales growth.", kind: "rule", rec: "payBonus" },
+      { text: "The list of orders hit by the tariff, due 25 Oct, is still not done.", kind: "measured", rec: "followups" },
     ] },
   { id: "sellers", name: "Your sales team", short: "Sales team", side: "inside", kind: "Sales",
     records: ["payAccel", "payBonus"],
-    learned: [{ text: "Paid 1.5× commission on North American bookings only.", kind: "rule", rec: "payAccel" }] },
+    learned: [{ text: "Paid 1.5× commission on North American sales only.", kind: "rule", rec: "payAccel" }] },
   { id: "sea", name: "Southeast Asia sales", short: "SE Asia sales", side: "inside", kind: "Sales",
     records: ["payHires", "budget"],
     learned: [
@@ -136,31 +136,31 @@ export const ACTORS: Actor[] = [
     ] },
   { id: "plant", name: "Factory manager", short: "Factory manager", side: "inside", kind: "Operations",
     records: ["hours", "resign"],
-    learned: [{ text: "US-order hours: 372, 368, then 376 planned. 400 needed.", kind: "measured", rec: "hours" }] },
+    learned: [{ text: "Hours a week on US orders: 372, 368, then 376 planned. 400 needed.", kind: "measured", rec: "hours" }] },
   { id: "evp", name: "Head of services", short: "Services", side: "inside", kind: "Services",
     records: ["decRenew", "renewQ", "meeting"],
     learned: [
-      { text: "Renews at list price, no discounts.", kind: "rule", rec: "decRenew" },
-      { text: "Renewals fell from 94% to 84% last quarter, under the 90% trigger.", kind: "measured", rec: "renewQ" },
+      { text: "Renews at full price, no discounts.", kind: "rule", rec: "decRenew" },
+      { text: "Renewals fell from 94% to 84% last quarter, below the 90% that calls for a rethink.", kind: "measured", rec: "renewQ" },
     ] },
   { id: "staff", name: "Factory workers", short: "Factory workers", side: "inside", kind: "Employees",
     records: ["resign", "hours"],
     learned: [{ text: "Two workers resigned in September; workers on US orders fell from 12 to 10.", kind: "measured", rec: "hours" }] },
 
   /* outside */
-  { id: "tariff", name: "US tariff on EU separators", short: "US tariff", side: "outside", kind: "Event", event: true, records: ["tariff"], learned: [] },
+  { id: "tariff", name: "US tariff on EU-made machines", short: "US tariff", side: "outside", kind: "Event", event: true, records: ["tariff"], learned: [] },
   { id: "asking", name: "4 US customers", short: "4 customers", side: "outside", kind: "Customers",
     records: ["asks", "orders"],
-    learned: [{ text: "Asked for price protection the day after the tariff news: €2.3M of open orders.", kind: "measured", rec: "asks" }] },
+    learned: [{ text: "Asked to keep their old price the day after the tariff news: €2.3M of open orders.", kind: "measured", rec: "asks" }] },
   { id: "brindle", name: "Brindlemoor Regional Water Utility", short: "Brindlemoor", side: "outside", kind: "Customer",
     records: ["asks", "renewals", "pipeline", "orders"],
     learned: [
-      { text: "Asked for price protection on 22 Oct. Service renewal due 4 Dec, €108k a year.", kind: "measured", rec: "renewals" },
-      { text: "Bought from Tallgrass on lead time in April.", kind: "past", rec: "pipeline" },
+      { text: "Asked to keep its old price on 22 Oct. Service renewal due 4 Dec, €108k a year.", kind: "measured", rec: "renewals" },
+      { text: "Bought from a rival in April because it delivered faster.", kind: "past", rec: "pipeline" },
     ] },
   { id: "rush", name: "Rushholt Produce Packers", short: "Rushholt", side: "outside", kind: "Customer",
     records: ["asks", "renewals"],
-    learned: [{ text: "Asked for price protection. Service renewal due 20 Dec, €183k a year.", kind: "measured", rec: "renewals" }] },
+    learned: [{ text: "Asked to keep its old price. Service renewal due 20 Dec, €183k a year.", kind: "measured", rec: "renewals" }] },
   { id: "quiet", name: "7 other customers", short: "7 others", side: "outside", kind: "Customers", owner: "Head of sales",
     records: ["orders"],
     learned: [
@@ -170,14 +170,14 @@ export const ACTORS: Actor[] = [
   { id: "harbor", name: "Harbor Ridge (distributor)", short: "Distributor", side: "outside", kind: "Distributor",
     records: ["harborTerms", "rebates", "asks"],
     learned: [
-      { text: "Earns 23% commission, plus a growth rebate that paid €32k in two years.", kind: "measured", rec: "rebates" },
-      { text: "Passed on the four protection requests.", kind: "measured", rec: "asks" },
+      { text: "Earns 23% commission, plus a growth bonus that paid €32k in two years.", kind: "measured", rec: "rebates" },
+      { text: "Passed on the four requests to keep old prices.", kind: "measured", rec: "asks" },
     ] },
   { id: "kest", name: "Keelson Metering", short: "Keelson", side: "outside", kind: "Rival · US",
     records: ["pipeline", "rivals"],
     learned: [
-      { text: "Raised list prices with the market.", kind: "past", rec: "rivals" },
-      { text: "Took 3 of Vireon's 4 lead-time losses in October.", kind: "measured", rec: "pipeline" },
+      { text: "Raised prices along with the market.", kind: "past", rec: "rivals" },
+      { text: "Won 3 of the 4 deals Vireon lost on slow delivery in October.", kind: "measured", rec: "pipeline" },
     ] },
   { id: "tanjong", name: "Regional rival, Southeast Asia", short: "Regional rival", side: "outside", kind: "Rival · SE Asia",
     records: ["seaRival"],
@@ -217,8 +217,8 @@ export const ROUNDS: Round[] = [
   {
     n: 1, title: "Renewals", date: "4 and 20 Dec",
     items: [
-      { who: "evp", text: "Our rule: renew at list price.", carry: "opposite", ev: { kind: "rule", text: "Renew at list, no discounts." }, rec: "decRenew" },
-      { who: "brindle", text: "Cancels service. 5 of 6 customers did when refused a discount.", persona: "Grumbles, then renews.", tone: "angry", date: "4 Dec", ev: { kind: "past", text: "Refused a discount: 5 of 6 lapsed." }, rec: "renewals" },
+      { who: "evp", text: "Our rule: renew at full price.", carry: "opposite", ev: { kind: "rule", text: "Full price, no discounts." }, rec: "decRenew" },
+      { who: "brindle", text: "Cancels service. 5 of 6 customers did when refused a discount.", persona: "Grumbles, then renews.", tone: "angry", date: "4 Dec", ev: { kind: "past", text: "Refused a discount: 5 of 6 cancelled." }, rec: "renewals" },
       { who: "rush", text: "Same for us, on 20 Dec.", tone: "angry", date: "20 Dec", ev: { kind: "measured", text: "Renewal due 20 Dec, €183k a year." }, rec: "renewals" },
     ],
   },
@@ -228,7 +228,7 @@ export const ROUNDS: Round[] = [
       { who: "sellers", text: "Keeps selling in the US, where they earn 1.5× commission.", persona: "Pushes Southeast Asia, as asked.", carry: "opposite", ev: { kind: "rule", text: "1.5× commission: North America only." }, rec: "payAccel" },
       { who: "sdir", text: "I wrote the plan. 60% of my bonus is US growth.", carry: "opposite", ev: { kind: "rule", text: "Bonus weight on US growth: 60%." }, rec: "payBonus" },
       { who: "board", text: "Pay is set once a year. This runs all of 2027.", tone: "calm", ev: { kind: "rule", text: "Reviewed each December." }, rec: "payReview" },
-      { who: "ceo", text: "Our shares vest on the Americas. Asia doesn't count.", carry: "opposite", ev: { kind: "rule", text: "Americas at 25% of revenue." }, rec: "payLtip" },
+      { who: "ceo", text: "Our share awards count the Americas only. Asia doesn't count.", carry: "opposite", ev: { kind: "rule", text: "Americas at 25% of revenue." }, rec: "payLtip" },
     ],
   },
   {
@@ -242,8 +242,8 @@ export const ROUNDS: Round[] = [
   {
     n: 4, title: "US orders ship late", date: "Feb – Mar 2027",
     items: [
-      { who: "kest", text: "Doesn’t cut prices. Wins when you deliver late.", persona: "Cuts prices to win share.", tone: "angry", date: "Mar", ev: { kind: "measured", text: "3 of 4 lead-time losses in Oct." }, rec: "pipeline", also: "rivals" },
-      { who: "brindle", text: "Our order is late. We ask a rival to quote, like in April.", tone: "angry", date: "Mar", ev: { kind: "past", text: "Bought from Tallgrass on lead time, Apr 2026." }, rec: "pipeline" },
+      { who: "kest", text: "Doesn’t cut prices. Wins when you deliver late.", persona: "Cuts prices to win share.", tone: "angry", date: "Mar", ev: { kind: "measured", text: "Won 3 of 4 deals lost on slow delivery, Oct." }, rec: "pipeline", also: "rivals" },
+      { who: "brindle", text: "Our order is late. We ask a rival to quote, like in April.", tone: "angry", date: "Mar", ev: { kind: "past", text: "Bought from a faster rival, Apr 2026." }, rec: "pipeline" },
       { who: "plant", text: "Too few workers: 376 hours a week, March needs 400.", carry: "partly", date: "Feb", ev: { kind: "measured", text: "Weekly hours, 23 Nov." }, rec: "hours" },
       { who: "staff", text: "Workers on US orders: 12 down to 10.", carry: "opposite", ev: { kind: "measured", text: "Two resigned in September." }, rec: "resign" },
       { who: "quiet", text: "Some of us ask for quotes too.", tone: "ask", date: "Mar", ev: { kind: "guess", text: "Ask the head of sales by 18 Dec" } },
@@ -292,37 +292,37 @@ export const OPEN_QUESTIONS: Crux[] = [
   {
     id: "copy", q: "Will the 7 other customers want the same price deal?", worth: 505,
     basis: "The tariff adds €620k across all 11 open orders, against €115k for the two customers renewing in December.",
-    kind: "check", owner: "Head of sales", ask: "Harbor Ridge", by: "2 Dec",
-    ifYes: "Promise ship dates, not prices", ifNo: "Protect the 2 December renewals (€115k)",
-    verdict: { yes: "promise ship dates, not prices", no: "protect the 2 December renewals" },
+    kind: "check", owner: "Head of sales", ask: "the distributor", by: "2 Dec",
+    ifYes: "Promise delivery dates, not lower prices", ifNo: "Give the 2 December renewals their discount (€115k)",
+    verdict: { yes: "promise delivery dates, not lower prices", no: "give the 2 December renewals their discount" },
     options: ["A", "B", "C"],
   },
   {
-    id: "fee", q: "Will the distributor swap its rebate for a fee?", worth: 320,
-    basis: "About €4M of the open orders ship through Harbor Ridge. Its rebate paid €32k in two years, from the growth budget.",
-    kind: "check", owner: "Head of sales", ask: "Harbor Ridge", by: "2 Dec",
-    ifYes: "Swap the rebate for a fee", ifNo: "Keep the rebate",
-    verdict: { yes: "pay the distributor a fixed fee", no: "keep the distributor's rebate" },
+    id: "fee", q: "Will the distributor take a flat fee instead of a growth bonus?", worth: 320,
+    basis: "About €4M of the open orders ship through the distributor. Its growth bonus paid €32k in two years.",
+    kind: "check", owner: "Head of sales", ask: "the distributor", by: "2 Dec",
+    ifYes: "Pay a flat fee", ifNo: "Keep the growth bonus",
+    verdict: { yes: "pay the distributor a fixed fee", no: "keep the distributor's growth bonus" },
     options: ["A", "C"],
   },
   {
-    id: "follow", q: "Would the 7 follow Brindlemoor to a rival?", worth: 410,
-    basis: "Brindlemoor plus the 7 others: about €4.6M of open orders.",
+    id: "follow", q: "Would the 7 follow your key customer to a rival?", worth: 410,
+    basis: "Your key customer plus the 7 others: about €4.6M of open orders.",
     kind: "insure", owner: "Head of sales", by: "18 Dec",
-    ifYes: "Losing one account becomes losing eight", ifNo: "Only Brindlemoor is at risk",
-    hedge: "Ship Brindlemoor's order first (due 18 Dec). No cost.",
+    ifYes: "Losing one account becomes losing eight", ifNo: "Only the key customer is at risk",
+    hedge: "Ship the key customer's order first (due 18 Dec). No cost.",
     options: ["A", "B", "C"],
   },
   {
     id: "staff", q: "Can the factory staff the March orders?", worth: 280,
     basis: "The factory gives 376 hours a week to US orders; 400 are needed. Four orders ship in March.",
-    kind: "check", owner: "Head of operations", ask: "plant manager", by: "29 Jan",
+    kind: "check", owner: "Head of operations", ask: "factory manager", by: "29 Jan",
     ifYes: "Promise March ship dates", ifNo: "Move March orders to the Finnish plant",
     options: ["B", "C"],
   },
   {
     id: "stay", q: "Will the factory workers stay?", worth: 250,
-    basis: "Fitters on US orders fell from 12 to 10 since September.",
+    basis: "Workers on US orders fell from 12 to 10 since September.",
     kind: "insure", owner: "Head of operations", by: "15 Jan",
     ifYes: "March orders ship on time", ifNo: "Orders slip, renewals fall",
     hedge: "Retention bonus for the 10 workers on US orders.",
@@ -341,7 +341,7 @@ export const NOT_WORTH = [
   {
     q: "Will the tariff end?", tag: "Stop debating",
     line: "Your plan works either way.",
-    basis: "Worth €0 to know. Market odds 27% today, 32% at most this year, and the plan already reopens if the US duty falls below 5%.",
+    basis: "Worth €0 to know. Betting markets give it 27% today, 32% at most this year, and the plan is already reviewed if the tariff falls below 5%.",
     rec: "odds" as RecordId,
   },
 ];
@@ -351,7 +351,7 @@ export const NOT_WORTH = [
 export type OptionKey = "A" | "B" | "C";
 export const OPTION_NAME: Record<OptionKey, string> = {
   A: "Lead with Southeast Asia",
-  B: "Lead with the US, assemble there sooner",
+  B: "Lead with the US, build there sooner",
   C: "Split between the two",
 };
 
@@ -369,9 +369,9 @@ export type Fix = {
 
 export const FIXES: Fix[] = [
   { id: "ship", title: "Promise a ship date instead of cutting the price", timeline: true, verdict: "spirals" },
-  { id: "protect", title: "Protect the price for the two customers who renew in December", verdict: "spirals" },
+  { id: "protect", title: "Keep the old price for the two customers who renew in December", verdict: "spirals" },
   { id: "accel", title: "Change only the commission rule", verdict: "reopens" },
-  { id: "both", title: "Change both pay terms, and pay the distributor a fixed fee instead of a rebate", verdict: "conditional" },
+  { id: "both", title: "Change both pay terms, and pay the distributor a flat fee instead of a growth bonus", verdict: "conditional" },
 ];
 
 /* ---------- what the team leaves with ---------- */
@@ -388,7 +388,7 @@ export const OPTIONS_TABLE: { key: OptionKey; unchanged: { text: string; tone: T
 export const TRIPWIRES: { signal: string; owner: string; action: string; rec: RecordId }[] = [
   { signal: "Key customer asks a rival to quote", owner: "CEO", action: "Calls them that week", rec: "pipeline" },
   { signal: "Factory under 300 hours a week", owner: "Head of operations", action: "Moves March orders to the Finnish plant", rec: "hours" },
-  { signal: "Southeast Asia hiring behind plan in Q1", owner: "CFO", action: "Pauses the €2.5M hiring line", rec: "budget" },
+  { signal: "Southeast Asia hiring behind plan by March", owner: "CFO", action: "Pauses the €2.5M hiring budget", rec: "budget" },
 ];
 
 /* ---------- the records read for this run ---------- */

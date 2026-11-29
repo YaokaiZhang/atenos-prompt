@@ -37,7 +37,7 @@ type Ranked = { order: OptionKey[]; note?: { k: OptionKey; text: string; tone: R
 /** The ranking playing it out lands on, for the cast and options chosen and an optional pay change. */
 function rehearse(opts: OptionKey[], salesIn: boolean, pay: Lever | null): Ranked {
   const keep = (o: OptionKey[]) => o.filter((k) => opts.includes(k));
-  if (!salesIn) return { order: keep(ALL), note: { k: "A", text: "Sales team not in the cast: pay untested", tone: "ash" } };
+  if (!salesIn) return { order: keep(ALL), note: { k: "A", text: "Sales team left out: pay not tested", tone: "ash" } };
   if (!pay) return { order: keep(["C", "B", "A"]), note: { k: "A", text: "Its team is paid to grow the US", tone: "break" } };
   if (pay.when === "later") return { order: keep(["C", "B", "A"]), note: { k: "A", text: "Lands after the launch: still paid on US", tone: "break" } };
   if (pay.w === 60) return { order: keep(["C", "B", "A"]), note: { k: "A", text: "Same weights: nothing changes", tone: "break" } };
@@ -404,10 +404,10 @@ function RoundBlock({ round, cast, onDone, onOpen }: { round: Round; cast: Set<A
               );
             })}
             {done >= order.length && <li><Working text="Checking what it costs" /></li>}
-            {order.length === 0 && <li className="text-[16px] text-ash-500">No one in this cast reacts.</li>}
+            {order.length === 0 && <li className="text-[16px] text-ash-500">No one taking part reacts.</li>}
           </ul>
         ) : order.length === 0 ? (
-          <p className="text-[17px] text-ash-500">No one in this cast reacts.</p>
+          <p className="text-[17px] text-ash-500">No one taking part reacts.</p>
         ) : (
           <div className="log-in">
             <ul className="flex flex-col">
@@ -457,7 +457,7 @@ function ReactionRow({ r, onOpen }: { r: Reaction; onOpen: (id: ActorId, rec?: R
 
 /* ---------- 3. the twist ---------- */
 
-const CHAIN = ["Paid 1.5× on US only", "Chases US deals", "Southeast Asia starves"];
+const CHAIN = ["Paid 1.5× on US only", "Chases US deals", "Southeast Asia gets no effort"];
 
 function Twist({ ref, paper, rehearsed, found, onOpen, onEdit }: {
   ref: React.Ref<HTMLElement>; paper: OptionKey[]; rehearsed: Ranked; found: boolean;
@@ -472,7 +472,7 @@ function Twist({ ref, paper, rehearsed, found, onOpen, onEdit }: {
       <Pillar id="inside" dark />
       {found ? (
         <>
-          <h2 className="display mt-5 text-[clamp(5rem,8.6vw,8.4rem)]">Your own sales team<br /><span className="text-[#ff8a6b]">sinks plan A.</span></h2>
+          <h2 className="display mt-5 text-[clamp(5rem,8.6vw,8.4rem)]">Your own sales team<br /><span className="text-[#ff8a6b]">sinks the Asia plan.</span></h2>
           <div className="mt-14 grid grid-cols-[minmax(0,6fr)_minmax(0,5fr)] gap-16">
             <div>
               <button onClick={() => onOpen("sdir", "payBonus")} className="group block text-left">
@@ -499,7 +499,7 @@ function Twist({ ref, paper, rehearsed, found, onOpen, onEdit }: {
       ) : (
         <>
           <h2 className="display mt-4 text-[clamp(3rem,5vw,4.8rem)]">{rehearsed.order[0]} ranks first: {OPT[rehearsed.order[0]]}.</h2>
-          <p className="mt-4 text-[19px] text-white/70">{paper.includes("A") ? "Your sales team was left out, so pay wasn't tested." : "Plan A was left out."}</p>
+          <p className="mt-4 text-[19px] text-white/70">{paper.includes("A") ? "Your sales team was left out, so pay wasn't tested." : "The Southeast Asia plan was left out."}</p>
           <button onClick={onEdit} className="mt-8 bg-paper px-5 py-3 text-[16px] font-semibold text-ink">Edit the setup</button>
         </>
       )}
@@ -681,7 +681,7 @@ function LeaveWith() {
           ))}
         </tbody>
       </table>
-      <p className="mt-5 border-l-4 border-inside pl-4 text-[18px] font-semibold">No tripwire is owned by the person who proposed the plan.</p>
+      <p className="mt-5 border-l-4 border-inside pl-4 text-[18px] font-semibold">No warning sign is watched by the person who proposed the plan.</p>
     </div>
   );
 }

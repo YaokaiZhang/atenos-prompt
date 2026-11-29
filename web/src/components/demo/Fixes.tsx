@@ -23,14 +23,14 @@ const SHORT: Record<string, { title: string; verdict: string; steps: Step[] }> =
     steps: [
       { text: "Costs up to €115k", tone: "ink" },
       { text: "If the other 7 ask: €620k", tone: "break", rec: "orders" },
-      { text: "Will they?", tone: "maybe", guess: "Ask Harbor Ridge by 2 Dec" },
+      { text: "Will they?", tone: "maybe", guess: "Ask the distributor by 2 Dec" },
     ],
   },
   accel: {
     title: "Change commission only", verdict: "The problem comes back",
     steps: [
-      { text: "Top commission counts SE Asia", tone: "settle" },
-      { text: "Plan author still paid on US", tone: "break", rec: "payBonus" },
+      { text: "1.5× commission counts SE Asia", tone: "settle" },
+      { text: "Plan’s author still paid on US", tone: "break", rec: "payBonus" },
     ],
   },
   both: {

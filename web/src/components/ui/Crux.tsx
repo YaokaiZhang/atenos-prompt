@@ -19,8 +19,8 @@ export function Pillar({ id, dark = false }: { id: PillarId; dark?: boolean }) {
 
 export function KindTag({ kind }: { kind: Crux["kind"] }) {
   return kind === "check"
-    ? <span className="rounded-full bg-inside px-3 py-0.5 text-[14px] font-semibold text-paper">Check</span>
-    : <span className="rounded-full bg-maybe-soft px-3 py-0.5 text-[14px] font-semibold text-[#865800]">Insure</span>;
+    ? <span className="rounded-full bg-inside px-3 py-0.5 text-[14px] font-semibold text-paper">Ask</span>
+    : <span className="rounded-full bg-maybe-soft px-3 py-0.5 text-[14px] font-semibold text-[#865800]">Plan for</span>;
 }
 
 /** Who asks whom, by when, and how long it takes. */
@@ -43,7 +43,7 @@ export function CruxCard({ c, answer, onAnswer, big = false }: { c: Crux; answer
         </span>
         <span className="text-right" title={c.basis}>
           <span className={`figure block ${big ? "text-[3.4rem]" : "text-[2.6rem]"} leading-none`}>{euro(c.worth)}</span>
-          <span className="block text-[13px] text-ash-500">worth knowing</span>
+          <span className="block text-[13px] text-ash-500">at stake</span>
         </span>
       </div>
       <p className={`mt-3 ${big ? "text-[1.7rem]" : "text-[1.45rem]"} leading-tight font-semibold tracking-tight`}>{c.q}</p>
@@ -71,7 +71,7 @@ export function CruxCard({ c, answer, onAnswer, big = false }: { c: Crux; answer
         </div>
       ) : (
         <p className="mt-5 bg-maybe-soft px-4 py-3 text-[17px] leading-snug">
-          <span className="block text-[14px] font-semibold text-[#865800] uppercase">Hedge</span>
+          <span className="block text-[14px] font-semibold text-[#865800] uppercase">Safeguard</span>
           <span className="font-semibold">{c.hedge}</span>
         </p>
       )}
@@ -87,7 +87,7 @@ export function CruxRow({ c }: { c: Crux }) {
       <span>
         <span className="block text-[18px] font-semibold leading-snug">{c.q}</span>
         <span className="mt-0.5 block text-[15px] text-ash-700">
-          {c.kind === "insure" ? <>Hedge: {c.hedge}</> : <>{cruxMeta(c)} · If no: {c.ifNo}</>}
+          {c.kind === "insure" ? <>Safeguard: {c.hedge}</> : <>{cruxMeta(c)} · If no: {c.ifNo}</>}
         </span>
       </span>
       <span className="figure text-right text-[1.8rem]" title={c.basis}>{euro(c.worth)}</span>

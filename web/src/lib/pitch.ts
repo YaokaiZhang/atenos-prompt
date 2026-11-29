@@ -31,7 +31,7 @@ export type PillarCopy = {
 
 export const PILLARS: PillarCopy[] = [
   { id: "learned", label: "Learned, not imagined", title: ["What people do,", "not what they say."], line: "Each party is learned from its records, not made up from a persona." },
-  { id: "inside", label: "Finds the problem inside", title: ["Your own sales team", "sinks plan A."], line: "They are paid on US growth. The surprise is rarely the rival." },
+  { id: "inside", label: "Finds the problem inside", title: ["Your own sales team", "sinks the Asia plan."], line: "They are paid on US growth. The surprise is rarely the rival." },
   { id: "proven", label: "Proven on your past", title: ["Tested on your past", "first."], line: "Given only June's records, it plays out July to November and is scored on what really happened." },
   { id: "fixes", label: "Test fixes", title: ["Try a fix.", "See if it settles."], line: "Change the pay plan and play it out again." },
   { id: "check", label: "The calls to make", title: ["Leave with", "the calls to make."], line: "Who to call, by when, and what each answer changes." },

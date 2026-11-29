@@ -9,19 +9,19 @@ export const ASK_QUESTIONS = ["Why?", "What would change your mind?", "What are 
 
 const WRITTEN: Partial<Record<ActorId, [Answer, Answer, Answer]>> = {
   sellers: [
-    { text: "The 1.5× commission pays only on North American bookings.", rec: "payAccel" },
-    { text: "A 1.5× that counts Southeast Asia too, signed this December.", rec: "payReview" },
+    { text: "The 1.5× commission pays only on North American sales.", rec: "payAccel" },
+    { text: "A 1.5× commission that counts Southeast Asia too, signed this December.", rec: "payReview" },
     { text: "New Southeast Asia hires get no commission for 6 months. Will they stay?", rec: "payHires" },
   ],
   sdir: [
-    { text: "I wrote the Southeast Asia plan. But 60% of my bonus is US bookings growth.", rec: "payBonus" },
+    { text: "I wrote the Southeast Asia plan. But 60% of my bonus is US sales growth.", rec: "payBonus" },
     { text: "A bonus weighted on the plan I wrote.", rec: "payBonus" },
     { text: "Four price requests are still open. Nobody owns the answer.", rec: "decHold" },
   ],
   cco: [
-    { text: "I own “hold US list prices”. Its tripwire fired on 21 Oct.", rec: "decHold" },
-    { text: "The accelerator counting Southeast Asia too.", rec: "payAccel" },
-    { text: "Whether the other 7 customers ask for the same deal.", guess: "Ask Harbor Ridge by 2 Dec" },
+    { text: "I own the decision to hold US prices. Its warning sign went off on 21 Oct.", rec: "decHold" },
+    { text: "The 1.5× commission counting Southeast Asia too.", rec: "payAccel" },
+    { text: "Whether the other 7 customers ask for the same deal.", guess: "Ask the distributor by 2 Dec" },
   ],
   board: [
     { text: "Pay is reviewed each December and changes only at the start of a year.", rec: "payReview" },
@@ -29,13 +29,13 @@ const WRITTEN: Partial<Record<ActorId, [Answer, Answer, Answer]>> = {
     { text: "What a pay change costs. There is no estimate yet.", guess: "Ask the CFO by 2 Dec" },
   ],
   ceo: [
-    { text: "Our shares vest only if the Americas reach 25% of revenue by 2028.", rec: "payLtip" },
+    { text: "We get our shares only if the Americas reach 25% of revenue by 2028.", rec: "payLtip" },
     { text: "A share target that counts Southeast Asia.", rec: "payLtip" },
-    { text: "My plant figure is from 19 Oct. The plant says it has changed.", rec: "dash" },
+    { text: "My factory figure is from 19 Oct. The factory says it has changed.", rec: "dash" },
   ],
   cfo: [
     { text: "I own the assumption that the tariff stays under 10%. It is 15%.", rec: "tariff" },
-    { text: "Tariff odds above 70%, the proposal's own trigger.", rec: "odds" },
+    { text: "Tariff odds above 70%, the limit the proposal set itself.", rec: "odds" },
     { text: "The tariff adds €620k to the open orders. Who pays it is open.", rec: "orders" },
   ],
   sea: [
@@ -44,9 +44,9 @@ const WRITTEN: Partial<Record<ActorId, [Answer, Answer, Answer]>> = {
     { text: "Whether we can hire €2.5M worth of sellers on those terms.", rec: "budget" },
   ],
   kest: [
-    { text: "We raised list prices with the market in 2025 and 2026.", rec: "rivals" },
+    { text: "We raised prices with the market in 2025 and 2026.", rec: "rivals" },
     { text: "Nothing on price. We win where a rival delivers late.", rec: "pipeline" },
-    { text: "Whether Vireon fixes its lead times.", guess: "No record" },
+    { text: "Whether Vireon fixes its delivery times.", guess: "No record" },
   ],
   tanjong: [
     { text: "We opened a service centre in Ho Chi Minh City in February.", rec: "seaRival" },
@@ -54,12 +54,12 @@ const WRITTEN: Partial<Record<ActorId, [Answer, Answer, Answer]>> = {
     { text: "Whether Vireon builds local service.", guess: "No record" },
   ],
   brindle: [
-    { text: "We asked for price protection on 22 Oct. No answer yet.", rec: "asks" },
+    { text: "We asked to keep our old price on 22 Oct. No answer yet.", rec: "asks" },
     { text: "An answer on price before our 4 Dec renewal.", rec: "renewals" },
-    { text: "We bought from Tallgrass on lead time in April. Would we again?", rec: "pipeline" },
+    { text: "We bought from a faster rival in April. Would we again?", rec: "pipeline" },
   ],
   evp: [
-    { text: "Our rule: renewals go out at list price, no discounts.", rec: "decRenew" },
+    { text: "Our rule: renewals go out at full price, no discounts.", rec: "decRenew" },
     { text: "The rule says revisit under 90%. We are at 84%.", rec: "renewQ" },
     { text: "Of 6 customers refused a discount, 5 let service lapse.", rec: "renewals" },
   ],
@@ -79,8 +79,8 @@ const WRITTEN: Partial<Record<ActorId, [Answer, Answer, Answer]>> = {
     { text: "Whether more leave.", guess: "Ask the head of operations by 15 Jan" },
   ],
   harbor: [
-    { text: "We earn 23% commission. The growth rebate paid €32k in two years.", rec: "rebates" },
-    { text: "A flat fee instead of a rebate.", rec: "harborTerms" },
+    { text: "We earn 23% commission. The growth bonus paid €32k in two years.", rec: "rebates" },
+    { text: "A flat fee instead of a growth bonus.", rec: "harborTerms" },
     { text: "Whether the other 7 customers ask for the same deal.", guess: "No record" },
   ],
 };
