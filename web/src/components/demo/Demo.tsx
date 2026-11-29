@@ -28,7 +28,7 @@ const STORY: Record<number, { when: string; title: string; top: ActorId[]; resul
   1: { when: "Dec", title: "Full-price renewals", top: ["brindle"], result: "Two key customers lapse: €291k a year of service." },
   2: { when: "Dec", title: "Pay plan signed", top: ["sellers"], result: "Sales effort stays on the US." },
   3: { when: "Jan", title: "Hiring sellers for Southeast Asia", top: ["sea"], result: "Too few sellers sign. The launch stalls." },
-  4: { when: "Mar", title: "Strain at home", top: ["kest"], result: "The key customer asks a rival to quote." },
+  4: { when: "Mar", title: "US orders ship late", top: ["plant", "kest"], result: "Late again: your key customer asks this rival for a quote." },
 };
 
 type Lever = { w: 60 | 45 | 30; when: "now" | "later" };

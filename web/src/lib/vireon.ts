@@ -240,11 +240,11 @@ export const ROUNDS: Round[] = [
     ],
   },
   {
-    n: 4, title: "Strain at home", date: "Feb – Mar 2027",
+    n: 4, title: "US orders ship late", date: "Feb – Mar 2027",
     items: [
-      { who: "kest", text: "Keeps prices up. Wins when you ship late.", persona: "Cuts prices to win share.", tone: "angry", date: "Mar", ev: { kind: "measured", text: "3 of 4 lead-time losses in Oct." }, rec: "pipeline", also: "rivals" },
+      { who: "kest", text: "Doesn’t cut prices. Wins when you deliver late.", persona: "Cuts prices to win share.", tone: "angry", date: "Mar", ev: { kind: "measured", text: "3 of 4 lead-time losses in Oct." }, rec: "pipeline", also: "rivals" },
       { who: "brindle", text: "Our order is late. We ask a rival to quote, like in April.", tone: "angry", date: "Mar", ev: { kind: "past", text: "Bought from Tallgrass on lead time, Apr 2026." }, rec: "pipeline" },
-      { who: "plant", text: "376 hours a week. March orders need 400.", carry: "partly", date: "Feb", ev: { kind: "measured", text: "Weekly hours, 23 Nov." }, rec: "hours" },
+      { who: "plant", text: "Too few fitters: 376 hours a week, March needs 400.", carry: "partly", date: "Feb", ev: { kind: "measured", text: "Weekly hours, 23 Nov." }, rec: "hours" },
       { who: "staff", text: "Fitters on US orders: 12 down to 10.", carry: "opposite", ev: { kind: "measured", text: "Two resigned in September." }, rec: "resign" },
       { who: "quiet", text: "Some of us ask for quotes too.", tone: "ask", date: "Mar", ev: { kind: "guess", text: "Ask the head of sales by 18 Dec" } },
     ],
