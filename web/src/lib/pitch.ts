@@ -33,7 +33,7 @@ export const PILLARS: PillarCopy[] = [
   { id: "learned", label: "Learned, not imagined", title: ["What people do,", "not what they say."], line: "Each party is learned from its records, not made up from a persona." },
   { id: "inside", label: "Finds the problem inside", title: ["Your own sales team", "sinks the Asia plan."], line: "They are paid on US growth. The surprise is rarely the rival." },
   { id: "proven", label: "Proven on your past", title: ["Tested on your past.", "Self-improving."], line: "Three times, it saw only older records and predicted what came next. Each miss became a lesson." },
-  { id: "fixes", label: "Test fixes", title: ["Try a fix.", "See if it settles."], line: "Change the pay plan and play it out again." },
+  { id: "fixes", label: "Test fixes", title: ["Try a fix.", "See if it holds."], line: "Found a problem? Change one thing, like how much of the sales bonus rides on the US, and play it out again with the same people. A good fix calms them down. A bad one starts a new problem." },
   { id: "check", label: "The calls to make", title: ["Leave with", "the calls to make."], line: "Who to call, by when, and what each answer changes." },
 ];
 
