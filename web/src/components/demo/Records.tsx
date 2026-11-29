@@ -9,8 +9,8 @@ export type OpenRecord = (rec: RecordId) => void;
 export const REC_NAME: Record<RecordId, string> = {
   meeting: "Tariff meeting notes", decHold: "Price decision log", decRenew: "Renewal rule", proposal: "SE Asia proposal",
   budget: "SE Asia budget", payBonus: "2027 pay plan", payAccel: "2027 pay plan", payHires: "2027 pay plan",
-  payLtip: "2027 pay plan", payReview: "2027 pay plan", hours: "Brno hours log", dash: "Leadership dashboard",
-  resign: "Brno resignations", orders: "Open US orders", renewals: "Renewal history", renewQ: "Renewal report",
+  payLtip: "2027 pay plan", payReview: "2027 pay plan", hours: "Factory hours log", dash: "Leadership dashboard",
+  resign: "Factory resignations", orders: "Open US orders", renewals: "Renewal history", renewQ: "Renewal report",
   pipeline: "Lost-deal log", lostPrice: "Lost-on-price report", followups: "Follow-up list", shipped: "Shipments log",
   asks: "Distributor report, 22 Oct", rebates: "Distributor rebates", harborTerms: "Distributor terms",
   tariff: "US tariff schedule", rivals: "Rival price moves", seaRival: "Rival moves, SE Asia", odds: "Tariff odds",
@@ -20,7 +20,7 @@ export const recName = (id: RecordId) => REC_NAME[id] ?? RECORDS[id].file;
 /** People are shown by role. Proper names stay small and secondary. */
 const NAME: Partial<Record<ActorId, string>> = {
   ceo: "CEO", cfo: "CFO", board: "Pay review", cco: "Head of sales", sdir: "Sales director", sellers: "Your sales team",
-  sea: "Southeast Asia sales", coo: "Head of operations", plant: "Plant manager", evp: "Head of services", staff: "Brno fitters",
+  sea: "Southeast Asia sales", coo: "Head of operations", plant: "Factory manager", evp: "Head of services", staff: "Factory workers",
   asking: "4 US customers", brindle: "Key customer", rush: "Second key customer", quiet: "7 other customers",
   harbor: "Distributor", kest: "Main US rival", tanjong: "Regional rival",
 };

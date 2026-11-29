@@ -64,18 +64,18 @@ const WRITTEN: Partial<Record<ActorId, [Answer, Answer, Answer]>> = {
     { text: "Of 6 customers refused a discount, 5 let service lapse.", rec: "renewals" },
   ],
   coo: [
-    { text: "I own the assumption that Brno gives 400 hours a week to US orders.", rec: "hours" },
+    { text: "I own the assumption that the factory gives 400 hours a week to US orders.", rec: "hours" },
     { text: "Being in the room when the tariff is decided.", rec: "meeting" },
-    { text: "Can we staff the March orders with 10 fitters?", rec: "hours" },
+    { text: "Can we staff the March orders with 10 workers?", rec: "hours" },
   ],
   plant: [
     { text: "US-order hours: 372, 368, then 376 planned.", rec: "hours" },
-    { text: "Two more fitters on US orders.", rec: "hours" },
-    { text: "Whether Tampere can take some March orders.", guess: "Ask the head of operations by 29 Jan" },
+    { text: "Two more workers on US orders.", rec: "hours" },
+    { text: "Whether the Finnish plant can take some March orders.", guess: "Ask the head of operations by 29 Jan" },
   ],
   staff: [
     { text: "Two of us resigned in September.", rec: "resign" },
-    { text: "A clear answer on Brno's place in the plan.", guess: "No record" },
+    { text: "A clear answer on the factory's place in the plan.", guess: "No record" },
     { text: "Whether more leave.", guess: "Ask the head of operations by 15 Jan" },
   ],
   harbor: [

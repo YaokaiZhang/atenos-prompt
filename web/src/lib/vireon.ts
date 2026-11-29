@@ -132,9 +132,9 @@ export const ACTORS: Actor[] = [
     records: ["meeting", "hours"],
     learned: [
       { text: "Was not at the 26 Oct tariff meeting.", kind: "measured", rec: "meeting" },
-      { text: "Owns the assumption that Brno gives 400 hours a week to US orders.", kind: "rule", rec: "hours" },
+      { text: "Owns the assumption that the factory gives 400 hours a week to US orders.", kind: "rule", rec: "hours" },
     ] },
-  { id: "plant", name: "Plant manager, Brno", short: "Plant manager", side: "inside", kind: "Operations",
+  { id: "plant", name: "Factory manager", short: "Factory manager", side: "inside", kind: "Operations",
     records: ["hours", "resign"],
     learned: [{ text: "US-order hours: 372, 368, then 376 planned. 400 needed.", kind: "measured", rec: "hours" }] },
   { id: "evp", name: "Head of services", short: "Services", side: "inside", kind: "Services",
@@ -143,9 +143,9 @@ export const ACTORS: Actor[] = [
       { text: "Renews at list price, no discounts.", kind: "rule", rec: "decRenew" },
       { text: "Renewals fell from 94% to 84% last quarter, under the 90% trigger.", kind: "measured", rec: "renewQ" },
     ] },
-  { id: "staff", name: "Brno fitters", short: "Brno fitters", side: "inside", kind: "Employees",
+  { id: "staff", name: "Factory workers", short: "Factory workers", side: "inside", kind: "Employees",
     records: ["resign", "hours"],
-    learned: [{ text: "Two fitters resigned in September; fitters on US orders fell from 12 to 10.", kind: "measured", rec: "hours" }] },
+    learned: [{ text: "Two workers resigned in September; workers on US orders fell from 12 to 10.", kind: "measured", rec: "hours" }] },
 
   /* outside */
   { id: "tariff", name: "US tariff on EU separators", short: "US tariff", side: "outside", kind: "Event", event: true, records: ["tariff"], learned: [] },
@@ -244,8 +244,8 @@ export const ROUNDS: Round[] = [
     items: [
       { who: "kest", text: "Doesn’t cut prices. Wins when you deliver late.", persona: "Cuts prices to win share.", tone: "angry", date: "Mar", ev: { kind: "measured", text: "3 of 4 lead-time losses in Oct." }, rec: "pipeline", also: "rivals" },
       { who: "brindle", text: "Our order is late. We ask a rival to quote, like in April.", tone: "angry", date: "Mar", ev: { kind: "past", text: "Bought from Tallgrass on lead time, Apr 2026." }, rec: "pipeline" },
-      { who: "plant", text: "Too few fitters: 376 hours a week, March needs 400.", carry: "partly", date: "Feb", ev: { kind: "measured", text: "Weekly hours, 23 Nov." }, rec: "hours" },
-      { who: "staff", text: "Fitters on US orders: 12 down to 10.", carry: "opposite", ev: { kind: "measured", text: "Two resigned in September." }, rec: "resign" },
+      { who: "plant", text: "Too few workers: 376 hours a week, March needs 400.", carry: "partly", date: "Feb", ev: { kind: "measured", text: "Weekly hours, 23 Nov." }, rec: "hours" },
+      { who: "staff", text: "Workers on US orders: 12 down to 10.", carry: "opposite", ev: { kind: "measured", text: "Two resigned in September." }, rec: "resign" },
       { who: "quiet", text: "Some of us ask for quotes too.", tone: "ask", date: "Mar", ev: { kind: "guess", text: "Ask the head of sales by 18 Dec" } },
     ],
   },
@@ -314,18 +314,18 @@ export const OPEN_QUESTIONS: Crux[] = [
     options: ["A", "B", "C"],
   },
   {
-    id: "staff", q: "Can Brno staff the March orders?", worth: 280,
-    basis: "Brno gives 376 hours a week to US orders; 400 are needed. Four orders ship in March.",
+    id: "staff", q: "Can the factory staff the March orders?", worth: 280,
+    basis: "The factory gives 376 hours a week to US orders; 400 are needed. Four orders ship in March.",
     kind: "check", owner: "Head of operations", ask: "plant manager", by: "29 Jan",
-    ifYes: "Promise March ship dates", ifNo: "Move March orders to Tampere",
+    ifYes: "Promise March ship dates", ifNo: "Move March orders to the Finnish plant",
     options: ["B", "C"],
   },
   {
-    id: "stay", q: "Will the Brno fitters stay?", worth: 250,
+    id: "stay", q: "Will the factory workers stay?", worth: 250,
     basis: "Fitters on US orders fell from 12 to 10 since September.",
     kind: "insure", owner: "Head of operations", by: "15 Jan",
     ifYes: "March orders ship on time", ifNo: "Orders slip, renewals fall",
-    hedge: "Retention bonus for the 10 fitters on US orders.",
+    hedge: "Retention bonus for the 10 workers on US orders.",
     options: ["B"],
   },
 ];
@@ -380,14 +380,14 @@ type Tone = "break" | "maybe" | "settle";
 
 export const OPTIONS_TABLE: { key: OptionKey; unchanged: { text: string; tone: Tone }; signed: { text: string; tone: Tone }; last: string }[] = [
   { key: "A", unchanged: { text: "Fails", tone: "break" }, signed: { text: "Ranks first", tone: "settle" }, last: "December pay review" },
-  { key: "B", unchanged: { text: "Only if Brno keeps up", tone: "maybe" }, signed: { text: "Only if Brno keeps up", tone: "maybe" }, last: "29 Jan" },
+  { key: "B", unchanged: { text: "Only if the factory keeps up", tone: "maybe" }, signed: { text: "Only if the factory keeps up", tone: "maybe" }, last: "29 Jan" },
   { key: "C", unchanged: { text: "Holds, with conditions", tone: "maybe" }, signed: { text: "Holds, with conditions", tone: "maybe" }, last: "4 Dec" },
 ];
 
 /** Signals that trigger a pre-agreed action. None is owned by the plan's author (the sales director). */
 export const TRIPWIRES: { signal: string; owner: string; action: string; rec: RecordId }[] = [
   { signal: "Key customer asks a rival to quote", owner: "CEO", action: "Calls them that week", rec: "pipeline" },
-  { signal: "Brno under 300 hours a week", owner: "Head of operations", action: "Moves March orders to Tampere", rec: "hours" },
+  { signal: "Factory under 300 hours a week", owner: "Head of operations", action: "Moves March orders to the Finnish plant", rec: "hours" },
   { signal: "Southeast Asia hiring behind plan in Q1", owner: "CFO", action: "Pauses the €2.5M hiring line", rec: "budget" },
 ];
 

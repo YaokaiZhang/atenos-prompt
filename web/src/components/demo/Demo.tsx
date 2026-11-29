@@ -28,7 +28,7 @@ const STORY: Record<number, { when: string; title: string; why: string; top: Act
   1: { when: "Dec", title: "Customers ask for a discount. You say no.", why: "The US tariff raised prices. Two key customers want a discount on their service renewal. Your rule: no discounts.", top: ["brindle"], result: "Two key customers leave: €291k a year of service lost." },
   2: { when: "Dec", title: "Next year’s sales pay is set", why: "Leading with Southeast Asia needs sellers to push it. But 2027 pay still rewards US sales most.", top: ["sellers"], result: "Nobody pushes Southeast Asia." },
   3: { when: "Jan", title: "Hiring sellers for Southeast Asia", why: "The plan spends €2.5M on new sellers in the region.", top: ["sea"], result: "Too few sellers sign. The launch stalls." },
-  4: { when: "Mar", title: "US orders ship late", why: "Your Brno plant builds the US orders, and it is short of fitters.", top: ["plant", "kest"], result: "Late again: your key customer asks this rival for a quote." },
+  4: { when: "Mar", title: "US orders ship late", why: "Your factory in Europe builds the US orders, and it is short of workers.", top: ["plant", "kest"], result: "Late again: your key customer asks this rival for a quote." },
 };
 
 type Lever = { w: 60 | 45 | 30; when: "now" | "later" };

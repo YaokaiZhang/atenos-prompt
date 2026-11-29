@@ -18,7 +18,7 @@ export const BACKTEST_EVENTS: Record<number, string> = { 1: "Renewals, plant", 2
 
 export const BACKTEST_REACTIONS: BacktestReaction[] = [
   { round: 1, who: "evp", label: "Q3 renewals fall under 90%", predicted: "Under 90%", actual: "84% (16 of 19)", hit: true, rec: "renewQ" },
-  { round: 1, who: "plant", label: "Brno hours fall under 400", predicted: "Under 400 h", actual: "368 h a week", hit: true, rec: "hours" },
+  { round: 1, who: "plant", label: "Factory hours fall under 400", predicted: "Under 400 h", actual: "368 h a week", hit: true, rec: "hours" },
   { round: 1, who: "ceo", label: "Dashboard stays at 410 hours", predicted: "Not updated", actual: "Still 410 h", hit: true, rec: "dash" },
   { round: 1, who: "sellers", label: "Lost-on-price share stays high", predicted: "Stays over 40%", actual: "Fell to 30%", hit: false, rec: "lostPrice" },
   { round: 2, who: "ceo", label: "Tariff decided by 4 people", predicted: "Small group", actual: "4 in the room", hit: true, rec: "meeting" },
